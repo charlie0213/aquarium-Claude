@@ -1,4 +1,4 @@
-// Made by Claude — 造景不能穿出魚缸
+// 造景不能穿出魚缸
 import { expect, it } from 'vitest'; import { DECOR, TANKS, TankKind } from '../src/data/world'; import { REACH } from '../src/data/reach'; import { BENDY, Tank_ } from '../src/world/shape';
 it('每件造景都量過真實大小', () => { expect(Object.keys(REACH).sort()).toEqual(Object.keys(DECOR).sort()); });
 it('硬的造景不管放哪裡、轉幾度，都留在玻璃裡面', () => {

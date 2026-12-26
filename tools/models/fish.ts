@@ -1,4 +1,4 @@
-// Made by Claude — 二十八種魚：圓滾滾的身體、花紋切線上色、會擺動的薄鰭。每種都有一般色與異色
+// 二十八種魚：圓滾滾的身體、花紋切線上色、會擺動的薄鰭。每種都有一般色與異色
 import * as THREE from 'three';
 import { G, Model, Part, V3, emptyG, lin, mixHex } from './lib/geo';
 import { F, Paint, Soft, Surf, paint, toG } from './lib/sdf'; import { slim } from './lib/glb';

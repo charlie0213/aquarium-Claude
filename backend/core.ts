@@ -1,4 +1,4 @@
-// Made by Claude — 雲端後端核心：以伺服器時間執行與前端相同的規則，並處理好友與參觀
+// 雲端後端核心：以伺服器時間執行與前端相同的規則，並處理好友與參觀
 import { Act, RuleError, applyOnce, importSave, visitView } from '../src/engine/rules';
 import { Save, levelOf, newSave } from '../src/engine/state';
 

@@ -1,4 +1,4 @@
-// Made by Claude — 觸控、滑鼠與鍵盤操作
+// 觸控、滑鼠與鍵盤操作
 import type { Game } from './game';
 interface P { x: number; y: number; x0: number; y0: number; t: number; b: number; moved: boolean; /** 這根手指正在拖東西 */ grab: boolean; /** 這根手指是搖桿 */ stk: boolean }
 export class Input {

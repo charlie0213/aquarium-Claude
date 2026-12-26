@@ -1,4 +1,4 @@
-// Made by Claude — 平行產生獨立 GLB
+// 平行產生獨立 GLB
 import { fork } from 'node:child_process'; import os from 'node:os'; import fs from 'node:fs';
 import { Model } from './lib/geo'; import { Entry, OUT, saveManifest, writeModel } from './lib/glb';
 export async function run(set: string, keys: string[], make: (k: string) => Promise<Model> | Model, dir: string) {

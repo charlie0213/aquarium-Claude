@@ -1,7 +1,5 @@
 # 部署說明
 
-Made by Claude
-
 ## 一、讓遊戲上線（GitHub Pages）
 
 1. 打開 <https://github.com/charlie0213/aquarium-Claude/settings/pages>

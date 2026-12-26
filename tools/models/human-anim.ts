@@ -1,4 +1,4 @@
-// Made by Claude — 人物動作：以真人的重心轉移、骨盆與肩膀反向轉動、腳跟到腳尖的滾動為基礎；袖子與頭髮用擺錘模擬慣性
+// 人物動作：以真人的重心轉移、骨盆與肩膀反向轉動、腳跟到腳尖的滾動為基礎；袖子與頭髮用擺錘模擬慣性
 import * as THREE from 'three';
 import { Bone, ClipDef } from './lib/glb';
 import { GaitOpt, makeGait } from './gait';

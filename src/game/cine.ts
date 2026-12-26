@@ -1,4 +1,4 @@
-// Made by Claude — 演出工具：跟著畫面更新的補間、點一下加速、可以跳過
+// 演出工具：跟著畫面更新的補間、點一下加速、可以跳過
 import * as THREE from 'three';
 import type { Game } from './game';
 import { btn, h } from '../ui/dom';

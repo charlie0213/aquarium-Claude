@@ -1,4 +1,4 @@
-// Made by Claude — 生物合批：同一種生物不論在哪個缸，都用同一次繪製畫完；游泳的擺動在顯示卡上算
+// 生物合批：同一種生物不論在哪個缸，都用同一次繪製畫完；游泳的擺動在顯示卡上算
 import * as THREE from 'three';
 import { FishModel, fishModel, fishReady } from './assets';
 import { fishMat, lineMat } from './toon';

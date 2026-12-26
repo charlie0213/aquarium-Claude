@@ -1,4 +1,4 @@
-// Made by Claude — 音樂、環境音與音效，全部即時合成，沒有使用外部音檔
+// 音樂、環境音與音效，全部即時合成，沒有使用外部音檔
 import type { Season } from '../data/quests';
 type Ch = 'music' | 'sfx' | 'amb';
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);

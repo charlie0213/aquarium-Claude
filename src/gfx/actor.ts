@@ -1,4 +1,4 @@
-// Made by Claude — 角色：骨架動作、換裝、掛點配件與步伐速度校正
+// 角色：骨架動作、換裝、掛點配件與步伐速度校正
 import * as THREE from 'three';
 import { gltf, prop } from './assets';
 import { SURF, charMat, charTex, lineMat } from './toon';

@@ -1,4 +1,4 @@
-// Made by Claude — 造景、魚缸、蛋、扭蛋機、孵化器、更衣間與展廳家具
+// 造景、魚缸、蛋、扭蛋機、孵化器、更衣間與展廳家具
 import * as THREE from 'three';
 import { G, Model, Part, V3, emptyG, lin, mixHex, smoothNormals } from './lib/geo';
 import { C, beam, rng, sheet, text, vary } from './lib/kit';

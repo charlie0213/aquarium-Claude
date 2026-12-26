@@ -1,4 +1,4 @@
-// Made by Claude — 螃蟹、蝦、龍蝦與螳螂蝦大集合。每一種照真實的體色與體型做：殼形、螯形、步足對數與花紋各不相同
+// 螃蟹、蝦、龍蝦與螳螂蝦大集合。每一種照真實的體色與體型做：殼形、螯形、步足對數與花紋各不相同
 import { Model, V3, mixHex } from './lib/geo'; import { noise } from './lib/sdf';
 import { Mk, body, code, curve, eye, fade, fin, lerp, loft, shape, ss } from './fish'; import { claw, crab, glow, legs, shrimp } from './critters';
 const { sin, cos, abs, max, min, PI, hypot, pow, sign } = Math, TAU = PI * 2;

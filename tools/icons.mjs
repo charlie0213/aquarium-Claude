@@ -1,4 +1,4 @@
-// Made by Claude — 產生主畫面圖示（自行繪製，與遊戲同一套平塗配色）。node tools/icons.mjs
+// 產生主畫面圖示（自行繪製，與遊戲同一套平塗配色）。node tools/icons.mjs
 import sharp from 'sharp'; import fs from 'node:fs';
 /* 小丑魚：真實的橘、白、黑，住在一顆大泡泡裡 */
 const fish = `<g stroke="#5a2f24" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">

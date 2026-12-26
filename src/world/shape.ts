@@ -1,4 +1,4 @@
-// Made by Claude — 一個缸的形狀：沙的高低、造景的位置，提供給生物避開或攀爬
+// 一個缸的形狀：沙的高低、造景的位置，提供給生物避開或攀爬
 import * as THREE from 'three';
 import { DECOR, TANKS, TankKind } from '../data/world';
 import { REACH } from '../data/reach';

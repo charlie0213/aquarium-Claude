@@ -1,4 +1,4 @@
-// Made by Claude — 極地冰海的生物，以及救援來的海獺、斑海豹、白鯨與瓶鼻海豚。配色照真實物種
+// 極地冰海的生物，以及救援來的海獺、斑海豹、白鯨與瓶鼻海豚。配色照真實物種
 import { V3, mixHex } from './lib/geo'; import { Paint } from './lib/sdf';
 import { Fishy, Mk, body, cl, code, eye, eyes, fade, fin, hump, lerp, line, loft, pair, ridge, shape, spots, ss, tail } from './fish';
 import { glow, shrimp } from './critters'; import { CETACEANS, flipper, flukes, hole, mouth } from './cetaceans'; import type { Model } from './lib/geo';

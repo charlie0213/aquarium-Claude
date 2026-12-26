@@ -1,4 +1,4 @@
-// Made by Claude — 布料模擬：把衣服表面當成一張有彈性的布，靠重力、餘布與身體碰撞自然壓出皺褶
+// 布料模擬：把衣服表面當成一張有彈性的布，靠重力、餘布與身體碰撞自然壓出皺褶
 import { F, Surf, grad } from './sdf';
 import { V3 } from './geo';
 

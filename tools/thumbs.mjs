@@ -1,4 +1,4 @@
-// Made by Claude — 開發用：批次產生縮圖。先啟動開發伺服器，再執行 node tools/thumbs.mjs [關鍵字]
+// 開發用：批次產生縮圖。先啟動開發伺服器，再執行 node tools/thumbs.mjs [關鍵字]
 import { chromium } from 'playwright-core'; import sharp from 'sharp'; import fs from 'node:fs';
 const PORT = process.env.PORT ?? 5190, f = process.argv[2], ls = d => fs.readdirSync('public/models/' + d).filter(x => x.endsWith('-Claude.glb')).map(x => x.replace('-Claude.glb', ''));
 let ids = [...ls('fish').filter(x => !x.startsWith('w-')).map(x => 'fish-' + x), ...ls('scene').filter(x => /^(d|p|tank|egg)-/.test(x)), ...ls('humans').filter(x => /^(hair|outfit|visitor)-/.test(x)), ...ls('cats')]; if (f) ids = ids.filter(x => new RegExp(f).test(x)); fs.mkdirSync('public/thumbs', { recursive: true });

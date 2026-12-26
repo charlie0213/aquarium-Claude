@@ -1,4 +1,4 @@
-// Made by Claude — 館長與訪客：動漫比例、全員和服；身體、髮型、服裝分開建模，共用骨架
+// 館長與訪客：動漫比例、全員和服；身體、髮型、服裝分開建模，共用骨架
 import fs from 'node:fs'; import sharp from 'sharp'; import * as THREE from 'three';
 import { HAIRS, OUTFITS, VISITORS } from '../../src/data/people';
 import { Cat, uni } from './cat';

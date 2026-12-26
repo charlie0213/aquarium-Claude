@@ -1,4 +1,4 @@
-// Made by Claude — 一開始先教怎麼把遊戲放到主畫面：依裝置與瀏覽器給不同步驟，旁邊的小手機會跟著示範
+// 一開始先教怎麼把遊戲放到主畫面：依裝置與瀏覽器給不同步驟，旁邊的小手機會跟著示範
 // iPhone／iPad 的主畫面版和瀏覽器各存各的進度（WebKit 181849），所以要在開始玩之前教，免得玩到一半才搬家
 import { btn, h, ico, type Kid } from '../ui/dom';
 import { prefs, setPref } from './prefs';

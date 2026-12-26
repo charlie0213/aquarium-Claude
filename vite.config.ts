@@ -1,4 +1,4 @@
-// Made by Claude — 建置設定：GitHub Pages 子路徑、離線快取與本機測試後端
+// 建置設定：GitHub Pages 子路徑、離線快取與本機測試後端
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ export default defineConfig(({ command }) => ({
   base: process.env.BASE_PATH ?? '/', build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => id.includes('node_modules/three') ? 'three' : undefined } } },
   plugins: [mock(), woff2(), VitePWA({
     registerType: 'autoUpdate', injectRegister: false, includeAssets: ['icons/*.png'],
-    manifest: { name: '泡泡水族館', short_name: '泡泡水族館', description: '專心一會兒，水族館就亮起一缸光。Made by Claude', lang: 'zh-Hant-TW', display: 'standalone', orientation: 'any', background_color: '#bfe3ea', theme_color: '#bfe3ea', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
+    manifest: { name: '泡泡水族館', short_name: '泡泡水族館', description: '專心一會兒，水族館就亮起一缸光。', lang: 'zh-Hant-TW', display: 'standalone', orientation: 'any', background_color: '#bfe3ea', theme_color: '#bfe3ea', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     /* 新版下載好就立刻接手；少了這兩項，要關掉所有分頁才會更新 */
     workbox: { skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,woff2,png}'], globIgnores: ['**/thumbs/**'], maximumFileSizeToCacheInBytes: 4e6, runtimeCaching: [{ urlPattern: /\/(models|thumbs)\/.*\.(glb|webp|json)/, handler: 'CacheFirst', options: { cacheName: 'aquarium-models-1', expiration: { maxEntries: 1500, purgeOnQuotaError: true } } }] },
   })],

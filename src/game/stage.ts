@@ -1,4 +1,4 @@
-// Made by Claude — 三段完整動畫：換上潛水裝跳進魚缸、轉扭蛋、孵化
+// 三段完整動畫：換上潛水裝跳進魚缸、轉扭蛋、孵化
 import * as THREE from 'three';
 import type { Game } from './game';
 import { Cine, TIER, TIERN, V, back, clamp, ease, halo, inn, lerp, out, rays } from './cine';

@@ -1,4 +1,4 @@
-// Made by Claude — 動作工具：正向／反向運動學與動作取樣
+// 動作工具：正向／反向運動學與動作取樣
 import * as THREE from 'three';
 import { Bone, ClipDef } from './glb';
 import { V3 } from './geo';

@@ -1,4 +1,4 @@
-// Made by Claude — 大洋池與深海池：鯊魚、鰩、鯖魚、鬼頭刀、發光魚與活化石。顏色照真實物種，不另外加鮮豔色
+// 大洋池與深海池：鯊魚、鰩、鯖魚、鬼頭刀、發光魚與活化石。顏色照真實物種，不另外加鮮豔色
 import { Model, V3, mixHex } from './lib/geo'; import { Paint, Soft } from './lib/sdf';
 import { BodyO, Fishy, Mk, body, cl, code, edge, eye, eyes, fade, fin, hump, lerp, line, loft, pair, patch, ridge, shape, smile, spots, ss, tail } from './fish'; import { glow, oct, ray, shimmer } from './critters';
 const { sin, cos, abs, max, min, PI, hypot, pow } = Math, TAU = PI * 2;

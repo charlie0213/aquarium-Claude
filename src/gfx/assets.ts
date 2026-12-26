@@ -1,4 +1,4 @@
-// Made by Claude — 模型載入：把 GLB 依材質合併成少數幾層，供大量重複物件共用
+// 模型載入：把 GLB 依材質合併成少數幾層，供大量重複物件共用
 import * as THREE from 'three';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';

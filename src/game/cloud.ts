@@ -1,4 +1,4 @@
-// Made by Claude — 雲端連線：帳號密碼登入與遊戲後端
+// 雲端連線：帳號密碼登入與遊戲後端
 // 這裡只有公開的後端網址；身分確認、時間與規則都由後端負責，密碼不會存在這台裝置。
 const env = (import.meta as any).env ?? {};
 const mock = env.DEV && new URLSearchParams(location.search).has('mock');

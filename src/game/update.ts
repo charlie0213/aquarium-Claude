@@ -1,4 +1,4 @@
-// Made by Claude — 自動更新：網頁一直開著也會定時檢查新版，存好進度後在不打擾的時候換上
+// 自動更新：網頁一直開著也會定時檢查新版，存好進度後在不打擾的時候換上
 import { registerSW } from 'virtual:pwa-register';
 import type { Game } from './game';
 export function autoUpdate(g: Game) {

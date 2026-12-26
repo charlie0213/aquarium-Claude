@@ -1,4 +1,4 @@
-// Made by Claude — 外海的野生動物：海豚、座頭鯨、長須鯨、虎鯨、大白鯊與飛魚。配色照真實物種；鯨豚的尾鰭是水平的，上下擺動
+// 外海的野生動物：海豚、座頭鯨、長須鯨、虎鯨、大白鯊與飛魚。配色照真實物種；鯨豚的尾鰭是水平的，上下擺動
 import { Model, V3, mixHex } from './lib/geo'; import { Paint } from './lib/sdf';
 import { Fishy, Mk, body, cl, code, eye, fade, fin, lerp, ridge, shape, spots, ss, tail } from './fish'; import { glow } from './critters'; import { shark } from './ocean';
 const { sin, cos, abs, max, min, PI, hypot, pow } = Math;

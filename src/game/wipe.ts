@@ -1,4 +1,4 @@
-// Made by Claude — 擦玻璃：用手指把玻璃上的藻擦掉
+// 擦玻璃：用手指把玻璃上的藻擦掉
 import type { Game } from './game';
 import { btn, h } from '../ui/dom';
 import { V } from './cine';

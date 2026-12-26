@@ -1,4 +1,4 @@
-// Made by Claude — 日式建築工具：瓦屋頂、木造牆、格子窗、暖簾、燈籠、漢字招牌
+// 日式建築工具：瓦屋頂、木造牆、格子窗、暖簾、燈籠、漢字招牌
 import * as THREE from 'three';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { G, Model, Part, V3, emptyG, lin, mixHex, smoothNormals } from './geo'; import { mergeG } from './glb';

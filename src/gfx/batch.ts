@@ -1,4 +1,4 @@
-// Made by Claude — 館內物件合批：相同模型共用一次繪製，依畫面大小自動切換精細度
+// 館內物件合批：相同模型共用一次繪製，依畫面大小自動切換精細度
 import * as THREE from 'three';
 import { Lod, TownModel, ready, townModel } from './assets';
 import { lineMat, townMat } from './toon';

@@ -1,4 +1,4 @@
-// Made by Claude — 生物的行為：成群、巡遊、貼底、爬行、漂浮、躲進沙裡，以及每種生物的招牌動作
+// 生物的行為：成群、巡遊、貼底、爬行、漂浮、躲進沙裡，以及每種生物的招牌動作
 import * as THREE from 'three';
 import { SP, Species } from '../data/species';
 import { TANKS, Tank_ } from './shape';

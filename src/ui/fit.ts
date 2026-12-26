@@ -1,4 +1,4 @@
-// Made by Claude — iPhone／iPad 從主畫面開啟時，iOS 會把網頁高度少算一條狀態列（WebKit 313800），畫面底部或頂端會空一塊
+// iPhone／iPad 從主畫面開啟時，iOS 會把網頁高度少算一條狀態列（WebKit 313800），畫面底部或頂端會空一塊
 import type { Game } from '../game/game';
 
 /** 這台裝置的畫面資訊；顯示在設定頁最下面，回報問題時可以對照 */

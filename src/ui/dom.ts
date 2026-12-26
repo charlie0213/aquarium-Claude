@@ -1,4 +1,4 @@
-// Made by Claude — 介面小工具：建立元素、圖示、對話、提示與面板
+// 介面小工具：建立元素、圖示、對話、提示與面板
 import { ver } from '../gfx/ver';
 export type Kid = Node | string | number | null | undefined | false | Kid[];
 type Props = Record<string, any>;

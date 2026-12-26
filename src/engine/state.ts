@@ -1,12 +1,12 @@
-// Made by Claude — 存檔的樣子，以及從存檔算出來的事（舒適度、門、收入…），不會改動存檔
+// 存檔的樣子，以及從存檔算出來的事（舒適度、門、收入…），不會改動存檔
 import type { WhaleLog } from '../data/whales';
-import { DECOR, HALLS, HallKind, LOBBY, PROP, TANKS, TankKind, ZONE, GROW } from '../data/world';
+import { DECOR, HOME, HallKind, PROP, Plot, TANKS, TankKind, ZONE, GROW, inPlot, plotOf } from '../data/world';
 import { RESCUE, SP, Species, Sub, Tag, ZoneId, SPECIES } from '../data/species';
 
 export interface Look { skin: string; hair: string; hairColor: string; outfit: string; suit: number }
 export interface Dec { k: number; id: string; x: number; y: number; z: number; r: number; s: number }
-export interface Hall { k: number; kind: HallKind; x: number; z: number; r: 0 | 1; zone: ZoneId | null; wall: string; floor: string; need: number; got: number; /** 新價格以後蓋的 */ v?: 2; /** 特價時實際付的泡泡幣 */ pd?: number }
-export interface Tank { k: number; kind: TankKind; x: number; z: number; r: 0 | 1 | 2 | 3; w: 'f' | 's'; T: number; sub: Sub; dim: boolean; name: string; sand: string; dec: Dec[]; need: number; got: number; /** 造景成熟的分鐘數 */ sc: number; feed: number; wipe: number; water: number; chest: number; /** 新價格以後蓋的 */ v?: 2; /** 特價時實際付的泡泡幣 */ pd?: number }
+export interface Hall { k: number; kind: HallKind; /** 自訂大小的地：寬、深、圓形 */ w?: number; d?: number; o?: 1; x: number; z: number; r: 0 | 1; zone: ZoneId | null; wall: string; floor: string; need: number; got: number; /** 新價格以後蓋的 */ v?: 2; /** 特價時實際付的泡泡幣 */ pd?: number }
+export interface Tank { k: number; kind: TankKind; x: number; z: number; r: 0 | 1 | 2 | 3; w: 'f' | 's'; T: number; sub: Sub; dim: boolean; name: string; sand: string; dec: Dec[]; need: number; got: number; /** 造景成熟的分鐘數 */ sc: number; feed: number; wipe: number; water: number; chest: number; /** 展區主題：光線與水色 */ zone?: ZoneId; /** 新價格以後蓋的 */ v?: 2; /** 特價時實際付的泡泡幣 */ pd?: number }
 export interface Fish { k: number; sp: string; alt: 0 | 1; size: -1 | 0 | 1; tank: number | null; min: number; love: number; name: string; born: number; acc: 0 | 1; done: string[]; n: { pet: number; photo: number; feed: number; foc: number }; at: { pet: number; photo: number }; good: number; twin?: 1 }
 export interface Egg { k: number; z: ZoneId; t: 0 | 1 | 2 | 3; sp: string; got: number; need: number }
 export interface Goal { t: 'hall' | 'tank' | 'scape' | 'egg' | 'fish' | 'rescue' | 'free'; k: number }
@@ -14,7 +14,7 @@ export interface Report { min: number; coins: number; mats: number; exp: number;
 export interface Opt { tz: number; visit: boolean; season: 'month' | 'spring' | 'summer' | 'autumn' | 'winter'; theme: 'auto' | 'day' | 'night' }
 export interface DayLog { d: number; feed: number; wipe: number; pet: number; photo: number; min: number; draw: number; decor: number; claimed: number[] }
 export interface Template { n: string; kind: TankKind; w: 'f' | 's'; sub: Sub; sand: string; dec: Omit<Dec, 'k'>[] }
-export interface Save { /** 海之守護者的活動紀錄 */ wh?: WhaleLog; v: 1; seed: number; name: string; look: Look; intro: boolean; coins: number; mats: number; exp: number; tix: number; zones: ZoneId[]; tut: number; hints: string[]; k: number; halls: Hall[]; tanks: Tank[]; props: { k: number; id: string; x: number; z: number; r: number }[]; lobby: { wall: string; floor: string }; bag: Record<string, number>; eggs: Egg[]; fish: Fish[]; dex: Record<string, { n: number; alt: 0 | 1; big: 0 | 1; mini: 0 | 1; t: number }>; pity: { s: number; r: number; h: number }; focus: { id: string; start: number; dur: number; /** 新手教學的 10 秒體驗，算 1 分鐘 */ try?: 1; goal: Goal; subject: string } | null; report: Report | null; stats: { min: number; sessions: number; draws: number; hatch: number; best: number; photo: number; clean: number; dive: number; decor: number }; hist: Record<string, number>; streak: { d: number; n: number }; subjects: Record<string, number>; tpl: Template[]; jar: { at: number }; quest: number; day: DayLog; opt: Opt; recent: { a: string; r: any }[]; /** 正在照顧的救援動物；舊進度沒有這一項 */ res?: { k: number; sp: string; got: number; need: number } | null }
+export interface Save { /** 海之守護者的活動紀錄 */ wh?: WhaleLog; v: 1; seed: number; name: string; look: Look; intro: boolean; coins: number; mats: number; exp: number; tix: number; zones: ZoneId[]; tut: number; hints: string[]; k: number; halls: Hall[]; tanks: Tank[]; props: { k: number; id: string; x: number; z: number; r: number }[]; lobby: { wall: string; floor: string; /** 整座島的地面，沒有就是草地 */ g?: string }; bag: Record<string, number>; eggs: Egg[]; fish: Fish[]; dex: Record<string, { n: number; alt: 0 | 1; big: 0 | 1; mini: 0 | 1; t: number }>; pity: { s: number; r: number; h: number }; focus: { id: string; start: number; dur: number; /** 新手教學的 10 秒體驗，算 1 分鐘 */ try?: 1; goal: Goal; subject: string } | null; report: Report | null; stats: { min: number; sessions: number; draws: number; hatch: number; best: number; photo: number; clean: number; dive: number; decor: number }; hist: Record<string, number>; streak: { d: number; n: number }; subjects: Record<string, number>; tpl: Template[]; jar: { at: number }; quest: number; day: DayLog; opt: Opt; recent: { a: string; r: any }[]; /** 正在照顧的救援動物；舊進度沒有這一項 */ res?: { k: number; sp: string; got: number; need: number } | null }
 
 export const dayOf = (now: number, tz: number) => Math.floor((now + tz * 60000) / 86400000);
 export const dayKey = (d: number) => new Date(d * 86400000).toISOString().slice(0, 10);
@@ -22,44 +22,53 @@ const newDay = (d: number): DayLog => ({ d, feed: 0, wipe: 0, pet: 0, photo: 0, 
 /** 今天的紀錄；換日就重新開始 */
 export const today = (s: Save, now: number): DayLog => { const d = dayOf(now, s.opt.tz); return d > s.day.d ? newDay(d) : s.day; };
 export const newTank = (k: number, kind: TankKind, x: number, z: number, r: 0 | 1 | 2 | 3, zone: ZoneId): Tank => ({ k, kind, x, z, r, w: ZONE[zone].w, T: ZONE[zone].temp, sub: ZONE[zone].sub, dim: zone === 'deep', name: '', sand: '', dec: [], need: TANKS[kind].min, got: 0, sc: 0, feed: 0, wipe: 0, water: 0, chest: 0 });
-export const newSave = (now: number, seed: number, tz = 480): Save => ({ v: 1, seed, name: '', look: { skin: '#f8dcc4', hair: 'bob', hairColor: '#5a4038', outfit: 'samue', suit: 0 }, intro: false, coins: 0, mats: 0, exp: 0, tix: 0, zones: [], tut: 0, hints: [], k: 3, halls: [{ k: 1, kind: 'S', x: 2, z: 7, r: 0, zone: null, wall: 'bubble', floor: 'mint', need: 0, got: 0 }], tanks: [{ ...newTank(2, 'cube', 4, 9, 0, 'fresh'), need: 1 }], props: [], lobby: { wall: 'wave', floor: 'check' }, bag: { sword: 2, vallis: 2, dragonstone: 1, pebbles: 1, drift: 1 }, eggs: [], fish: [], dex: {}, pity: { s: 0, r: 0, h: 0 }, focus: null, report: null, stats: { min: 0, sessions: 0, draws: 0, hatch: 0, best: 0, photo: 0, clean: 0, dive: 0, decor: 0 }, hist: {}, streak: { d: 0, n: 0 }, subjects: {}, tpl: [], jar: { at: now }, quest: 0, day: newDay(dayOf(now, tz)), opt: { tz, visit: true, season: 'month', theme: 'auto' }, recent: [] });
+export const newSave = (now: number, seed: number, tz = 480): Save => ({ v: 1, seed, name: '', look: { skin: '#f8dcc4', hair: 'bob', hairColor: '#5a4038', outfit: 'samue', suit: 0 }, intro: false, coins: 0, mats: 0, exp: 0, tix: 0, zones: [], tut: 0, hints: [], k: 3, halls: [], tanks: [{ ...newTank(2, 'cube', 4, 9, 0, 'fresh'), need: 1 }], props: [], lobby: { wall: 'wave', floor: 'stone' }, bag: { sword: 2, vallis: 2, dragonstone: 1, pebbles: 1, drift: 1 }, eggs: [], fish: [], dex: {}, pity: { s: 0, r: 0, h: 0 }, focus: null, report: null, stats: { min: 0, sessions: 0, draws: 0, hatch: 0, best: 0, photo: 0, clean: 0, dive: 0, decor: 0 }, hist: {}, streak: { d: 0, n: 0 }, subjects: {}, tpl: [], jar: { at: now }, quest: 0, day: newDay(dayOf(now, tz)), opt: { tz, visit: true, season: 'month', theme: 'auto' }, recent: [] });
 
 export const expFor = (l: number) => Math.round(15 * (l - 1) * l);
 export function levelOf(exp: number) { let l = 1; while (expFor(l + 1) <= exp) l++; return l; }
 
 // ── 位置 ──
 export interface Rect { x: number; z: number; w: number; d: number }
-export const hallRect = (h: { kind: HallKind; x: number; z: number; r: number }): Rect => { const a = HALLS[h.kind]; return h.r ? { x: h.x, z: h.z, w: a.d, d: a.w } : { x: h.x, z: h.z, w: a.w, d: a.d }; };
+export const hallRect = (h: Plot & { x: number; z: number; r: number }): Rect => { const a = plotOf(h); return h.r ? { x: h.x, z: h.z, w: a.d, d: a.w } : { x: h.x, z: h.z, w: a.w, d: a.d }; };
 export const tankRect = (t: { kind: TankKind; x: number; z: number; r: number }): Rect => { const a = TANKS[t.kind]; return t.r % 2 ? { x: t.x, z: t.z, w: a.d, d: a.w } : { x: t.x, z: t.z, w: a.w, d: a.d }; };
 export const propRect = (p: { id: string; x: number; z: number; r: number }): Rect => { const a = PROP[p.id]; return p.r % 2 ? { x: p.x, z: p.z, w: a.d, d: a.w } : { x: p.x, z: p.z, w: a.w, d: a.d }; };
 export const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d;
 export const inside = (a: Rect, b: Rect) => a.x >= b.x && a.z >= b.z && a.x + a.w <= b.x + b.w && a.z + a.d <= b.z + b.d;
-/** 大廳裡固定的設備 */
+/** 廣場上固定的設備 */
 export const FIXED: (Rect & { id: string })[] = [{ id: 'gacha', x: 1, z: 1, w: 2, d: 1 }, { id: 'incubator', x: 4, z: 1, w: 2, d: 1 }, { id: 'booth', x: 7, z: 1, w: 2, d: 1 }, { id: 'desk', x: 1, z: 4, w: 2, d: 1 }];
-export interface Room extends Rect { k: number; zone: ZoneId | null; wall: string; floor: string; ready: boolean }
-export const rooms = (s: Pick<Save, 'halls' | 'lobby'>): Room[] => [{ ...LOBBY, k: 0, zone: null, wall: s.lobby.wall, floor: s.lobby.floor, ready: true }, ...s.halls.map(h => ({ ...hallRect(h), k: h.k, zone: h.zone, wall: h.wall, floor: h.floor, ready: h.got >= h.need }))];
-/** 兩間相鄰的展廳共用的邊；門開在中間兩格 */
-export interface Door { a: number; b: number; /** 牆的方向：x＝牆沿著 x 延伸 */ ax: 'x' | 'z'; /** 牆所在的座標 */ at: number; from: number; len: number }
-export function touch(a: Rect, b: Rect): Omit<Door, 'a' | 'b'> | null {
-  for (const ax of ['x', 'z'] as const) { const [p, l, q, m] = ax === 'x' ? ['x', 'w', 'z', 'd'] as const : ['z', 'd', 'x', 'w'] as const; const at = a[q] + a[m] === b[q] ? b[q] : b[q] + b[m] === a[q] ? a[q] : null; if (at === null) continue; const lo = Math.max(a[p], b[p]), hi = Math.min(a[p] + a[l], b[p] + b[l]); if (hi - lo >= 2) return { ax, at, from: Math.floor((lo + hi) / 2) - 1, len: 2 }; } return null;
-}
-export function doors(rs: (Rect & { k: number })[]): Door[] { const o: Door[] = []; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const t = touch(rs[i], rs[j]); if (t) o.push({ a: rs[i].k, b: rs[j].k, ...t }); } return o; }
-/** 門前要留的通道；大廳正面還有出入口 */
-export const lanes = (rs: (Rect & { k: number })[]): Rect[] => [...doors(rs).map(d => d.ax === 'x' ? { x: d.from, z: d.at - 1, w: d.len, d: 2 } : { x: d.at - 1, z: d.from, w: 2, d: d.len })];
-const joined = (rs: (Rect & { k: number })[]) => { const seen = new Set([0]), ds = doors(rs); for (let n = 0; n !== seen.size;) { n = seen.size; for (const d of ds) if (seen.has(d.a) || seen.has(d.b)) { seen.add(d.a); seen.add(d.b); } } return seen.size === rs.length; };
-const EDGE = 48;
+export interface Room extends Rect { k: number; zone: ZoneId | null; ready: boolean; o?: 1 }
+type Isle = Pick<Save, 'halls'>;
+/** 整塊都在主島裡的舊展廳：主島變大之後就只是主島的一部分 */
+export const inHome = (h: Plot & { x: number; z: number; r: number }) => inside(hallRect(h), HOME);
+/** 組成島的每一塊地：主島在最前面，後來蓋的疊在上面 */
+export const rooms = (s: Isle): Room[] => [{ ...HOME, k: 0, zone: null, ready: true }, ...s.halls.filter(h => !inHome(h)).map(h => ({ ...hallRect(h), k: h.k, zone: h.zone, ready: h.got >= h.need, ...(h.o ? { o: 1 as const } : {}) }))];
+export const inRoom = (r: Room, x: number, z: number) => inPlot(r.w, r.d, r.o, Math.floor(x) - r.x, Math.floor(z) - r.z);
+// ── 島的格子：0 是海，1 是還在蓋的地，2 是可以用的地 ──
+const EDGE = 70, LN = 220, LO = 110;
+export class Land { g = new Uint8Array(LN * LN); at(x: number, z: number) { return x < -LO || z < -LO || x >= LO || z >= LO ? 0 : this.g[(z + LO) * LN + x + LO]; }
+  constructor(rs: Room[]) { for (const r of rs) for (let j = 0; j < r.d; j++) for (let i = 0; i < r.w; i++) if (inPlot(r.w, r.d, r.o, i, j)) { const x = r.x + i + LO, z = r.z + j + LO; if (x >= 0 && z >= 0 && x < LN && z < LN) { const q = z * LN + x; this.g[q] = Math.max(this.g[q], r.ready ? 2 : 1); } } }
+  /** 整塊島是不是連在一起 */
+  whole() { const g = this.g, seen = new Uint8Array(g.length), at0 = (HOME.z + LO) * LN + HOME.x + LO, st = [at0]; seen[at0] = 1; while (st.length) { const q = st.pop()!; for (const n of [q - 1, q + 1, q - LN, q + LN]) if (g[n] && !seen[n]) { seen[n] = 1; st.push(n); } } for (let i = 0; i < g.length; i++) if (g[i] && !seen[i]) return false; return true; } }
+const lands = new Map<string, Land>();
+export function landOf(s: Isle, but = -1): Land { const rs = rooms(s).filter(r => r.k !== but), k = rs.map(r => [r.x, r.z, r.w, r.d, +r.ready, r.o ?? 0].join()).join(';'); let l = lands.get(k); if (!l) { if (lands.size > 6) lands.clear(); lands.set(k, l = new Land(rs)); } return l; }
+type Put = Plot & { x: number; z: number; r: number };
+const cellsOf = (r: Rect, o?: 1) => { const c: [number, number][] = []; for (let j = 0; j < r.d; j++) for (let i = 0; i < r.w; i++) if (inPlot(r.w, r.d, o, i, j)) c.push([r.x + i, r.z + j]); return c; };
 const things = (s: Save, but: number) => [...s.tanks.filter(t => t.k !== but).map(tankRect), ...s.props.filter(p => p.k !== but).map(propRect)];
-/** 能不能蓋在這裡；可以就回傳空字串 */
-export function hallFit(s: Save, h: { kind: HallKind; x: number; z: number; r: number }, but = -1): string {
-  const r = hallRect(h); if (Math.abs(r.x) > EDGE || Math.abs(r.z) > EDGE) return '離大廳太遠了'; const rs = rooms(s).filter(q => q.k !== but); if (rs.some(q => hit(q, r))) return '和其他展廳重疊了';
-  const all = [...rs, { ...r, k: but < 0 ? 999999 : but }]; if (!joined(all)) return '要和館內其他地方連在一起'; if (r.x < 6 && r.x + r.w > 4 && r.z + r.d === 0) return '大廳後面是海港景觀窗，這裡要留空'; const ln = lanes(all); if (things(s, -1).some(t => ln.some(l => hit(l, t)))) return '新的門口會被魚缸或家具擋住'; return '';
+/** 這塊地能不能接在這裡；可以就回傳空字串 */
+export function hallFit(s: Isle, h: Put, but = -1, L = landOf(s, but)): string {
+  const r = hallRect(h); if (r.x < -EDGE || r.z < -EDGE || r.x + r.w > EDGE || r.z + r.d > EDGE) return '離主島太遠了'; let n = 0; const c = cellsOf(r, h.o); for (const [x, z] of c) if (L.at(x, z)) return '和島重疊了，往海的方向拉'; for (const [x, z] of c) { if (L.at(x - 1, z)) n++; if (L.at(x + 1, z)) n++; if (L.at(x, z - 1)) n++; if (L.at(x, z + 1)) n++; } return n >= 2 ? '' : '要接在島的邊上';
 }
-export function hallGone(s: Save, k: number): string { const h = s.halls.find(x => x.k === k)!; const r = hallRect(h); if (things(s, -1).some(t => hit(r, t))) return '請先把裡面的魚缸和家具搬走'; return joined(rooms(s).filter(q => q.k !== k)) ? '' : '拆掉的話，其他展廳會走不到'; }
-export function spotFit(s: Save, r: Rect, but = -1): string { const rs = rooms(s), room = rs.find(q => inside(r, q)); if (!room) return '要放在同一間展廳裡'; if (!room.ready) return '這間展廳還沒完工'; if (room.k === 0 && FIXED.some(f => hit({ ...f, d: f.d + 1 }, r))) return '這裡要留給大廳的設備'; if (things(s, but).some(t => hit(t, r))) return '和其他東西重疊了'; if (lanes(rs).some(l => hit(l, r))) return '門口要留通道'; return ''; }
-export const roomAt = (s: Pick<Save, 'halls' | 'lobby'>, x: number, z: number) => rooms(s).find(r => x >= r.x && z >= r.z && x < r.x + r.w && z < r.z + r.d);
-export const zoneOfTank = (s: Pick<Save, 'halls' | 'lobby'>, t: Tank): ZoneId => { const r = tankRect(t); return roomAt(s, r.x + r.w / 2, r.z + r.d / 2)?.zone ?? (t.w === 'f' ? 'fresh' : 'reef'); };
-/** 幫忙找一個放得下的位置 */
-export function autoSpot(s: Save, w: number, d: number, want?: { x: number; z: number }): { x: number; z: number; r: 0 | 1 } | null { let best: { x: number; z: number; r: 0 | 1 } | null = null, bd = 1e9; for (const q of rooms(s)) if (q.ready) for (const r of [0, 1] as const) { const [a, b] = r ? [d, w] : [w, d]; for (let x = q.x; x + a <= q.x + q.w; x++) for (let z = q.z; z + b <= q.z + q.d; z++) { const dd = want ? Math.hypot(x + a / 2 - want.x, z + b / 2 - want.z) : (q.k ? 0 : 100) + (z - q.z) + r * 3 + Math.abs(x + a / 2 - q.x - q.w / 2) * .1; if (dd < bd && !spotFit(s, { x, z, w: a, d: b })) { bd = dd; best = { x, z, r }; } } } return best; }
+/** 這塊地上、而且不在別塊地上的東西；except 為 true 時回傳跨在邊界上的數量 */
+export function onPlot(s: Save, k: number) { const r = rooms(s).find(q => q.k === k)!, L = landOf(s, k), own = (x: number, z: number) => inRoom(r, x + .5, z + .5) && !L.at(x, z); const test = (q: Rect) => { let a = 0; for (const [x, z] of cellsOf(q)) a += +own(x, z); return a ? a === q.w * q.d ? 2 : 1 : 0; }; const tanks = s.tanks.map(t => [t, test(tankRect(t))] as const).filter(x => x[1]), props = s.props.map(p => [p, test(propRect(p))] as const).filter(x => x[1]); return { tanks: tanks.map(x => x[0]), props: props.map(x => x[0]), cross: [...tanks, ...props].some(x => x[1] === 1) }; }
+export function hallGone(s: Save, k: number): string { const o = onPlot(s, k); if (o.tanks.length || o.props.length) return '請先把上面的魚缸和家具搬走'; return landOf(s, k).whole() ? '' : '拆掉的話，島會斷成兩半'; }
+export function spotFit(s: Save, r: Rect, but = -1, L = landOf(s), T = things(s, but)): string { let wip = false; for (let z = r.z; z < r.z + r.d; z++) for (let x = r.x; x < r.x + r.w; x++) { const v = L.at(x, z); if (!v) return '要整個放在島上'; if (v < 2) wip = true; } if (wip) return '這塊地還沒完工'; if (FIXED.some(f => hit({ ...f, d: f.d + 1 }, r))) return '這裡要留給廣場的設備'; return T.some(t => hit(t, r)) ? '和其他東西重疊了' : ''; }
+/** 最上面的那一塊地 */
+export const roomAt = (s: Isle, x: number, z: number) => rooms(s).filter(r => inRoom(r, x, z)).pop();
+export const zoneOfTank = (s: Isle, t: Tank): ZoneId => { if (t.zone) return t.zone; const r = tankRect(t); return roomAt(s, r.x + r.w / 2, r.z + r.d / 2)?.zone ?? (t.w === 'f' ? 'fresh' : 'reef'); };
+/** 幫忙找一個放得下的位置：離想要的地方最近，沒有指定就從廣場前面開始 */
+export function autoSpot(s: Save, w: number, d: number, want?: { x: number; z: number }): { x: number; z: number; r: 0 | 1 } | null { const L = landOf(s), T = things(s, -1), at = want ?? { x: 5, z: 9 }; let best: { x: number; z: number; r: 0 | 1 } | null = null, bd = 1e9; for (const r of [0, 1] as const) { if (r && w === d) continue; const [a, b] = r ? [d, w] : [w, d]; for (let z = -EDGE; z < EDGE; z++) for (let x = -EDGE; x < EDGE; x++) { if (L.at(x, z) < 2) continue; const dd = Math.hypot(x + a / 2 - at.x, z + b / 2 - at.z) + r * .5; if (dd < bd && !spotFit(s, { x, z, w: a, d: b }, -1, L, T)) { bd = dd; best = { x, z, r }; } } } return best; }
+/** 幫忙找一個接得上島的位置 */
+export function autoLand(s: Isle, p: Plot, want: { x: number; z: number }): { x: number; z: number; r: 0 | 1 } | null { const L = landOf(s), a = plotOf(p); let best: { x: number; z: number; r: 0 | 1 } | null = null, bd = 1e9; for (const r of [0, 1] as const) { if (r && a.w === a.d) continue; const [w, d] = r ? [a.d, a.w] : [a.w, a.d]; for (let z = -EDGE; z + d <= EDGE; z++) for (let x = -EDGE; x + w <= EDGE; x++) { const dd = Math.hypot(x + w / 2 - want.x, z + d / 2 - want.z) + r * .5; if (dd < bd && !hallFit(s, { ...p, x, z, r }, -1, L)) { bd = dd; best = { x, z, r }; } } } return best; }
 
 // ── 沙：17×9 格高度，一格一個字 ──
 export const SX = 17, SZ = 9; const CH = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -107,7 +116,7 @@ export const charmOf = (s: Pick<Save, 'fish' | 'tanks'>, t: Tank) => t.got < t.n
 export const JAR_MAX = 20;
 export const perHour = (s: Pick<Save, 'fish' | 'tanks'>) => Math.round(Math.min(JAR_MAX, s.tanks.reduce((n, t) => n + charmOf(s, t), 0) * .28));
 export const jarOf = (s: Save, now: number) => Math.floor(perHour(s) * Math.min(8, Math.max(0, now - s.jar.at) / 3600000));
-export const goalNeed = (s: Save, g: Goal): { got: number; need: number; n: string } | null => { if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); return h ? { got: h.got, need: h.need, n: `蓋${HALLS[h.kind].n}` } : null; } if (g.t === 'tank' || g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); return !t ? null : g.t === 'tank' ? { got: t.got, need: t.need, n: `建造${TANKS[t.kind].n}` } : { got: t.sc, need: 20, n: `讓${tankName(t)}的造景長好` }; } if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); return e ? { got: e.got, need: e.need, n: `孵化${ZONE[e.z].n.replace('展區', '')}的蛋` } : null; } if (g.t === 'fish') { const f = s.fish.find(x => x.k === g.k); return f ? { got: f.min, need: GROW[1], n: `陪${f.name || SP[f.sp].n}長大` } : null; } if (g.t === 'rescue') { const r = s.res; return r && r.k === g.k ? { got: r.got, need: r.need, n: `照顧${SP[r.sp].n}` } : null; } return { got: 0, need: 0, n: '自由專注' }; };
+export const goalNeed = (s: Save, g: Goal): { got: number; need: number; n: string } | null => { if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); return h ? { got: h.got, need: h.need, n: `擴建${plotOf(h).n}` } : null; } if (g.t === 'tank' || g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); return !t ? null : g.t === 'tank' ? { got: t.got, need: t.need, n: `建造${TANKS[t.kind].n}` } : { got: t.sc, need: 20, n: `讓${tankName(t)}的造景長好` }; } if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); return e ? { got: e.got, need: e.need, n: `孵化${ZONE[e.z].n.replace('展區', '')}的蛋` } : null; } if (g.t === 'fish') { const f = s.fish.find(x => x.k === g.k); return f ? { got: f.min, need: GROW[1], n: `陪${f.name || SP[f.sp].n}長大` } : null; } if (g.t === 'rescue') { const r = s.res; return r && r.k === g.k ? { got: r.got, need: r.need, n: `照顧${SP[r.sp].n}` } : null; } return { got: 0, need: 0, n: '自由專注' }; };
 /** 哺乳動物最多照顧兩隻同種的 */
 export const RESCUE_MAX = 2;
 /** 現在能不能接這個救援任務；空字串表示可以 */

@@ -1,8 +1,8 @@
-// Made by Claude — 遊戲主控：把規則、3D 世界、介面、聲音與輸入接在一起
+// 遊戲主控：把規則、3D 世界、介面、聲音與輸入接在一起
 import { sampled } from '../ui/fit';
 import { tickWhale } from './whale';
 import type { Act } from '../engine/rules';
-import { Fish, Save, Tank, doors, jarOf, levelOf, rooms, seasonOf, tankName } from '../engine/state';
+import { Fish, Save, Tank, jarOf, levelOf, rooms, seasonOf, tankName } from '../engine/state';
 import { SP } from '../data/species';
 import { QUESTS } from '../data/quests';
 import { VISITORS } from '../data/people';
@@ -118,4 +118,4 @@ export class Game {
   look(x: number, z: number, dist?: number) { const R = this.w.rig; if (R.tank >= 0) { R.leave(); this.drawHud(); } if (R.mode === 'walk') R.setMode('god'); R.god.x = x; R.god.z = z; if (dist) R.god.dist = dist; R.boost = 1; }
   tankOf(k: number): Tank | undefined { return this.s.tanks.find(t => t.k === k); }
 }
-void doors; void rooms; void tankName; void mmss;
+void rooms; void tankName; void mmss;

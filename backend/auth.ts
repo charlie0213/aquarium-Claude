@@ -1,4 +1,4 @@
-// Made by Claude — 帳號與密碼：密碼只存加鹽雜湊，登入權杖只存雜湊，連續輸錯會暫時鎖住
+// 帳號與密碼：密碼只存加鹽雜湊，登入權杖只存雜湊，連續輸錯會暫時鎖住
 import { Reject } from './core';
 import { DB, removeUser } from './db';
 

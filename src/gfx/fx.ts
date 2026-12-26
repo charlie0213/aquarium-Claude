@@ -1,4 +1,4 @@
-// Made by Claude — 立體粒子：花瓣、落葉、雪、雨、螢火蟲、熱氣、愛心、星星、煙火與燈光光暈
+// 立體粒子：花瓣、落葉、雪、雨、螢火蟲、熱氣、愛心、星星、煙火與燈光光暈
 import * as THREE from 'three';
 import { U } from './toon';
 export type FxKind = 'petal' | 'leaf' | 'snow' | 'rain' | 'firefly';

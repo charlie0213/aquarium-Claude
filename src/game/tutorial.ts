@@ -1,4 +1,4 @@
-// Made by Claude — 新手教學：站長貓一次只教一件事，做到了才換下一件；可以跳過，也能從中斷的地方繼續
+// 新手教學：站長貓一次只教一件事，做到了才換下一件；可以跳過，也能從中斷的地方繼續
 import type { Game } from './game';
 import type { Hit } from '../world/world';
 import type { Save } from '../engine/state';
@@ -13,7 +13,7 @@ const at = (g: Game, k: number) => { const v = g.w.tanks.get(k); return v ? { x:
 const inTank = (g: Game) => g.w.rig.tank >= 0, first = (g: Game) => g.s.tanks.find(t => t.got >= t.need && g.s.fish.some(f => f.tank === t.k))?.k ?? 2;
 /** 把鏡頭帶到第一個魚缸；直拿手機時往上偏一點，不被說明擋住 */
 const toTank = (g: Game, d: number) => { const v = g.w.tanks.get(2); if (v) g.look(v.cx, v.cz - (innerWidth < innerHeight ? .5 : 0), d); };
-/** 看向館裡的某樣東西；直拿手機時讓它落在說明卡下面 */
+/** 看向島上的某樣東西；直拿手機時讓它落在說明卡下面 */
 const spot = (g: Game, x: number, z: number, d: number) => g.look(x, innerWidth < innerHeight ? z - 2.1 : z, d);
 const LOOK: Step = { id: 'look', n: '看看四周', enter: g => g.look(4.5, 6, 13), say: g => g.touch ? '歡迎來到水族館。一根手指拖曳移動，兩根手指縮放和轉動，也可以按右下角的按鈕。' : '歡迎來到水族館。按住滑鼠拖曳移動畫面，滾輪縮放，按住右鍵可以轉動，也可以用右下角的按鈕。', goals: (_g, c) => [['移動畫面', (c.pan ?? 0) > 12], ['拉近或拉遠', (c.zoom ?? 0) > 2], ['轉動畫面', (c.turn ?? 0) > 3]], end: '就是這樣！' };
 const DECO: Step = { id: 'deco', n: '佈置魚缸', enter: g => { if (!inTank(g) && !g.edit) g.openTank(first(g)); }, say: (g, c) => !g.deco.on ? (c.dec ?? 0) >= 2 && c.sand ? '好漂亮。' : '缸裡空空的，來佈置吧。點下面的「造景」。' : (c.dec ?? 0) < 2 ? '放兩樣喜歡的東西，拖著它搬動。拖空的地方可以轉視角。' : !c.sand ? `換到「堆沙」，${g.touch ? '用手指' : '按住滑鼠'}在砂子上畫一畫。` : '砂子也有高低了。按左上角的「完成」。', goals: (g, c) => [['放 2 樣造景', (c.dec ?? 0) >= 2], ['堆一堆砂子', !!c.sand], ['按「完成」', (c.dec ?? 0) >= 2 && !!c.sand && !g.deco.on]], hot: (g, c) => !g.deco.on ? 'deco' : (c.dec ?? 0) < 2 ? 'dec-vallis' : !c.sand ? 'tab-sand' : 'done', end: '魚兒一定會喜歡的。' };
@@ -26,7 +26,7 @@ const STEPS: Step[] = [LOOK,
   { id: 'hatch', n: '孵化', did: s => s.stats.hatch > 0, enter: g => spot(g, 5, 2.2, 8), act: g => g.st.s.eggs.length ? { l: '孵化這顆蛋', i: 'egg', f: () => void g.hatch() } : null, say: () => '蛋在孵化台上輕輕晃。點一下，看看是誰。', goals: g => [['孵化第一顆蛋', g.st.s.stats.hatch > 0]], bub: g => [{ id: 'tut', x: 5, y: 1.55, z: 1.4, icon: 'egg', text: '孵化', c: 'q', on: () => void g.hatch() }], end: '孵化時偶爾會有驚喜：更稀有、雙胞胎，或是特別的色型。' },
   FEED, DIVE,
   { id: 'zone', n: '選一個展區', did: s => s.zones.length > 0, enter: g => { if (inTank(g)) g.leaveTank(); g.look(5, 5, 14); if (g.st.s.tut < 99) void g.do({ t: 'tut', step: 99 }, true); }, say: g => g.build.on ? '每個展區都可以，順序隨你喜歡。挑一個最想看的海。' : '最後一件事。這張展區券送給你，點「建造」選第一個展區。', goals: g => [['開放第一個展區', g.st.s.zones.length > 0]], hot: () => 'build', end: '從今天起，這裡就是你的水族館了。' }];
-const MORE = [['clock', '專注的時間可以用來蓋魚缸、孵蛋，或陪生物長大'], ['leaf', '點一隻生物，就能看到牠喜歡的水溫、底砂和佈置'], ['walk', '右下角的「散步」可以自己走進館裡'], ['build', '展廳、魚缸、家具都能自由擺放，拆掉會全額退還'], ['friend', '「更多」裡可以分享參觀連結，朋友不用登入就能來玩']];
+const MORE = [['clock', '專注的時間可以用來蓋魚缸、孵蛋，或陪生物長大'], ['leaf', '點一隻生物，就能看到牠喜歡的水溫、底砂和佈置'], ['walk', '右下角的「散步」可以自己在島上走走'], ['build', '整座島都能放魚缸和家具，島不夠大就往海上擴建，拆掉會全額退還'], ['friend', '「更多」裡可以分享參觀連結，朋友不用登入就能來玩']];
 export class Tutorial {
   /** 重看教學時，只走一遍操作，不動到進度 */ private re: Step[] | null = null; private i = 0; private live = false; private c: Record<string, number> = {}; private el: HTMLElement | null = null; private sig = ''; private wait = 0; private enterT = 0; private ending = false;
   constructor(private g: Game) { }

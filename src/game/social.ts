@@ -1,4 +1,4 @@
-// Made by Claude — 館長資料、專注紀錄、設定、帳號與朋友
+// 館長資料、專注紀錄、設定、帳號與朋友
 import { installGuide, isApp } from './install';
 import type { Game } from './game';
 import type { Opt } from '../engine/state';
@@ -26,7 +26,7 @@ export function openSettings(g: Game) {
       sec('bell', '專注完成通知'), h('div.set', null, h('span', null, '時間到時通知我'), tg(prefs.notify, async v => { if (v) { if (typeof Notification === 'undefined') { g.ui.toast('這個瀏覽器不支援通知', 'bell'); g.ui.draw(); return; } if (await Notification.requestPermission() !== 'granted') { g.ui.toast('瀏覽器沒有允許通知', 'bell'); g.ui.draw(); return; } } pf({ notify: v }); g.focus.notify(); }, '時間到時通知我')), note('只有網頁仍在背景執行時才會跳出。iPhone 與 iPad 要先加入主畫面，鎖定螢幕或關閉網頁後通常收不到。不論有沒有通知，計時都會準確累積。'),
       sec('person', '帳號'), accountBox(g), sec('friend', '朋友參觀'), h('div.set', null, h('span', null, '開放好友參觀我的水族館'), tg(o.visit, v => opt({ visit: v }), '開放好友參觀')), note('朋友看得到水族館與生物，看不到帳號、科目與專注紀錄。'),
       sec('cat', '新手教學'), h('div.row.wrap', null, btn('再看一次教學', () => { g.ui.close(true); g.tut.replay(); }, { i: 'undo', c: 'sm' }), isApp() ? null : btn('放到主畫面', () => void installGuide(false, g.st.mode !== 'cloud'), { i: 'home', c: 'sm' })),
-      sec('fish', '關於'), h('p', { style: { lineHeight: '1.7' } }, '泡泡水族館。生物、魚缸、造景、建築、貓咪、動畫、音樂與音效皆為自製；人物的臉、身體與部分頭髮以 VRoid Project 的 CC0 範例模型改作；字型 jf open 粉圓與 three.js 等開源元件的授權、生物資料的來源都列在專案文件。「幻之生物」是虛構的，其他都是真實物種。'), h('p.mut.cen', { style: { marginTop: '18px', fontSize: '13px' } }, 'Made by Claude'), h('p.mut.cen', { style: { fontSize: '12px' } }, '版本 ' + __BUILT__, h('br'), fitText())];
+      sec('fish', '關於'), h('p', { style: { lineHeight: '1.7' } }, '泡泡水族館。生物、魚缸、造景、建築、貓咪、動畫、音樂與音效皆為自製；人物的臉、身體與部分頭髮以 VRoid Project 的 CC0 範例模型改作；字型 jf open 粉圓與 three.js 等開源元件的授權、生物資料的來源都列在專案文件。「幻之生物」是虛構的，其他都是真實物種。'), h('p.mut.cen', { style: { fontSize: '12px' } }, '版本 ' + __BUILT__, h('br'), fitText())];
   }, { c: 'tall' });
 }
 function accountBox(g: Game): Kid {

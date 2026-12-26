@@ -1,4 +1,4 @@
-// Made by Claude — 專注時的輕音樂與白噪音：全部即時合成，兩者可以一起播、各自調音量，切到別的分頁也會繼續
+// 專注時的輕音樂與白噪音：全部即時合成，兩者可以一起播、各自調音量，切到別的分頁也會繼續
 import type { AudioBox } from './audio';
 export type Tune = 'off' | 'lofi' | 'piano' | 'koto' | 'box';
 export type Noise = 'off' | 'town' | 'rain' | 'stream' | 'wave' | 'fire' | 'night' | 'purr' | 'white' | 'brown';

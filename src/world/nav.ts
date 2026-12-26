@@ -1,25 +1,23 @@
-// Made by Claude — 館內走路：哪裡走得過去、怎麼繞過魚缸與家具
-import type { Door, Rect, Room, Save } from '../engine/state';
-import { FIXED, doors, propRect, rooms, tankRect } from '../engine/state';
+// 島上走路：哪裡走得過去、怎麼繞過魚缸與家具
+import type { Rect, Room, Save } from '../engine/state';
+import { FIXED, inRoom, propRect, tankRect } from '../engine/state';
 import { TANKS } from '../data/world';
 import type { Box } from './rig';
-import { GATE } from './halls';
-const IN = .3, G = .4;
+import { Isle, WALK } from './isle';
+const G = .4;
 export class Nav {
-  rs: Room[] = []; ds: Door[] = []; solid: Rect[] = []; boxes: Box[] = []; x0 = 0; z0 = 0; w = 0; h = 0; private grid = new Uint8Array(0); ver = 0;
-  sync(s: Pick<Save, 'halls' | 'lobby' | 'tanks' | 'props'>) {
-    this.ver++; this.rs = rooms(s).filter(r => r.ready); this.ds = doors(rooms(s)).filter(d => this.rs.some(r => r.k === d.a) && this.rs.some(r => r.k === d.b)); this.solid = []; this.boxes = []; const put = (r: Rect, h: number, y0 = 0) => { this.solid.push(r); this.boxes.push({ x0: r.x, z0: r.z, x1: r.x + r.w, z1: r.z + r.d, y0, y1: h }); };
+  rs: Room[] = []; private isle!: Isle; solid: Rect[] = []; boxes: Box[] = []; x0 = 0; z0 = 0; w = 0; h = 0; private grid = new Uint8Array(0); ver = 0;
+  sync(s: Pick<Save, 'tanks' | 'props'>, isle: Isle, posts: Rect[]) {
+    this.ver++; this.isle = isle; this.rs = isle.rs.filter(r => r.ready); this.solid = []; this.boxes = []; this.solid.push(...posts); const put = (r: Rect, h: number, y0 = 0) => { this.solid.push(r); this.boxes.push({ x0: r.x, z0: r.z, x1: r.x + r.w, z1: r.z + r.d, y0, y1: h }); };
     for (const t of s.tanks) { const a = TANKS[t.kind], r = tankRect(t), cx = r.x + r.w / 2, cz = r.z + r.d / 2, v = t.r % 2, w = a.iw + .22, d = a.id + .22, H = a.base + a.ih; if (t.kind === 'tunnel') { const e = d / 2 - .68; for (const q of [-1, 1]) { const m = q * (.68 + e / 2); put(v ? { x: cx + m - e / 2, z: cz - w / 2, w: e, d: w } : { x: cx - w / 2, z: cz + m - e / 2, w, d: e }, H); } } else put(v ? { x: cx - d / 2, z: cz - w / 2, w: d, d: w } : { x: cx - w / 2, z: cz - d / 2, w, d }, H); }
     for (const p of s.props) { const r = propRect(p); put({ x: r.x + .14, z: r.z + .14, w: r.w - .28, d: r.d - .28 }, .9); } for (const f of FIXED) put({ x: f.x + .1, z: f.z, w: f.w - .2, d: f.d }, f.id === 'desk' ? .9 : 1.7);
-    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of this.rs) { x0 = Math.min(x0, r.x); z0 = Math.min(z0, r.z); x1 = Math.max(x1, r.x + r.w); z1 = Math.max(z1, r.z + r.d); } this.x0 = x0; this.z0 = z0; this.w = Math.ceil((x1 - x0) / G); this.h = Math.ceil((z1 - z0) / G); this.grid = new Uint8Array(this.w * this.h); for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) this.grid[j * this.w + i] = +this.free(x0 + (i + .5) * G, z0 + (j + .5) * G);
+    const B = isle.b, x0 = this.x0 = B.x - WALK, z0 = this.z0 = B.z - WALK, x1 = B.x + B.w + WALK, z1 = B.z + B.d + WALK; this.w = Math.ceil((x1 - x0) / G); this.h = Math.ceil((z1 - z0) / G); this.grid = new Uint8Array(this.w * this.h); for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) this.grid[j * this.w + i] = +this.free(x0 + (i + .5) * G, z0 + (j + .5) * G);
   }
-  /** 在屋內（含門洞與正門） */
-  indoor = (x: number, z: number) => this.rs.some(r => x > r.x + .06 && x < r.x + r.w - .06 && z > r.z + .06 && z < r.z + r.d - .06) || this.door(x, z, .1) || x > GATE.x - .5 && x < GATE.x + .4 && z > GATE.z0 + .1 && z < GATE.z1 - .1;
-  private door(x: number, z: number, m: number) { return this.ds.some(d => d.ax === 'x' ? Math.abs(z - d.at) < .5 && x > d.from + m && x < d.from + d.len - m : Math.abs(x - d.at) < .5 && z > d.from + m && z < d.from + d.len - m); }
-  free(x: number, z: number, r = .2) { if (!(this.rs.some(q => x > q.x + IN && x < q.x + q.w - IN && z > q.z + IN && z < q.z + q.d - IN) || this.door(x, z, r + .1))) return false; for (const b of this.solid) if (x > b.x - r && x < b.x + b.w + r && z > b.z - r && z < b.z + b.d + r) return false; return true; }
+  /** 站得住的地方：草地的邊緣以內 */
+  free(x: number, z: number, r = .2) { if (this.isle.at(x, z) > WALK - r) return false; for (const b of this.solid) if (x > b.x - r && x < b.x + b.w + r && z > b.z - r && z < b.z + b.d + r) return false; return true; }
   /** 找最近能站的地方 */
   near(x: number, z: number): [number, number] { if (this.free(x, z)) return [x, z]; for (let R = .15; R < 6; R += .15) for (let a = 0; a < 16; a++) { const p = x + Math.cos(a * Math.PI / 8) * R, q = z + Math.sin(a * Math.PI / 8) * R; if (this.free(p, q)) return [p, q]; } return [2, 3]; }
-  rnd(): [number, number] { for (let i = 0; i < 40; i++) { const r = this.rs[Math.floor(Math.random() * this.rs.length)], x = r.x + Math.random() * r.w, z = r.z + Math.random() * r.d; if (this.free(x, z, .3)) return [x, z]; } return [2, 3.2]; }
+  rnd(): [number, number] { for (let i = 0; i < 40; i++) { const r = this.rs[Math.floor(Math.random() * this.rs.length)], x = r.x + Math.random() * r.w, z = r.z + Math.random() * r.d; if (inRoom(r, x, z) && this.free(x, z, .3)) return [x, z]; } return [2, 3.2]; }
   private see(a: [number, number], b: [number, number]) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .1); for (let i = 1; i < n; i++) if (!this.free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .19)) return false; return true; }
   path(ax: number, az: number, bx: number, bz: number): [number, number][] | null {
     [ax, az] = this.near(ax, az); [bx, bz] = this.near(bx, bz); if (this.see([ax, az], [bx, bz])) return [[bx, bz]]; const W = this.w, H = this.h, id = (x: number, z: number) => { const i = Math.floor((x - this.x0) / G), j = Math.floor((z - this.z0) / G); let best = -1, bd = 1e9; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = i + p, b = j + q; if (a < 0 || b < 0 || a >= W || b >= H || !this.grid[b * W + a]) continue; const d = Math.hypot(this.x0 + (a + .5) * G - x, this.z0 + (b + .5) * G - z); if (d < bd) { bd = d; best = b * W + a; } } return best; }; const s = id(ax, az), e = id(bx, bz); if (s < 0 || e < 0) return null;

@@ -1,4 +1,4 @@
-// Made by Claude — 開發用：檢查館長的服裝與動作
+// 開發用：檢查館長的服裝與動作
 import * as THREE from 'three'; import { HumanActor } from '../src/gfx/actor'; import { newSave } from '../src/engine/state';
 const q = new URLSearchParams(location.search), l = q.get('c')!.split(','), n = +(q.get('n') ?? 4), s = +(q.get('s') ?? 200), r = new THREE.WebGLRenderer({ canvas: document.querySelector('canvas')!, antialias: true, preserveDrawingBuffer: true }); r.setSize(n * s, l.length * s); r.setClearColor('#bcd8e0'); r.autoClear = false; r.clear(); r.setScissorTest(true);
 const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#f4f8ff', '#b7a7b0', 2.2)); const sun = new THREE.DirectionalLight('#fff2dc', 2.2); sun.position.set(2.4, 3.6, 3); sc.add(sun); const cam = new THREE.PerspectiveCamera(24, 1, .1, 50), a = +(q.get('ry') ?? 35) * Math.PI / 180, y = +(q.get('y') ?? .45), d = +(q.get('d') ?? 3.2); cam.position.set(Math.sin(a) * d, y + .25, Math.cos(a) * d); cam.lookAt(0, y, 0);

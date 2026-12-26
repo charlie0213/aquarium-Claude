@@ -1,4 +1,4 @@
-// Made by Claude — 本機測試用資料庫：用 Node 內建的 SQLite，在記憶體中執行與正式環境相同的 SQL
+// 本機測試用資料庫：用 Node 內建的 SQLite，在記憶體中執行與正式環境相同的 SQL
 import { DatabaseSync } from 'node:sqlite'; import fs from 'node:fs'; import path from 'node:path';
 import type { DB, Stmt } from './db';
 

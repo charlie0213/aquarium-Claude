@@ -1,4 +1,4 @@
-// Made by Claude — 專注畫面、倒數、提前結束，以及「你不在的時候」的成果
+// 專注畫面、倒數、提前結束，以及「你不在的時候」的成果
 import { rescuePeek } from './stage';
 import type { Game } from './game';
 import { sleep } from './game';

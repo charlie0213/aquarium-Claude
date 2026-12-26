@@ -1,4 +1,4 @@
-// Made by Claude — 水族生物圖鑑：真實物種與牠們喜歡的環境。數據來源見 素材來源-Claude.md
+// 水族生物圖鑑：真實物種與牠們喜歡的環境。數據來源見 素材來源-Claude.md
 export type ZoneId = 'fresh' | 'japan' | 'reef' | 'ocean' | 'deep' | 'polar';
 export type Water = 'f' | 's';
 export type Sub = 'sand' | 'gravel' | 'soil' | 'white' | 'black' | 'mud';

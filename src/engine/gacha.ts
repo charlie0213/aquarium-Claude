@@ -1,4 +1,4 @@
-// Made by Claude — 扭蛋與孵化的機率；遊戲中顯示的數字都從這裡算
+// 扭蛋與孵化的機率；遊戲中顯示的數字都從這裡算
 import { GACHA, HATCH } from '../data/world';
 import { RESCUE, SP, SPECIES, Species, ZoneId } from '../data/species';
 import { TANKS } from '../data/world';

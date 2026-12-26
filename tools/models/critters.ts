@@ -1,4 +1,4 @@
-// Made by Claude — 更多水族：觀賞魚、鯊魚與鰩、蝦蟹、螺貝、烏龜、章魚與深海生物。各有自己的外形與會動的部位
+// 更多水族：觀賞魚、鯊魚與鰩、蝦蟹、螺貝、烏龜、章魚與深海生物。各有自己的外形與會動的部位
 import { Model, V3, mixHex } from './lib/geo'; import { Paint, Soft, noise } from './lib/sdf';
 import { Mk, band, blush, body, cl, code, curve, edge, eye, eyes, fade, fin, hump, lerp, line, loft, pair, patch, ridge, shape, smile, spots, ss, tail, put } from './fish'; void put; void cl;
 const { sin, cos, abs, max, min, PI, hypot, pow } = Math, TAU = PI * 2;

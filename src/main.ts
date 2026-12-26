@@ -1,4 +1,4 @@
-// Made by Claude — 啟動：載入進度、登入狀態、標題、開場與遊戲迴圈
+// 啟動：載入進度、登入狀態、標題、開場與遊戲迴圈
 import './ui/style.css';
 import { Save, levelOf } from './engine/state';
 import type { VisitView } from './engine/rules';

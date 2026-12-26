@@ -1,6 +1,6 @@
 # 模型清單
 
-Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 GLB；人物例外的部分見〈素材來源-Claude.md〉。
+3D 模型都由 `tools/models/` 的程式產生，再壓縮成 GLB；人物例外的部分見〈素材來源-Claude.md〉。
 
 修改後重新產生：`npm run models:fish`（後面可接代號，例如 `-- betta,manta`）、`npm run models:scene`、`npm run models:humans`。
 

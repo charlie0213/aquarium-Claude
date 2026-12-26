@@ -1,4 +1,4 @@
--- Made by Claude — 泡泡水族館：Cloudflare D1（SQLite）資料表
+-- 泡泡水族館：Cloudflare D1（SQLite）資料表
 -- 資料庫只有後端程式連得到；玩家一律透過 backend/worker.ts，由它確認身分後才讀寫。
 -- 時間欄位都是伺服器時間（毫秒）。
 

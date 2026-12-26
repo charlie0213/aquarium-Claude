@@ -1,4 +1,4 @@
-// Made by Claude — 天空、日月、雲海色調、日夜、四季色彩與天氣
+// 天空、日月、雲海色調、日夜、四季色彩與天氣
 import * as THREE from 'three';
 import type { Season } from '../data/quests';
 import { U, setLeafColors } from './toon';

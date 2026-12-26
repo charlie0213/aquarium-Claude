@@ -1,4 +1,4 @@
-// Made by Claude — 站長貓的委託（主線）與每日小心願
+// 站長貓的委託（主線）與每日小心願
 import type { Save } from '../engine/state';
 import { comfort, heartOf, stageOf } from '../engine/state';
 import { TANKS } from './world';
@@ -11,7 +11,7 @@ export const QUESTS: Quest[] = [
   { n: '第二個家', d: '再蓋好一個魚缸。', goal: 2, p: s => built(s).length, coins: 100, mats: 25 },
   { n: '熱鬧起來了', d: '館裡住進 4 隻生物。', goal: 4, p: s => s.fish.filter(f => f.tank).length, coins: 100, mats: 20 },
   { n: '舒服的家', d: '讓一隻生物的家達到四顆星。', goal: 1, p: s => five(s, 4), coins: 100, mats: 20 },
-  { n: '擴建計畫', d: '蓋好一間新的展廳。', goal: 1, p: s => s.halls.filter(h => h.k !== 1 && h.got >= h.need).length, coins: 120, mats: 40 },
+  { n: '擴島計畫', d: '把島往海上擴建一塊新的地。', goal: 1, p: s => s.halls.filter(h => h.k !== 1 && h.got >= h.need).length, coins: 120, mats: 40 },
   { n: '下一片海', d: '累積專注 150 分鐘，海港鎮就會送來一張展區券。', goal: 150, p: s => s.stats.min, coins: 100, mats: 30, tix: 1 },
   { n: '會打招呼的魚', d: '和一隻生物培養到三顆愛心。', goal: 3, p: s => Math.max(0, ...s.fish.map(f => heartOf(f.love))), coins: 120, mats: 20 },
   { n: '長大了！', d: '陪一隻生物長成大人。', goal: 1, p: s => s.fish.filter(f => stageOf(f.min) === 2).length, coins: 120, mats: 30 },

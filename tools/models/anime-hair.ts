@@ -1,4 +1,4 @@
-// Made by Claude — 髮型：以 VRoid 官方 CC0 範例的髮束為底，挑選、搬移、加捲；盤髮、馬尾與麻花辮的集中髮束沿著頭皮補長
+// 髮型：以 VRoid 官方 CC0 範例的髮束為底，挑選、搬移、加捲；盤髮、馬尾與麻花辮的集中髮束沿著頭皮補長
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshoptSimplifier } from 'meshoptimizer';

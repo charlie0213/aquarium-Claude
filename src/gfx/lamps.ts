@@ -1,4 +1,4 @@
-// Made by Claude — 夜間燈光圖：把燈籠的光照到周圍的牆面、貓和人
+// 夜間燈光圖：把燈籠的光照到周圍的牆面、貓和人
 import * as THREE from 'three';
 import { U } from './toon';
 

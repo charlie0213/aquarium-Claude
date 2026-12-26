@@ -1,4 +1,4 @@
-# Made by Claude — 推送到 main 後自動測試、建置並發布到 GitHub Pages
+# 推送到 main 後自動測試、建置並發布到 GitHub Pages
 name: 測試並發布
 on:
   push:

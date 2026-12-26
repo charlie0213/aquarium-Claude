@@ -1,4 +1,4 @@
-// Made by Claude — 開發用：不開介面，直接看 3D 世界
+// 開發用：不開介面，直接看 3D 世界
 import { World } from '../src/world/world'; import { demoSave } from '../src/game/demo'; import { newSave } from '../src/engine/state';
 const q = new URLSearchParams(location.search), n = (k: string, d: number) => +(q.get(k) ?? d); const s = q.has('new') ? { ...newSave(0, 1), intro: true } : demoSave(); if (q.has('suit')) s.look = { ...s.look, outfit: 'wetsuit2' };
 const w = new World(document.getElementById('game') as HTMLCanvasElement); (window as any).W = w; w.auto = false; w.setQuality((q.get('q') as any) ?? 'high'); await w.init(s); w.setSeason((q.get('season') as any) ?? 'spring', true); w.env.hold = n('t', .3); const g = w.rig.god;

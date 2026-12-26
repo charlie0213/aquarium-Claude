@@ -1,4 +1,4 @@
-// Made by Claude — 魚缸：水、沙、玻璃、水面、光束、造景與住在裡面的生物
+// 魚缸：水、沙、玻璃、水面、光束、造景與住在裡面的生物
 import * as THREE from 'three';
 import { U, townMat } from '../gfx/toon';
 import { fishReady } from '../gfx/assets';

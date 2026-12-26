@@ -1,4 +1,4 @@
-// Made by Claude — 造景模型的真實範圍 [左, 右, 後, 前]。由 tools/reach.ts 量出來，模型改了要重跑
+// 造景模型的真實範圍 [左, 右, 後, 前]。由 tools/reach.ts 量出來，模型改了要重跑
 export const REACH: Record<string, [number, number, number, number]> = {
   vallis: [-0.273, 0.261, -0.277, 0.241],
   sword: [-0.278, 0.277, -0.289, 0.275],

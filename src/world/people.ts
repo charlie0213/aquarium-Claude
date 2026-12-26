@@ -1,4 +1,4 @@
-// Made by Claude — 館長（走路與潛水）、訪客和來串門子的貓
+// 館長（走路與潛水）、訪客和來串門子的貓
 import * as THREE from 'three';
 import { Actor, CatActor, HumanActor } from '../gfx/actor';
 import { Mover, Nav } from './nav';

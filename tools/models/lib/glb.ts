@@ -1,4 +1,4 @@
-// Made by Claude — 建模工具：輸出獨立 GLB
+// 建模工具：輸出獨立 GLB
 import { Document, NodeIO, Node, Accessor } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -55,7 +55,7 @@ export function thinLeaves(g: G, ratio: number, single = false): G {
 export function mergeG(gs: G[]): G { const o = emptyG(); const sk = gs.some(g => g.j); if (sk) { o.j = []; o.w = []; } if (gs.some(g => g.al)) o.al = []; for (const g of gs) { const b = o.p.length / 3; for (const v of g.p) o.p.push(v); for (const v of g.n) o.n.push(v); for (const v of g.c) o.c.push(v); for (const v of g.i) o.i.push(v + b); if (o.al) for (let k = 0; k < g.p.length / 3; k++) o.al.push(g.al ? g.al[k] : 0); if (sk) { for (const v of g.j!) o.j!.push(v); for (const v of g.w!) o.w!.push(v); } } return o; }
 
 async function save(doc: Document, file: string) {
-  doc.getRoot().getAsset().generator = 'aquarium model tools — Made by Claude'; doc.createExtension(KHRMeshQuantization).setRequired(true); doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); const bin = await io.writeBinary(doc); fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true }); fs.writeFileSync(path.join(OUT, file), bin); return bin.length / 1024;
+  doc.getRoot().getAsset().generator = 'aquarium model tools'; doc.createExtension(KHRMeshQuantization).setRequired(true); doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE }); const bin = await io.writeBinary(doc); fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true }); fs.writeFileSync(path.join(OUT, file), bin); return bin.length / 1024;
 }
 
 /** 靜態或部件式物件（建築、裝飾、道具） */

@@ -1,4 +1,4 @@
-// Made by Claude — 動漫角色素體：以 pixiv「VRoid Studio」官方 CC0 範例模型為底（見 anime-extract.ts），
+// 動漫角色素體：以 pixiv「VRoid Studio」官方 CC0 範例模型為底（見 anime-extract.ts），
 // 擺成自然垂手的站姿並接上本專案的骨架；表情為變形目標，由骨頭 ex_a／ex_b 的位移帶動
 import fs from 'node:fs'; import zlib from 'node:zlib';
 import * as THREE from 'three';

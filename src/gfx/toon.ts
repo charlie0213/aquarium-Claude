@@ -1,4 +1,4 @@
-// Made by Claude — 插畫風材質：柔和明暗交界、暖光冷影、透光樹葉、瓦片與水面反光、燈籠照亮周圍、四季與夜燈
+// 插畫風材質：柔和明暗交界、暖光冷影、透光樹葉、瓦片與水面反光、燈籠照亮周圍、四季與夜燈
 import * as THREE from 'three';
 import { ver } from './ver'; import { TURF_M } from './turf';
 const T = (1 / TURF_M).toFixed(4);
@@ -57,15 +57,16 @@ const FRAG_COMMON = `
 varying vec3 vWP; uniform vec4 uSeas; uniform float uNight, uSnow, uDet, uTime, uWet, uLampK; uniform highp sampler3D uN3; uniform vec3 uSunD, uSkyU, uSkyH, uGndC, uFill; uniform vec4 uDive; uniform float uDvD; uniform vec4 uClS, uLampB; uniform sampler2D uLampT, uTurf; uniform vec3 uLampC;
 float gGloss = 0., gPow = 24., gTrans = 0., gCloud = 1.; int gS = 0; vec3 gB = vec3(0.); vec3 gSpec = vec3(0.), gF0 = vec3(0.); float gFres = 0.;
 `;
+const LITTER = `float hs(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+/** 散在地上的花瓣或落葉：固定在世界位置，遠看時化成平均的顏色 */
+vec4 litter(vec2 g, float k, float den, float sz){ vec2 q = g * k, id = floor(q), f = fract(q) - .5; float px = max(fwidth(q.x), fwidth(q.y)), r = hs(id), on = step(r, den); vec2 o = vec2(hs(id + 7.3), hs(id + 19.1)) * .5 - .25; float a = hs(id + 41.7) * 6.283; vec2 p = mat2(cos(a), sin(a), -sin(a), cos(a)) * (f - o); float d = length(p * vec2(1., 1.75)) - sz, fd = smoothstep(.22, .6, px); return vec4(mix(on * (1. - smoothstep(-px, px, d)), den * sz * sz * 1.8, fd), hs(id + 3.7), r, fd); }
+`;
 const FRAG_HEAD = `
 varying vec4 vFx; varying vec4 vAq; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform vec3 uCls[7]; uniform vec3 uBases[7]; uniform vec3 uPane;
 #ifdef LIT
 vec3 grd(vec3 s, float f0, int ch, float amp){ vec3 p = vWP * s; const float e = .012; vec4 a = texture(uN3, p + vec3(e, 0., 0.)), b = texture(uN3, p + vec3(0., e, 0.)), c = texture(uN3, p + vec3(0., 0., e)); vec3 v = ch == 3 ? vec3(a.a, b.a, c.a) : vec3(a.g, b.g, c.g); return (v - f0) / e * s * amp; }
 #endif
-float hs(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-/** 散在地上的花瓣或落葉：固定在世界位置，遠看時化成平均的顏色 */
-vec4 litter(vec2 g, float k, float den, float sz){ vec2 q = g * k, id = floor(q), f = fract(q) - .5; float px = max(fwidth(q.x), fwidth(q.y)), r = hs(id), on = step(r, den); vec2 o = vec2(hs(id + 7.3), hs(id + 19.1)) * .5 - .25; float a = hs(id + 41.7) * 6.283; vec2 p = mat2(cos(a), sin(a), -sin(a), cos(a)) * (f - o); float d = length(p * vec2(1., 1.75)) - sz, fd = smoothstep(.22, .6, px); return vec4(mix(on * (1. - smoothstep(-px, px, d)), den * sz * sz * 1.8, fd), hs(id + 3.7), r, fd); }
-float bayer(vec2 p){ vec2 q = floor(mod(p, 4.0)); float a = mod(q.x * 2.0 + q.y * 3.0, 4.0) + 4.0 * mod(q.x + q.y * 2.0, 4.0); return (a + .5) / 16.0; }
+${LITTER}float bayer(vec2 p){ vec2 q = floor(mod(p, 4.0)); float a = mod(q.x * 2.0 + q.y * 3.0, 4.0) + 4.0 * mod(q.x + q.y * 2.0, 4.0); return (a + .5) / 16.0; }
 `;
 /** 水裡的光：焦散光紋、從上往下漸暗、帶一點水色。vAq＝光色與水面高度，沒有泡水時 vAq.x 為 0 */
 export const WET = `
@@ -263,7 +264,23 @@ export function lineMat(town = false, fade = false, fish = false): THREE.Materia
   }; b.customProgramCacheKey = () => k; mats.set(k, b); return b;
 }
 export function setLeafColors(c: { leaf: string; grass: string; sakura: string; maple: string; water: string; ginkgo: string }, t = 1) { const v = U.uCls.value; ([c.leaf, c.grass, c.sakura, c.maple, c.water, c.ginkgo]).forEach((h, i) => v[i + 1].lerp(new THREE.Color(h), t)); }
-/** 展廳的牆與地板：可以貼圖，也可以切掉高過某個高度的部分（娃娃屋視角） */
+/** 島的地形：依離岸多遠畫出草地、乾沙與濕沙，四季有落花、小花、落葉與積雪 */
+export function isleMat(tex: { value: THREE.Texture | null }, q: { value: THREE.Vector4 }, gr: { k: { value: number }; map: { value: THREE.Texture | null } }): THREE.Material {
+  const m = patch(new THREE.MeshToonMaterial({ vertexColors: true }), false), base = m.onBeforeCompile, c = { uSand: { value: new THREE.Color('#f3e2bf') }, uSand2: { value: new THREE.Color('#c8ab7c') } };
+  m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); Object.assign(sh.uniforms, c, { uIsle: tex, uIQ: q, uGk: gr.k, uGm: gr.map }); sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform sampler2D uIsle, uGm; uniform float uGk; uniform vec4 uIQ; uniform vec3 uSand, uSand2, uCls[7];
+${LITTER}
+void main() {`).replace('#include <normal_fragment_maps>', `{ vec2 g = vWP.xz; float e = texture(uIsle, (g - uIQ.xy) * uIQ.zw).r; vec4 a = texture(uN3, vec3(g * .035, .2)), b = texture(uN3, vec3(mat2(.8, .6, -.6, .8) * g * .083, .7)), f = texture(uN3, vec3(g * .45, .4)); float m = a.b * .65 + b.b * .35, sf = 1. - smoothstep(.02, .12, fwidth(g.x) + fwidth(g.y));
+    float gr = 1. - smoothstep(-.07, .07, e - 1.9 + (b.b - .5) * 1.1 + (f.b - .5) * .45);
+    vec3 G = uCls[2] * mix(vec3(.8, .89, .8), vec3(1.07, 1.03, .92), smoothstep(.3, .7, m)) * (1. + (f.b - .5) * .16); float pt = smoothstep(.46, .74, texture(uN3, vec3(g * .055, .85)).b);
+    if (uSeas.x > .02) { vec4 l = litter(g, 7., .01 + .16 * pt, .24); G = mix(G, mix(vec3(.93, .5, .6), vec3(1., .76, .82), l.y), l.x * uSeas.x * .85); }
+    if (uSeas.y > .02) { vec4 l = litter(g, 4.4, .03 + .13 * pt, .18); G = mix(G, l.y > .5 ? vec3(1., .97, .9) : l.y > .2 ? vec3(1., .8, .22) : vec3(.95, .62, .66), l.x * uSeas.y); }
+    if (uSeas.z > .02) { vec4 l = litter(g, 5.4, .02 + .3 * pt, .3); G = mix(G, l.y > .66 ? vec3(.86, .5, .07) : l.y > .33 ? vec3(.7, .15, .05) : vec3(.78, .28, .06), l.x * uSeas.z * .9); }
+    if (uGk > 1.5) gr = 0.; else if (uGk > .5) { float pv = 1. - smoothstep(-.09, .09, e - .75 + (b.b - .5) * .9 + (f.b - .5) * .7); G = mix(G, texture(uGm, vec2(g.x, -g.y) * .32).rgb * (.94 + .12 * m), pv); }
+    float wet = smoothstep(2.75, 3.2, e + (a.b - .5) * .4 + .1 * sin(uTime * .7 + g.x * .3 + g.y * .4)); vec3 S = mix(uSand, uSand2, wet * .85) * (1. + (f.a - .5) * .1 * sf + (b.b - .5) * .14); { vec4 l = litter(g + 9., 2.6, .07, .085); S = mix(S, l.y > .6 ? vec3(.98, .93, .86) : l.y > .3 ? vec3(.93, .7, .6) : vec3(.62, .55, .47), l.x * (1. - wet)); }
+    if (uGk < 1.5) S *= 1. - .16 * smoothstep(.45, .0, abs(e - 2.05)); diffuseColor.rgb = mix(mix(S, vec3(.93, .95, .99), uSnow * .6 * (1. - wet)), mix(G, vec3(.93, .95, .99), uSnow * .9), gr); diffuseColor.rgb *= 1. - uWet * .22; gTrans = gr * .1; gGloss = wet * (1. - gr) * .3; gPow = 40.; gFres = wet * (1. - gr) * .12; }
+#include <normal_fragment_maps>`); }; m.customProgramCacheKey = () => 'isle'; return m;
+}
+/** 海港的石磚 */
 export function hallMat(o: { map?: THREE.Texture | null; cut?: { value: number }; gloss?: number; side?: THREE.Side; color?: string }): THREE.Material {
   const m = patch(new THREE.MeshToonMaterial({ vertexColors: true, map: o.map ?? null, side: o.side ?? THREE.FrontSide, ...(o.color ? { color: o.color } : {}) }), false), base = m.onBeforeCompile, key = m.customProgramCacheKey(); const cut = o.cut ?? { value: 99 }, gl = { value: o.gloss ?? 0 };
   m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.uniforms.uCut = cut; sh.uniforms.uGl = gl; sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uCut, uGl; void main() { if (vWP.y > uCut) discard;').replace('#include <normal_fragment_maps>\n', '#include <normal_fragment_maps>\n if (uGl > 0.) { gGloss = uGl; gPow = 60.; gFres = uGl * .5; }\n'); }; m.customProgramCacheKey = () => key + 'hall' + (o.map ? 'm' : ''); return m;

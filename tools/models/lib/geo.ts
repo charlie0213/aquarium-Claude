@@ -1,4 +1,4 @@
-// Made by Claude — 建模工具：基本形體、部件與環境光遮蔽
+// 建模工具：基本形體、部件與環境光遮蔽
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

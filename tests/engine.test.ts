@@ -1,12 +1,12 @@
-// Made by Claude — 規則測試：專注、蛋與保底、舒適度、展廳、參觀資料
+// 規則測試：專注、蛋與保底、舒適度、擴島、參觀資料
 import { WHALE, WHALES, bigCost, calendar, saleOf, whaleNow } from '../src/data/whales';
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
-import { Save, autoSpot, comfort, doors, hallFit, goals, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
+import { Save, autoSpot, comfort, hallFit, goals, newSave, packSand, spotFit, zoneOfTank, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
 import { RESCUES, SPECIES, SP } from '../src/data/species';
-import { ACCS, DECOR, DECORS, GACHA, HATCH, TANKS, ZONES } from '../src/data/world';
+import { ACCS, DECOR, DECORS, GACHA, HATCH, TANKS, ZONES, landCost } from '../src/data/world';
 import fs from 'node:fs';
 let seed = 7; const rng = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
 const T0 = Date.UTC(2026, 11, 26, 2); class P { s: Save = newSave(T0, 1); now = T0; act(a: Act) { const o = applyAction(this.s, a, { now: this.now, rng }); this.s = o.s; return o.r; } focus(min: number, goal: any = { t: 'free', k: 0 }) { this.act({ t: 'focus', id: 'f', min, goal, subject: '國文' }); this.now += min * 60000; return this.act({ t: 'focusEnd', id: 'f' }); } }
@@ -40,7 +40,15 @@ describe('環境', () => {
   it('沙的高度可以存起來再讀回', () => { const a = unsand(''); const t = packSand(a); expect(t).toHaveLength(153); unsand(t).forEach((v, i) => expect(Math.abs(v - a[i])).toBeLessThan(.02)); });
 });
 describe('館區', () => {
-  it('展廳要相連、不能重疊；門口要留通道', () => { const p = start(); p.s.coins = p.s.mats = 5000; expect(doors(rooms(p.s)).length).toBe(1); expect(hallFit(p.s, { kind: 'S', x: 30, z: 30, r: 0 })).not.toBe(''); expect(hallFit(p.s, { kind: 'S', x: 3, z: 8, r: 0 })).toContain('重疊'); const k = p.act({ t: 'hall', kind: 'M', x: 10, z: 0, r: 0, zone: 'reef' }); expect(() => p.act({ t: 'tank', kind: 'cube', x: 12, z: 0, r: 0 })).toThrow('完工'); p.focus(30, { t: 'hall', k }); p.act({ t: 'tank', kind: 'cube', x: 14, z: 0, r: 0 }); expect(p.s.tanks[1].w).toBe('s'); const d = doors(rooms(p.s)).find(d => d.b === k)!; expect(spotFit(p.s, { x: 10, z: d.from, w: 2, d: 2 })).toContain('通道'); expect(() => p.act({ t: 'hallSell', k })).toThrow('搬走'); p.act({ t: 'hallMove', k, x: -8, z: 0, r: 0 }); expect(p.s.tanks[1].x).toBe(-4); expect(spotFit(p.s, tankRect(p.s.tanks[1]), p.s.tanks[1].k)).toBe(''); });
+  it('整座島都能放東西；擴島要接在島邊、不能重疊，大小與形狀自己選', () => {
+    const p = start(); p.s.coins = p.s.mats = 5000; expect(spotFit(p.s, { x: -3, z: -1, w: 1, d: 1 })).toBe(''); expect(spotFit(p.s, { x: 11, z: 11, w: 2, d: 2 })).toBe(''); expect(spotFit(p.s, { x: 12, z: 11, w: 2, d: 2 })).toContain('島上'); expect(spotFit(p.s, { x: 1, z: 2, w: 1, d: 1 })).toContain('設備');
+    const at = (w: number, d: number, x: number, z: number, o?: 1) => hallFit(p.s, { kind: 'I', w, d, ...(o ? { o } : {}), x, z, r: 0 }); expect(at(6, 6, 30, 30)).toContain('接在'); expect(at(6, 6, 8, 8)).toContain('重疊'); expect(at(6, 6, 13, 13)).toContain('接在'); expect(at(6, 6, 13, 2)).toBe('');
+    const c = p.s.coins, cost = landCost(4, 10); const k = p.act({ t: 'hall', w: 4, d: 10, x: 13, z: 0, r: 0 }); expect(c - p.s.coins).toBe(cost.coins); expect(() => p.act({ t: 'tank', kind: 'cube', x: 14, z: 0, r: 0 })).toThrow('完工'); p.focus(cost.min, { t: 'hall', k });
+    /* 可以跨在兩塊地的接縫上 */ const j = p.act({ t: 'tank', kind: 'cube', x: 12, z: 4, r: 0, zone: 'reef' }); expect(p.s.tanks.find(t => t.k === j)!.zone).toBe('reef'); expect(() => p.act({ t: 'hallMove', k, x: -7, z: 0, r: 0 })).toThrow('跨在'); p.act({ t: 'tankMove', k: j, x: 14, z: 4, r: 0 }); expect(() => p.act({ t: 'hallSell', k })).toThrow('搬走'); p.act({ t: 'hallMove', k, x: -7, z: 0, r: 0 }); expect(p.s.tanks.find(t => t.k === j)!.x).toBe(-6);
+    /* 圓形的角落是海；中間那塊不能拆 */ const q = p.act({ t: 'hall', w: 8, d: 8, o: 1, x: -15, z: 1, r: 0 }); p.focus(120, { t: 'hall', k: q }); expect(spotFit(p.s, { x: -15, z: 1, w: 1, d: 1 })).toContain('島上'); expect(spotFit(p.s, { x: -12, z: 4, w: 2, d: 2 })).toBe(''); expect(() => p.act({ t: 'hallMove', k, x: 13, z: 0, r: 0 })).toThrow('兩半'); p.act({ t: 'tankMove', k: j, x: -12, z: 4, r: 0 }); expect(() => p.act({ t: 'hallSell', k })).toThrow('兩半');
+    const back = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(back.halls).toEqual(p.s.halls); expect(back.tanks.find(t => t.k === j)!.zone).toBe('reef'); expect(() => p.act({ t: 'hall', w: 31, d: 6, x: 13, z: 0, r: 0 })).toThrow(); expect(() => p.act({ t: 'hall', w: 6, d: 2, x: 13, z: 0, r: 0 })).toThrow();
+  });
+  it('以前蓋的展廳變成露天的地，魚缸留在原位，拆掉仍然全額退還', () => { const p = start(); p.s.exp = 9999; const old: any = JSON.parse(JSON.stringify(p.s)); old.halls.push({ k: 60, kind: 'M', x: 10, z: 0, r: 0, zone: 'reef', wall: 'wave', floor: 'shell', need: 30, got: 30, v: 2, pd: 200 }); old.tanks.push({ ...old.tanks[0], k: 61, x: 15, z: 1, dec: [] }); p.s = importSave(old, p.now); expect(spotFit(p.s, tankRect(p.s.tanks.find(t => t.k === 61)!), 61)).toBe(''); expect(zoneOfTank(p.s, p.s.tanks.find(t => t.k === 61)!)).toBe('reef'); p.act({ t: 'tankSell', k: 61 }); const c = p.s.coins; p.act({ t: 'hallSell', k: 60 }); expect(p.s.coins).toBe(c + 200); });
   it('等級曲線遞增', () => { for (let l = 1; l < 40; l++) { expect(expFor(l + 1)).toBeGreaterThan(expFor(l)); expect(levelOf(expFor(l))).toBe(l); } });
 });
 describe('參觀與匯入', () => {

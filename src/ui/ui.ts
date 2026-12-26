@@ -1,4 +1,4 @@
-// Made by Claude — 介面層：對話、面板、提示、頭上泡泡與搖桿
+// 介面層：對話、面板、提示、頭上泡泡與搖桿
 import { DECOR } from '../data/world';
 import { Kid, $, btn, h, ico, thumb } from './dom';
 export interface Bub { id: string; x: number; y: number; z: number; icon?: string; text?: string; c?: string; on?: () => void; bar?: number; img?: string; big?: boolean; /** 建築底部高度：有值時泡泡會留在畫面內 */ base?: number }

@@ -1,4 +1,4 @@
-// Made by Claude — 館長外觀與訪客
+// 館長外觀與訪客
 export const HAIRS = [
   { id: 'short', name: '清爽短髮' }, { id: 'bob', name: '圓圓鮑伯' }, { id: 'long', name: '姬式長髮' }, { id: 'ponytail', name: '高馬尾' }, { id: 'twintails', name: '雙馬尾' },
   { id: 'bun', name: '髮簪盤髮' }, { id: 'curly', name: '蓬蓬捲髮' }, { id: 'braid', name: '雙麻花辮' }, { id: 'spiky', name: '俏皮翹髮' },

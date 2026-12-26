@@ -1,4 +1,4 @@
-// Made by Claude — 進度存取：訪客存在這台裝置，登入後由雲端結算；兩者使用同一套規則
+// 進度存取：訪客存在這台裝置，登入後由雲端結算；兩者使用同一套規則
 import { Act, RuleError, applyOnce, importSave } from '../engine/rules';
 import { Save, newSave, tidy } from '../engine/state';
 import { cloud } from './cloud';

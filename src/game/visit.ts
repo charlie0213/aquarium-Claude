@@ -1,4 +1,4 @@
-// Made by Claude — 參觀：好友的水族館，以及不用登入就能打開的參觀連結
+// 參觀：好友的水族館，以及不用登入就能打開的參觀連結
 import type { Game } from './game';
 import { VisitView, readVisit, visitView } from '../engine/rules';
 import { Fish, Save, newSave } from '../engine/state';

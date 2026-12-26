@@ -1,4 +1,4 @@
-// Made by Claude — 後端測試：帳號隔離、好友規則、專注只能領一次、伺服器時間、同時寫入與刪除帳號
+// 後端測試：帳號隔離、好友規則、專注只能領一次、伺服器時間、同時寫入與刪除帳號
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Env, handle } from '../backend/core'; import { removeUser, rpcOf } from '../backend/db'; import { openDb } from '../backend/testdb';
 import { newSave } from '../src/engine/state';

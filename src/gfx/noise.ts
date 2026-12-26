@@ -1,4 +1,4 @@
-// Made by Claude — 立體雜訊：啟動時在顯示卡上算一次，供雲海、雲影、木紋、石紋與水波共用
+// 立體雜訊：啟動時在顯示卡上算一次，供雲海、雲影、木紋、石紋與水波共用
 import * as THREE from 'three';
 import { U } from './toon';
 import { turfTexture } from './turf';

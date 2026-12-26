@@ -1,4 +1,4 @@
-// Made by Claude — 把模型拆回一塊一塊的零件，找出沒有碰到任何東西的零件並貼回去，桌板、杯子、花瓣才不會飄著
+// 把模型拆回一塊一塊的零件，找出沒有碰到任何東西的零件並貼回去，桌板、杯子、花瓣才不會飄著
 import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh';
 import { Model, Part } from './geo';
 

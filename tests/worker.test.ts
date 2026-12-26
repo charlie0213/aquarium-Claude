@@ -1,4 +1,4 @@
-// Made by Claude — 登入測試：註冊、登入、鎖定、換密碼、登出、過期、跨來源設定、錯誤訊息不外洩
+// 登入測試：註冊、登入、鎖定、換密碼、登出、過期、跨來源設定、錯誤訊息不外洩
 import { describe, expect, it, vi } from 'vitest';
 import { serve } from '../backend/worker'; import { openDb } from '../backend/testdb';
 const SITE = 'https://site.test', d = openDb(); let now = Date.UTC(2026, 11, 24, 2);

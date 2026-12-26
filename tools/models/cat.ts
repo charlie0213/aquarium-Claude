@@ -1,4 +1,4 @@
-// Made by Claude — 貓咪造型產生器：共用骨架，各自的體型、花色、臉部與服裝
+// 貓咪造型產生器：共用骨架，各自的體型、花色、臉部與服裝
 import * as THREE from 'three';
 import { G, Part, V3, emptyG, lin, mixHex, smoothNormals } from './lib/geo';
 import { F, Paint, Prim, Soft, Surf, cone, ell, grad, paint, rigid, rotF, skin, smax, smin, surfaceNets, toG } from './lib/sdf';

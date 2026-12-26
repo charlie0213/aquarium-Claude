@@ -1,9 +1,9 @@
-// Made by Claude — 造景編輯：自由擺放、轉向、縮放、疊放、堆沙，還有水溫底砂與範本
+// 造景編輯：自由擺放、轉向、縮放、疊放、堆沙，還有水溫底砂與範本
 import { views } from './view';
 import type { Game } from './game';
-import { DECOR, DECORS, Decor, TANKS, decMax } from '../data/world';
+import { ZONE, DECOR, DECORS, Decor, TANKS, decMax } from '../data/world';
 import { SP, SUBS, Sub, TAGS, Tag } from '../data/species';
-import { Dec, SX, SZ, Tank, comfort, fishIn, packSand, tankName, unsand } from '../engine/state';
+import { zoneOfTank, Dec, SX, SZ, Tank, comfort, fishIn, packSand, tankName, unsand } from '../engine/state';
 import { Kid, bar, btn, h, ico, thumb } from '../ui/dom';
 import type { TankView } from '../world/tanks';
 import { V } from './cine';
@@ -37,6 +37,7 @@ export class Deco {
   private env(t: Tank): Kid {
     const g = this.g, fs = [...new Set(fishIn(g.st.s, t.k).map(f => f.sp))], lab = h('b', null, `${t.T}°C`), ok = (T: number) => fs.filter(x => T >= SP[x].T[0] && T <= SP[x].T[1]).length, note = h('small.mut', null, fs.length ? `${ok(t.T)}／${fs.length} 種住戶覺得剛剛好` : ''); const set = (o: object) => g.do({ t: 'tankSet', k: t.k, ...o });
     return h('div.tray.pad', null, h('div.set', null, h('span', null, '水溫 ', lab), h('input', { type: 'range', min: '1', max: '32', step: '1', value: String(t.T), 'aria-label': '水溫', oninput: (e: Event) => { const T = +(e.target as HTMLInputElement).value; lab.textContent = `${T}°C`; if (fs.length) note.textContent = `${ok(T)}／${fs.length} 種住戶覺得剛剛好`; }, onchange: (e: Event) => set({ T: +(e.target as HTMLInputElement).value }) })), note, h('p', { style: { margin: '10px 0 6px' } }, '底砂'), h('div.row.wrap', null, (Object.keys(SUBS) as Sub[]).map(k => { const n = fs.filter(x => SP[x].sub.includes(k)).length; return h('button.chip', { class: t.sub === k ? 'on' : '', onclick: () => { g.au.play('brush'); void set({ sub: k }).then(() => this.draw()); } }, h('i.dotc', { style: { background: SUBS[k].c } }), SUBS[k].n, n ? h('small', null, `♥${n}`) : null); })),
+      (() => { const zs = g.st.s.zones.filter(z => ZONE[z].w === t.w), cur = zoneOfTank(g.st.s, t); return zs.length > 1 || zs.length && !zs.includes(cur) ? [h('p', { style: { margin: '10px 0 6px' } }, '水色與光線'), h('div.row.wrap', null, zs.map(z => h('button.chip', { class: cur === z ? 'on' : '', onclick: () => { g.au.play('tap'); void set({ zone: z }).then(() => this.draw()); } }, h('i.dotc', { style: { background: ZONE[z].tint } }), ZONE[z].n.replace('展區', ''))))] : null; })(),
       h('div.set', null, h('span', null, '昏暗的燈光', h('small.mut', { style: { display: 'block' } }, '深海與夜行性生物喜歡')), h('button.tg', { class: t.dim ? 'on' : '', role: 'switch', 'aria-checked': String(t.dim), 'aria-label': '昏暗的燈光', onclick: () => { g.au.play('tap'); void set({ dim: !t.dim }).then(() => this.draw()); } })), fs.length ? h('div.box', { style: { marginTop: '6px' } }, fs.map(x => h('div.pg', null, h('span', null, SP[x].n), h('small', null, `${SP[x].T[0]}–${SP[x].T[1]}°C・${SP[x].sub.map(q => SUBS[q].n).join('或')}`)))) : h('div.row.wrap', { style: { marginTop: '6px' } }, h('span.mut', null, '水質'), ...(['f', 's'] as const).map(w => h('button.chip', { class: t.w === w ? 'on' : '', onclick: () => { g.au.play('splash'); void set({ w }).then(() => this.draw()); } }, w === 'f' ? '淡水' : '海水'))));
   }
   private tpl(t: Tank): Kid {

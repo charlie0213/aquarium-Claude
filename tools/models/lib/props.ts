@@ -1,4 +1,4 @@
-// Made by Claude — 街道小物、植物與食物（建築與裝飾共用的細節零件）
+// 街道小物、植物與食物（建築與裝飾共用的細節零件）
 import * as THREE from 'three';
 import { G, Model, Part, V3, Xf, emptyG, lin, mat4, mixHex } from './geo';
 import { C, beam, catFinial, chochin, fishShape, rng, sheet, text, vary } from './kit';

@@ -1,4 +1,4 @@
-// Made by Claude — 開發用：把模型排成一張表檢查外觀，也用來拍縮圖
+// 開發用：把模型排成一張表檢查外觀，也用來拍縮圖
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';

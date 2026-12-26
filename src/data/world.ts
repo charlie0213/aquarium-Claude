@@ -1,4 +1,4 @@
-// Made by Claude — 展區、展廳、魚缸、裝飾、扭蛋與孵化的數值
+// 展區、島、魚缸、裝飾、扭蛋與孵化的數值
 import type { Sub, Tag, Water, ZoneId } from './species';
 export interface Zone { id: ZoneId; n: string; en: string; d: string; w: Water; sub: Sub; temp: number; tint: string; deep: string; wall: string; floor: string; col: string; light: number }
 export const ZONES: Zone[] = [
@@ -13,11 +13,25 @@ export const ZONE = Object.fromEntries(ZONES.map(z => [z.id, z])) as Record<Zone
 /** 下一版的展區：先告訴玩家，不能開 */
 export const SOON = ['紅樹林雨林河', '沉船海底遺跡', '海貝海獺灣'];
 
-export type HallKind = 'S' | 'M' | 'L' | 'XL' | 'G' | 'C';
+/** 島是一塊一塊拼起來的。I＝自己決定大小與形狀的新地；其他是以前蓋的展廳，現在都是露天的地 */
+export type HallKind = 'S' | 'M' | 'L' | 'XL' | 'G' | 'C' | 'I';
 /** 2026-12-27 調整價格以前的原價：那時候蓋的東西，拆掉退當時的價錢 */
 export const OLD_PRICE: Record<string, [coins: number, mats: number]> = { nano: [20, 6], cube: [40, 15], bowl: [60, 20], pond: [130, 50], long: [120, 45], column: [140, 50], pano: [320, 120], tower: [420, 160], tunnel: [480, 180], giant: [640, 240], mega: [1500, 560], kuro: [2200, 800], S: [60, 20], M: [140, 45], L: [280, 90], XL: [700, 230], G: [1100, 360], C: [30, 10] };
-export const HALLS: Record<HallKind, { n: string; w: number; d: number; coins: number; mats: number; min: number }> = { S: { n: '小展間', w: 6, d: 5, coins: 90, mats: 25, min: 15 }, M: { n: '中展廳', w: 8, d: 6, coins: 260, mats: 60, min: 30 }, L: { n: '大展廳', w: 10, d: 8, coins: 650, mats: 130, min: 60 }, XL: { n: '海洋巨蛋', w: 18, d: 12, coins: 1800, mats: 320, min: 120 }, G: { n: '黑潮巨蛋', w: 26, d: 19, coins: 3200, mats: 520, min: 180 }, C: { n: '走廊', w: 3, d: 6, coins: 40, mats: 10, min: 10 } };
-export const LOBBY = { x: 0, z: 0, w: 10, d: 7 };
+export const HALLS: Record<Exclude<HallKind, 'I'>, { n: string; w: number; d: number; coins: number; mats: number; min: number }> = { S: { n: '小展示區', w: 6, d: 5, coins: 90, mats: 25, min: 15 }, M: { n: '中展示區', w: 8, d: 6, coins: 260, mats: 60, min: 30 }, L: { n: '大展示區', w: 10, d: 8, coins: 650, mats: 130, min: 60 }, XL: { n: '海洋大展示區', w: 18, d: 12, coins: 1800, mats: 320, min: 120 }, G: { n: '黑潮大展示區', w: 26, d: 19, coins: 3200, mats: 520, min: 180 }, C: { n: '長步道', w: 3, d: 6, coins: 40, mats: 10, min: 10 } };
+/** 主島：一開始就有的地 */
+export const HOME = { x: -3, z: -1, w: 16, d: 14 };
+// ── 擴島：大小與形狀自己決定 ──
+export interface Plot { kind: HallKind; /** I 專用：寬與深 */ w?: number; d?: number; /** 圓形 */ o?: 1 }
+export const LAND = { min: 3, max: 30 };
+/** 圓形的地：格子中心在橢圓裡才算 */
+export const inPlot = (w: number, d: number, o: unknown, i: number, j: number) => i >= 0 && j >= 0 && i < w && j < d && (!o || ((i + .5) / w * 2 - 1) ** 2 + ((j + .5) / d * 2 - 1) ** 2 <= 1);
+export const landArea = (w: number, d: number, o?: unknown) => { if (!o) return w * d; let n = 0; for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) n += +inPlot(w, d, o, i, j); return n; };
+const r5 = (v: number) => Math.round(v / 5) * 5;
+export const landCost = (w: number, d: number, o?: unknown) => { const a = landArea(w, d, o); return { coins: r5(2 * Math.pow(a, 1.2)), mats: r5(a * 1.1), min: Math.max(10, Math.min(180, r5(2.2 * Math.pow(a, .71)))) }; };
+export const landName = (w: number, d: number, o?: unknown) => o ? '圓形的島' : Math.max(w, d) >= Math.min(w, d) * 1.8 ? '長形的島' : '方形的島';
+export const plotOf = (h: Plot) => h.kind === 'I' ? { n: landName(h.w!, h.d!, h.o), w: h.w!, d: h.d!, ...landCost(h.w!, h.d!, h.o) } : HALLS[h.kind];
+/** 擴島的現成選項，選了之後都還能再調大小 */
+export const SHAPES: { n: string; w: number; d: number; o?: 1 }[] = [{ n: '方形・小', w: 6, d: 6 }, { n: '方形・中', w: 10, d: 9 }, { n: '方形・大', w: 16, d: 12 }, { n: '長形・窄', w: 4, d: 10 }, { n: '長形・寬', w: 6, d: 16 }, { n: '圓形・小', w: 8, d: 8, o: 1 }, { n: '圓形・中', w: 13, d: 13, o: 1 }, { n: '圓形・大', w: 20, d: 18, o: 1 }, { n: '放得下黑潮主水槽', w: 26, d: 19 }];
 export type TankKind = 'nano' | 'cube' | 'bowl' | 'pond' | 'long' | 'column' | 'pano' | 'tower' | 'tunnel' | 'giant' | 'mega' | 'kuro';
 /** w、d 為佔地；iw、ih、id 為水的尺寸；base 為缸底高度。高度也有層次：淺淺的水池、桌上的小缸，到比屋頂還高的主水槽 */
 export const TANKS: Record<TankKind, { n: string; w: number; d: number; iw: number; ih: number; id: number; base: number; round?: 1; open?: 1; coins: number; mats: number; min: number; cap: number; room: 1 | 2 | 3; dec: number; lv: number }> = {
@@ -48,13 +62,15 @@ const DD: D[] = [
 ];
 export const DECORS: Decor[] = DD.map(d => ({ id: d[0], n: d[1], tags: d[2].split(' ') as Tag[], w: d[3], z: d[4], p: d[5], r: d[6], h: d[7] }));
 export const DECOR: Record<string, Decor> = Object.fromEntries(DECORS.map(d => [d.id, d]));
-/** 展廳裡的家具 */
+/** 島上的家具 */
 export const PROPS: { id: string; n: string; p: number; w: number; d: number }[] = [
   { id: 'bench', n: '長椅', p: 50, w: 2, d: 1 }, { id: 'plantpot', n: '龜背芋', p: 30, w: 1, d: 1 }, { id: 'signboard', n: '解說立牌', p: 25, w: 1, d: 1 }, { id: 'floorlamp', n: '水母落地燈', p: 60, w: 1, d: 1 }, { id: 'beanbag', n: '懶骨頭', p: 40, w: 1, d: 1 }, { id: 'catbed', n: '貓窩', p: 45, w: 1, d: 1 }, { id: 'telescope', n: '投幣望遠鏡', p: 55, w: 1, d: 1 }, { id: 'plushies', n: '玩偶展示架', p: 75, w: 2, d: 1 },
 ];
 export const PROP = Object.fromEntries(PROPS.map(p => [p.id, p]));
 export const WALLS: Record<string, { n: string; a: string; b: string }> = { cream: { n: '奶油白', a: '#f6ecdf', b: '#e9d9c4' }, leaf: { n: '森林綠', a: '#d3e2c8', b: '#93b48e' }, shoji: { n: '障子窗', a: '#f7f0e2', b: '#9b7250' }, wave: { n: '青海波', a: '#c6e6ea', b: '#7fc0cf' }, tide: { n: '大洋藍', a: '#cfe3ee', b: '#5e98c0' }, night: { n: '深海夜色', a: '#4b639b', b: '#2f4374' }, sakura: { n: '櫻花粉', a: '#f9dfe2', b: '#eab4bd' }, aurora: { n: '極光夜', a: '#2f4a72', b: '#7fd8c4' }, brick: { n: '海港紅磚', a: '#cf9179', b: '#a9654f' }, bubble: { n: '泡泡糖', a: '#e4def5', b: '#bcb0e4' } };
 export const FLOORS: Record<string, { n: string; a: string; b: string }> = { ice: { n: '冰面', a: '#e3f1f6', b: '#a9d0e0' }, wood: { n: '橡木地板', a: '#d9b48a', b: '#bf9468' }, tatami: { n: '榻榻米', a: '#d6cf9c', b: '#4d6a55' }, shell: { n: '貝殼磁磚', a: '#f3e8da', b: '#e6c9b4' }, star: { n: '星空地毯', a: '#3d4c80', b: '#f3d98a' }, check: { n: '棋盤磁磚', a: '#f4efe6', b: '#bcd5da' }, stone: { n: '石板', a: '#cfc8bd', b: '#aaa294' }, mint: { n: '薄荷磁磚', a: '#d8efe4', b: '#a9d8c6' } };
+/** 整座島的地面：一整片連在一起，邊緣自然融進草地與沙灘 */
+export const GROUNDS: Record<string, { n: string; a: string; b: string }> = { lawn: { n: '草地', a: '#b3cf86', b: '#8fb36a' }, beach: { n: '白沙', a: '#f3e4c4', b: '#e4cda2' }, stone: { n: '石板庭園', a: '#cfc8bd', b: '#aaa294' }, deck: { n: '木棧板', a: '#c99f72', b: '#a87c52' } };
 /** 扭蛋與孵化機率：遊戲裡完整公開 */
 export const GACHA = { cost: 100, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
 export const HATCH = { up: [.08, .08, .02], alt: .05, twin: .04, size: .06, pity: 10, min: [15, 25, 45, 60] };

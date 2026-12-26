@@ -1,4 +1,4 @@
-// Made by Claude — 資料庫存取：Cloudflare D1（SQLite）。測試時換成 Node 內建的 SQLite，執行同一份 SQL
+// 資料庫存取：Cloudflare D1（SQLite）。測試時換成 Node 內建的 SQLite，執行同一份 SQL
 import type { Rpc } from './core';
 
 export interface Stmt { bind(...a: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<{ meta: { changes: number } }> }

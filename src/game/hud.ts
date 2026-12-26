@@ -1,4 +1,4 @@
-// Made by Claude — 畫面上的按鈕、頭上泡泡與走近時的互動
+// 畫面上的按鈕、頭上泡泡與走近時的互動
 import { views } from './view';
 import type { Game } from './game';
 import { Tank, comfort, expFor, fishIn, goalNeed, homeFit, jarOf, levelOf, tankName, tankRect, today, wishes, STAGE, stageOf } from '../engine/state';

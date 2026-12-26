@@ -1,4 +1,4 @@
-// Made by Claude — 畫面合成：動漫雲海、光束、角落陰影、柔光、調色。全部自行撰寫，依裝置效能分三級
+// 畫面合成：動漫雲海、光束、角落陰影、柔光、調色。全部自行撰寫，依裝置效能分三級
 import * as THREE from 'three';
 import { U } from './toon';
 

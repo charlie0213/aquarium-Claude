@@ -1,4 +1,4 @@
-// Made by Claude — 建模工具：圓潤有機造型（距離場）、花色切線上色與骨架權重
+// 建模工具：圓潤有機造型（距離場）、花色切線上色與骨架權重
 import * as THREE from 'three';
 import { G, V3, emptyG, lin } from './geo';
 

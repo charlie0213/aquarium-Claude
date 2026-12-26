@@ -1,4 +1,4 @@
-// Made by Claude — 各種面板：專注、生物、魚缸、圖鑑、扭蛋、孵化台、委託
+// 各種面板：專注、生物、魚缸、圖鑑、扭蛋、孵化台、委託
 import type { Game } from './game';
 import { ACCS, DECORS, GACHA, GROW, HALLS, HATCH, TANKS, ZONE, ZONES } from '../data/world';
 import { RESCUE, RESCUES, SP, SPECIES, SUBS, Species, TAGS, TIERS, Tag, WAYS, ZoneId } from '../data/species';

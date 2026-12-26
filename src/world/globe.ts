@@ -1,4 +1,4 @@
-// Made by Claude — 扭蛋機玻璃球裡的蛋：平常安靜躺著，轉動時一起翻滾
+// 扭蛋機玻璃球裡的蛋：平常安靜躺著，轉動時一起翻滾
 import * as THREE from 'three';
 import type { Thing, Town } from '../gfx/batch';
 import { ZONES } from '../data/world';
