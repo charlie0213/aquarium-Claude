@@ -25,7 +25,7 @@ export function openWhale(g: Game) {
     return [
       w && v ? [h('div.whale', { style: { '--a': w.tint } }, h('b.fn', null, `${w.n}「${w.t}」`), h('small', null, `停留到 ${clock(v.end, tz).split(' ')[1]}・${w.len}`), h('p', null, w.hello), h('p', null, w.fact)),
         sec('coin', '現在特價'), h('div.box', null, w.id === 'blue' ? '魚缸與展廳七五折，造景、家具和扭蛋八折。' : `${w.hotName}半價，其他造景、家具和扭蛋八折，魚缸與展廳九折。`),
-        sec('star', '一起玩', `${ev.length}／3`), step(0, 'hello', '打招呼', w.say, '跟牠揮揮手', () => void hello(g, v.n)), step(1, 'play', w.play.n, w.play.d, w.play.b, () => void play(g, v.id, v.n)), step(2, 'song', w.song, `收下祝福：40 泡泡幣、20 建材${got[v.id] ? '' : `，第一次還會送${DECOR[w.gift[0]].n}`}。`, '收下祝福', () => void song(g, v.id, v.n))]
+        sec('star', '一起玩', `${ev.length}／3`), step(0, 'hello', '打招呼', w.say, '跟牠揮揮手', () => void hello(g, v.n)), step(1, 'play', w.play.n, w.play.d, w.play.b, () => void play(g, v.id, v.n)), step(2, 'song', w.song, `收下祝福：40 泡泡幣、20 貝殼${got[v.id] ? '' : `，第一次還會送${DECOR[w.gift[0]].n}`}。`, '收下祝福', () => void song(g, v.id, v.n))]
         : h('p', { style: { lineHeight: '1.75' } }, '每週兩次，超級大的鯨魚會游到外海換氣。大家說牠們是守護這片海的神明。牠們在的時候，全館都有特價，還可以一起玩。'),
       sec('clock', '下次來訪', '每次停留 2 小時'), h('div.box', null, calendar(g.now, tz, 5).filter(x => x.n !== v?.n).slice(0, 4).map(x => h('div.pg', null, h('span', null, `${day(x.at, g.now, tz)}　${clock(x.at, tz)}`), h('b', null, `${WHALE[x.id].n}「${WHALE[x.id].t}」`)))), h('p.mut', { style: { margin: '8px 0', fontSize: '.92em' } }, '正在專注也沒關係，牠會等你結束後再多待 15 分鐘。'),
       sec('heart', '收到的祝福', `${tot} 次`), h('div.box', null, WHALES.map(x => h('div.pg', null, h('span', null, `${x.n}「${x.t}」`), h('b', null, `${got[x.id] ?? 0} 次`))), bar((tot % 5) / 5), h('small.mut', null, `再 ${5 - tot % 5} 次會得到一張展區券`)),

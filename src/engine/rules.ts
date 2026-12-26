@@ -29,7 +29,7 @@ const num = (v: unknown, lo: number, hi: number) => { const n = Number(v); if (!
 const clean = (v: unknown, n: number) => [...String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim()].slice(0, n).join('');
 const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const bag = (s: Save, id: string, n: number) => { s.bag[id] = (s.bag[id] ?? 0) + n; if (s.bag[id] <= 0) delete s.bag[id]; };
-const pay = (s: Save, coins: number, mats = 0) => { if (s.coins < coins) no(`泡泡幣還差 ${coins - s.coins}`); if (s.mats < mats) no(`建材還差 ${mats - s.mats}`); s.coins -= coins; s.mats -= mats; };
+const pay = (s: Save, coins: number, mats = 0) => { if (s.coins < coins) no(`泡泡幣還差 ${coins - s.coins}`); if (s.mats < mats) no(`貝殼還差 ${mats - s.mats}`); s.coins -= coins; s.mats -= mats; };
 const refund = <K extends string>(s: Save, l: Record<K, { coins: number; mats: number }>, o: { kind: K; v?: 2; pd?: number }) => { const [c, m] = o.v === 2 ? [l[o.kind].coins, l[o.kind].mats] : OLD_PRICE[o.kind]; s.coins += o.pd ?? c; s.mats += m; };
 const tankOf = (s: Save, k: number): Tank => need(s.tanks.find(t => t.k === k), '找不到這個魚缸');
 const doneTank = (s: Save, k: number): Tank => { const t = tankOf(s, k); if (t.got < t.need) no('這個缸還沒完工'); return t; };

@@ -14,7 +14,7 @@ export class Input {
   /** 散步或潛水中：左半邊任何地方按住都是搖桿 */
   private get act() { const g = this.g, w = g.w; return (w.rig.mode === 'walk' || !!w.me.tank) && !g.edit && g.mode === 'play' && w.rig.tank < 0; }
   /** 搖桿跟著拇指：在哪裡按下，搖桿就到哪裡；推太遠時底座會跟上來 */
-  private lead(p: P) { const R = 50; let x = p.x - p.x0, y = p.y - p.y0; const d = Math.hypot(x, y); if (d > R) { p.x0 += x * (1 - R / d); p.y0 += y * (1 - R / d); x *= R / d; y *= R / d; } this.jx = x / R; this.jy = -y / R; const s = this.stick; s.style.transform = ''; const r = s.getBoundingClientRect(); s.style.transform = `translate(${p.x0 - r.left - r.width / 2}px,${p.y0 - r.top - r.height / 2}px)`; this.nub.style.transform = `translate(${x}px,${y}px)`; s.classList.add('on'); }
+  private lead(p: P) { const R = this.stick.offsetWidth * .38; let x = p.x - p.x0, y = p.y - p.y0; const d = Math.hypot(x, y); if (d > R) { p.x0 += x * (1 - R / d); p.y0 += y * (1 - R / d); x *= R / d; y *= R / d; } this.jx = x / R; this.jy = -y / R; const s = this.stick; s.style.transform = ''; const r = s.getBoundingClientRect(); s.style.transform = `translate(${p.x0 - r.left - r.width / 2}px,${p.y0 - r.top - r.height / 2}px)`; this.nub.style.transform = `translate(${x}px,${y}px)`; s.classList.add('on'); }
   private rest() { this.sid = -1; this.jx = this.jy = 0; this.stick.style.transform = this.nub.style.transform = ''; this.stick.classList.remove('on'); }
   private get looks() { return [...this.ptr.values()].filter(p => !p.stk); }
   private get free() { const g = this.g; return !g.lock || g.mode === 'photo'; }
