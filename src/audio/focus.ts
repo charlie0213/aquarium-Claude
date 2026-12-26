@@ -3,7 +3,7 @@ import type { AudioBox } from './audio';
 export type Tune = 'off' | 'lofi' | 'piano' | 'koto' | 'box';
 export type Noise = 'off' | 'town' | 'rain' | 'stream' | 'wave' | 'fire' | 'night' | 'purr' | 'white' | 'brown';
 export const TUNES: [Tune, string][] = [['off', '不放音樂'], ['lofi', '午後小店'], ['piano', '窗邊鋼琴'], ['koto', '庭院古箏'], ['box', '星空音樂盒']];
-export const NOISES: [Noise, string][] = [['off', '安靜'], ['town', '小鎮的聲音'], ['rain', '雨聲'], ['stream', '小溪'], ['wave', '海浪'], ['fire', '柴火'], ['night', '夏夜蟲鳴'], ['purr', '貓咪呼嚕'], ['white', '白噪音'], ['brown', '低沉噪音']];
+export const NOISES: [Noise, string][] = [['off', '安靜'], ['town', '水族館的聲音'], ['rain', '雨聲'], ['stream', '小溪'], ['wave', '海浪'], ['fire', '柴火'], ['night', '夏夜蟲鳴'], ['purr', '貓咪呼嚕'], ['white', '白噪音'], ['brown', '低沉噪音']];
 export interface Pick { tune: Tune; noise: Noise; tv: number; nv: number }
 const KEY = 'aquarium-claude/focus-sound', hz = (n: number) => 440 * Math.pow(2, (n - 69) / 12), rnd = Math.random;
 type Voice = 'piano' | 'ep' | 'box';

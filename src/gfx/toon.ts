@@ -13,7 +13,7 @@ export const U = {
   /** 雲影：位移 xy、尺度、深淺 */
   uClS: { value: new THREE.Vector4(0, 0, .02, 0) }, /** 春、夏、秋、冬各佔多少 */ uSeas: { value: new THREE.Vector4(1, 0, 0, 0) }, uWet: { value: 0 },
   /** 燈光圖：由上往下看的燈火方向與強度 */
-  uLampT: { value: black as THREE.Texture }, uLampB: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampK: { value: 0 }, /** 燈光顏色；室內白天會混入窗光 */ uLampC: { value: new THREE.Color(1, .6, .28) }, /** 紙窗透進來的日光 */ uPane: { value: new THREE.Color(0, 0, 0) }, /** 屋裡牆面與地板互相反射的柔光 */ uFill: { value: new THREE.Color(0, 0, 0) },
+  uLampT: { value: black as THREE.Texture }, uLampB: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampK: { value: 0 }, /** 燈光顏色；室內白天會混入窗光 */ uLampC: { value: new THREE.Color(1, .6, .28) }, /** 紙窗透進來的日光 */ uPane: { value: new THREE.Color(0, 0, 0) }, /** 屋裡牆面與地板互相反射的柔光 */ uFill: { value: new THREE.Color(0, 0, 0) }, /** 潛水時照在館長身上的水光；w 為身體比例 */ uDive: { value: new THREE.Vector4(0, 0, 0, 0) },
   /** 依類別換色：0 無、1 樹葉、2 草地、3 櫻花、4 楓葉、5 水 */
   uCls: { value: [new THREE.Color(1, 1, 1), new THREE.Color('#93a96b'), new THREE.Color('#a9b87c'), new THREE.Color('#f0b9c0'), new THREE.Color('#93a96b'), new THREE.Color('#9cc7cf'), new THREE.Color('#a9bd6a')] },
 };
@@ -23,16 +23,16 @@ export const CLASS_OF: Record<string, number> = { foliage: 1, grass: 2, sakura: 
 export const SURF = { wood: 1, plaster: 2, stone: 3, roof: 4, ground: 5, gold: 6, cloth: 7, skin: 8, hair: 9, fur: 10, silk: 11, /** 榻榻米：草紋沿 x 或沿 z */ matx: 12, matz: 13, /** 鐵鍋、水槽等金屬 */ metal: 14 } as const;
 
 const VERT_HEAD = `
-attribute vec4 aFx; attribute vec4 iFx; varying vec4 vFx; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform float uTime; uniform float uWind;
+attribute vec4 aFx; attribute vec4 iFx; attribute vec4 iAq; varying vec4 vAq; varying vec4 vFx; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform float uTime; uniform float uWind;
 `;
 const VERT_BODY = `
 #ifdef TOWN
-  vFx = aFx; vI = iFx; vLP = position; vLN = OBJN; vec4 wp0 = modelMatrix *
+  vFx = aFx; vI = iFx; vAq = iAq; vLP = position; vLN = OBJN; vec4 wp0 = modelMatrix *
   #ifdef USE_INSTANCING
     instanceMatrix *
   #endif
     vec4(transformed, 1.0);
-  float sw = aFx.y; if (sw > 0.0) { float ph = wp0.x * 1.7 + wp0.z * 1.3; transformed.x += sin(uTime * 1.6 + ph) * .035 * sw * uWind; transformed.z += sin(uTime * 2.1 + ph * 1.4 + transformed.y * 3.0) * .05 * sw * uWind; }
+  float sw = aFx.y; if (sw > 0.0 && iAq.x > 0.0) { float ph = wp0.x * 2.6 + wp0.z * 1.9; transformed.x += (sin(uTime * 1.05 + ph) * .13 + sin(uTime * 2.3 + ph * 1.7 + transformed.y * 9.) * .03) * sw; transformed.z += (cos(uTime * .8 + ph * 1.3) * .09 + sin(uTime * 1.9 + ph + transformed.y * 7.) * .025) * sw; } else if (sw > 0.0) { float ph = wp0.x * 1.7 + wp0.z * 1.3; transformed.x += sin(uTime * 1.6 + ph) * .035 * sw * uWind; transformed.z += sin(uTime * 2.1 + ph * 1.4 + transformed.y * 3.0) * .05 * sw * uWind; }
   transformed.x += aFx.z * iFx.y;
 #endif
 `;
@@ -44,11 +44,11 @@ const VERT_WP = `
 #endif
 `;
 const FRAG_COMMON = `
-varying vec3 vWP; uniform vec4 uSeas; uniform float uNight, uSnow, uDet, uTime, uWet, uLampK; uniform highp sampler3D uN3; uniform vec3 uSunD, uSkyU, uSkyH, uGndC, uFill; uniform vec4 uClS, uLampB; uniform sampler2D uLampT, uTurf; uniform vec3 uLampC;
+varying vec3 vWP; uniform vec4 uSeas; uniform float uNight, uSnow, uDet, uTime, uWet, uLampK; uniform highp sampler3D uN3; uniform vec3 uSunD, uSkyU, uSkyH, uGndC, uFill; uniform vec4 uDive; uniform vec4 uClS, uLampB; uniform sampler2D uLampT, uTurf; uniform vec3 uLampC;
 float gGloss = 0., gPow = 24., gTrans = 0., gCloud = 1.; int gS = 0; vec3 gB = vec3(0.); vec3 gSpec = vec3(0.), gF0 = vec3(0.); float gFres = 0.;
 `;
 const FRAG_HEAD = `
-varying vec4 vFx; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform vec3 uCls[7]; uniform vec3 uBases[7]; uniform vec3 uPane;
+varying vec4 vFx; varying vec4 vAq; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform vec3 uCls[7]; uniform vec3 uBases[7]; uniform vec3 uPane;
 #ifdef LIT
 vec3 grd(vec3 s, float f0, int ch, float amp){ vec3 p = vWP * s; const float e = .012; vec4 a = texture(uN3, p + vec3(e, 0., 0.)), b = texture(uN3, p + vec3(0., e, 0.)), c = texture(uN3, p + vec3(0., 0., e)); vec3 v = ch == 3 ? vec3(a.a, b.a, c.a) : vec3(a.g, b.g, c.g); return (v - f0) / e * s * amp; }
 #endif
@@ -57,6 +57,13 @@ float hs(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); 
 vec4 litter(vec2 g, float k, float den, float sz){ vec2 q = g * k, id = floor(q), f = fract(q) - .5; float px = max(fwidth(q.x), fwidth(q.y)), r = hs(id), on = step(r, den); vec2 o = vec2(hs(id + 7.3), hs(id + 19.1)) * .5 - .25; float a = hs(id + 41.7) * 6.283; vec2 p = mat2(cos(a), sin(a), -sin(a), cos(a)) * (f - o); float d = length(p * vec2(1., 1.75)) - sz, fd = smoothstep(.22, .6, px); return vec4(mix(on * (1. - smoothstep(-px, px, d)), den * sz * sz * 1.8, fd), hs(id + 3.7), r, fd); }
 float bayer(vec2 p){ vec2 q = floor(mod(p, 4.0)); float a = mod(q.x * 2.0 + q.y * 3.0, 4.0) + 4.0 * mod(q.x + q.y * 2.0, 4.0); return (a + .5) / 16.0; }
 `;
+/** 水裡的光：焦散光紋、從上往下漸暗、帶一點水色。vAq＝光色與水面高度，沒有泡水時 vAq.x 為 0 */
+export const WET = `
+vec3 wetLight(vec4 q, vec3 wp, vec3 wn, vec3 base, float time, float night){
+  float dep = max(0., q.w - wp.y); vec3 L = q.rgb; vec2 u = wp.xz * 1.9 + dep * .22; float a = texture(uN3, vec3(u * .62 + time * vec2(.021, .013), time * .055)).b, b = texture(uN3, vec3(u.yx * .83 - time * vec2(.017, .024), time * .047 + .5)).b;
+  float w = 1. - abs(a - b) * 9.; float cau = pow(clamp(w, 0., 1.), 3.) * exp(-dep * .55); float up = clamp(wn.y * .62 + .42, 0., 1.);
+  vec3 lit = L * (.26 + .5 * up) * mix(1., .55, smoothstep(0., 2.2, dep)); return base * (lit * mix(.55, .95, night) + L * cau * up * 1.15);
+}`;
 /** 顏色：四季、積雪與材質細節 */
 const FRAG_COLOR = `
 #ifdef TOWN
@@ -91,6 +98,11 @@ const FRAG_COLOR = `
   #ifdef LIT
     if (snow > .3) { gS = 0; gGloss = .12; gPow = 40.; gTrans = 0.; }
   #endif
+#elif defined(FISH)
+  gGloss = .12 + vF.z * (vF.y < .5 ? .55 : .1); gPow = 26.; gFres = .1 + (vF.y < .5 ? vF.z * .3 : 0.); if (vF.y > .5) gTrans = .55;
+  #ifdef LIT
+  { float sh = vF.y < .5 ? vF.z : 0.; vec3 V = normalize(vViewPosition); float ir = dot(normalize(vNormal), V); diffuseColor.rgb *= 1. + sh * .12 * vec3(sin(ir * 9. + 1.), sin(ir * 9. + 3.), sin(ir * 9. + 5.)); }
+  #endif
 #elif defined(LIT)
   gS = vColor.a > .5 ? 0 : int(vColor.a * 255. + .5); if (gS > 0) diffuseColor.a /= vColor.a;
   if (gS == 8) { gGloss = .1; gPow = 22.; gFres = .05; } else if (gS == 9) { gGloss = .5; gPow = 46.; } else if (gS == 10) { float f = texture(uN3, vWP * 9.).a; diffuseColor.rgb *= 1. + (f - .5) * .1 * uDet; } else if (gS == 11) { gGloss = .16; gPow = 12.; gFres = .06; } else if (gS == 6) { gGloss = 1.; gPow = 36.; gFres = .6; gF0 = diffuseColor.rgb; }
@@ -106,6 +118,12 @@ const FRAG_NORMAL = `
   gCloud = uClS.w > .001 ? 1. - uClS.w * smoothstep(.44, .62, texture(uN3, vec3((vWP.xz + uSunD.xz / max(uSunD.y, .3) * (24. - vWP.y)) * uClS.z + uClS.xy, .11)).b) : 1.;
 `;
 const FRAG_EMIS = `
+#if defined(TOWN) || defined(FISH)
+  if (vAq.x > 0.) { vec3 wn = normalize((vec4(normal, 0.) * viewMatrix).xyz); totalEmissiveRadiance += wetLight(vAq, vWP, wn, diffuseColor.rgb, uTime, uNight); diffuseColor.rgb *= mix(vec3(1.), vAq.rgb, .3); }
+#endif
+#ifdef FISH
+  totalEmissiveRadiance += diffuseColor.rgb * (vF.w * (1.3 + .5 * sin(uTime * 2.2 + vF.x * 9.)) + vB.z * smoothstep(.25, .75, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));
+#endif
 #ifdef TOWN
   if (vI.w > .5) totalEmissiveRadiance += diffuseColor.rgb * vFx.x * uPane * (1. - vI.x);
   float hi = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), sat = (hi - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))) / max(hi, .01); totalEmissiveRadiance += diffuseColor.rgb * vFx.x * uNight * vI.x * mix(vec3(1.75, .98, .42), vec3(2.3, 2.5, 1.25), smoothstep(.25, .6, sat)) * (vFx.x > 0. ? .82 + .36 * clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.) : 1.);
@@ -135,6 +153,9 @@ const AFTER = `
       reflectedLight.indirectDiffuse += uFill * vI.w * diffuseColor.rgb * (1. - .14 * wN.y + .1 * wN.x);
     #else
       reflectedLight.indirectDiffuse += uFill * diffuseColor.rgb * (.86 + .2 * wN.y);
+      #ifdef CHAR
+        if (uDive.w > 0.) { vec2 cu = vWP.xz * 4. / uDive.w; float ca = texture(uN3, vec3(cu + uTime * .03, uTime * .06)).b, cb = texture(uN3, vec3(cu.yx * 1.3 - uTime * .03, uTime * .05 + .5)).b; totalEmissiveRadiance += uDive.rgb * diffuseColor.rgb * (.5 + .34 * wN.y + pow(clamp(1. - abs(ca - cb) * 9., 0., 1.), 3.) * max(0., wN.y + .3) * .5); }
+      #endif
     #endif
     if (gFres > 0.) { vec3 R = reflect(-wV, wN); vec3 sk = R.y > 0. ? mix(uSkyH, uSkyU, smoothstep(0., .6, R.y)) : mix(uSkyH, uGndC, smoothstep(0., -.3, R.y)) * .7; float F = clamp(max(gF0.r, .04) + fr, 0., 1.); totalEmissiveRadiance += sk * F * gFres * (gF0.r > .1 ? gF0 * 1.4 : vec3(1.));
       #if defined(TOWN) && !defined(OPAQUE)
@@ -147,15 +168,50 @@ const AFTER = `
     totalEmissiveRadiance += gSpec; }
 `;
 
-function patch(m: THREE.Material, town: boolean, fade = false) {
-  m.defines = { ...(m as any).defines, LIT: 1, ...(town ? { TOWN: 1 } : {}), ...(fade ? { FADE: 1 } : {}) };
+/** 生物的骨幹擺動：aF＝(從鼻尖到尾巴 0–1、部位、權重、發光)；iA＝(相位、擺幅、轉彎、展鰭)；iB＝(方式、招式、亮度、亂數) */
+const FISH_V = `
+attribute vec4 aF; attribute vec4 iA; attribute vec4 iB; attribute vec4 iAq; varying vec4 vF; varying vec4 vB; varying vec4 vAq; uniform float uTime;
+float fwave(float s, float len){ float e = .012 + .035 * s + .105 * s * s; return iA.y * e * len * sin(iA.x - s * 5.2) + iA.z * (s - .28) * abs(s - .28) * .62 * len; }
+void swim(inout vec3 p, inout vec3 n){
+  float s = aF.x, w = aF.z, ph = iA.x, am = iA.y, t = uTime + iB.w * 40., k = iB.y; int kd = int(aF.y + .5), md = int(iB.x + .5); float sd = kd == 3 ? -1. : 1.;
+  if (md == 0 || md == 5) {
+    float len = aLen; if (k > 0.) { float e = sin(clamp(s * 1.25, 0., 1.) * 3.1416); if (kd == 0) { p.x *= 1. + k * 1.25 * e; p.y *= 1. + k * .62 * e; } else { p.x *= 1. + k * .8 * e; p.y *= 1. + k * .45 * e; } }
+    if (kd == 1) { p.x += w * (.018 + .035 * am) * sin(ph * 1.15 - s * 7. - p.y * 4.); p.y *= 1. + iA.w * .16 * w; p.z -= iA.w * .05 * w; }
+    if (kd >= 2) { float f = sin(t * 3.4 + sd) * .5 + sin(ph) * .35; p.y += w * (f * .09 + iA.w * .12); p.x += sd * w * iA.w * .07; p.z += w * cos(t * 3.4 + sd) * .05; }
+    if (md == 5) { if (kd == 1) p.x += am * w * .34 * sin(ph); p.x += .02 * am * s * sin(ph); }
+    else { float e = .02, a = fwave(s, len), b = fwave(s + e, len); p.x += a; n.z += n.x * (b - a) / (e * len); }
+  } else if (md == 1) { /* 水母：傘緣收縮，觸手晚一拍跟上 */
+    float dn = max(0., -p.y), c = pow(.5 + .5 * sin(ph - dn * 2.6), 2.2), q = smoothstep(.36, -.06, p.y) * (1. - .45 * smoothstep(0., .7, dn)); if (kd >= 2) { p.y += sin(ph) * w * .26; p.x += sd * cos(ph) * w * .05; } p.xz *= 1. + (.1 - .3 * c) * q; p.y += c * .07 * q; float g = dn * dn * .5 + dn * .1; p.x += sin(t * 1.1 + p.y * 5.) * g; p.z += cos(t * .9 + p.y * 4.) * g;
+  } else if (md == 2) { /* 魟魚：翅膀由前往後波動 */
+    float a = abs(p.x), g = a * a * 1.5 + a * .1, wv = sin(ph + p.z * 2.4 - a * 1.6); float tl = smoothstep(-.45, -1., p.z); p.y += am * g * .62 * wv; p.x *= 1. - am * .1 * a * (1. - wv * wv); p.x += tl * (sin(t * 1.2 - p.z * 3.) * .05 + iA.z * .25); n.x -= sign(p.x) * am * (3. * a) * .5 * wv * n.y;
+  } else if (md == 3) { /* 直立游泳：背鰭快速拍動，尾巴輕輕捲放 */
+    float d = max(0., -p.y); if (kd >= 1) p.x += w * .05 * sin(t * 24. - p.y * 16.); p.z += d * d * (.3 * sin(t * .8) + k * .5); p.x += sin(t * .7 + p.y * 2.) * .018 * (p.y + .6);
+  } else if (md == 4) { /* 步行：兩側的腳交替抬起 */
+    if (kd >= 2) { float g = ph + floor(p.z * 7. + .5) * 1.7 + (kd == 3 ? 3.14 : 0.); p.z += am * w * .085 * sin(g); p.y += am * w * .07 * max(0., cos(g)); if (k > 0. && p.z > .05) { p.y += k * w * (.22 + .1 * sin(t * 9. + sd * 1.5)); p.z += k * w * .1 * sin(t * 9.); } } if (kd == 1) { p.x += w * .06 * sin(t * 1.7 + p.z * 3.); p.y += w * .05 * sin(t * 2.1 + p.x * 4.); }
+  } else if (md == 6) { /* 慢慢走：吸盤起伏 */
+    if (kd == 1) { p.y += w * (.018 * sin(t * 1.6 + p.x * 7. + p.z * 5.) + k * .3 * w * (.6 + .4 * sin(t * 5. + p.x * 3.))); p.x += w * .012 * sin(t * 1.3); }
+  } else if (md == 7) { /* 烏賊、鸚鵡螺：吸水噴水 */
+    float c = .5 + .5 * sin(ph); if (kd == 0) p.xy *= 1. + (.09 - .16 * c) * am; else { p.x += w * .05 * sin(t * 2.2 + p.z * 5. + p.y * 9.); p.y += w * (.05 * sin(t * 1.8 + p.z * 4. + p.x * 9.)); p.xy *= 1. + iA.w * w * .6; }
+  } else if (md == 8) { /* 划水：前後腳划動，尾巴左右擺 */
+    if (kd >= 2) { p.y += am * w * .3 * sin(ph + (p.z < 0. ? 1.6 : 0.)); p.z += am * w * .14 * cos(ph + (p.z < 0. ? 1.6 : 0.)); if (k > 0. && p.z > 0. && kd == 2) p.y += k * w * (.3 + .14 * sin(t * 10.)); } else if (kd == 1) p.x += (am * .2 * sin(ph - s * 4.) + iA.z * .3 + .02 * sin(t)) * w; p.x += iA.z * (s - .4) * abs(s - .4) * .5;
+  } else if (md == 9) { /* 花園鰻：身體隨水流搖 */
+    float h = clamp(p.y, 0., 1.); p.x += h * h * .13 * sin(t * .9 + h * 1.4) ; p.z += h * h * .09 * sin(t * .7 + 1.); }
+}
+`;
+const FISH_HEAD = 'attribute float aLen;\n' + FISH_V;
+const FISH_F = 'varying vec4 vF; varying vec4 vB; varying vec4 vAq;\n';
+const FISH_B = 'vF = vec4(aF.x, aF.y, aF.z, aF.w); vB = iB; vAq = iAq;';
+function patch(m: THREE.Material, town: boolean, fade = false, fish = false) {
+  m.defines = { ...(m as any).defines, LIT: 1, ...(town ? { TOWN: 1 } : {}), ...(fade ? { FADE: 1 } : {}), ...(fish ? { FISH: 1 } : {}) };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uBases: { value: BASES } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + (town ? VERT_HEAD : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'objectNormal') : '')).replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT_WP);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFaceA;\n' + FRAG_COMMON + (town ? FRAG_HEAD : '')).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifdef FACE\n gl_FragColor.a = uFaceA;\n#endif').replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_EMIS).replace('#include <lights_toon_pars_fragment>', LIGHTS).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + AFTER);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;\n' + (town ? VERT_HEAD : fish ? FISH_HEAD : '')).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (fish ? `vec3 fp = position; swim(fp, objectNormal); objectNormal = normalize(objectNormal); ${FISH_B}` : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'objectNormal') : fish ? 'transformed = fp;' : '')).replace('#include <project_vertex>', '#include <project_vertex>\n' + VERT_WP);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFaceA;\n' + FRAG_COMMON + WET + (town ? FRAG_HEAD : fish ? FISH_F : '')).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifdef FACE\n gl_FragColor.a = uFaceA;\n#endif').replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_EMIS).replace('#include <lights_toon_pars_fragment>', LIGHTS).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + AFTER);
   };
-  m.customProgramCacheKey = () => 'lit' + (town ? 'T' : 'C') + (fade ? 'f' : ''); return m;
+  m.customProgramCacheKey = () => 'lit' + (town ? 'T' : fish ? 'F' : 'C') + (fade ? 'f' : ''); return m;
 }
+/** 生物用材質：身體不透明、水母的傘是透明的 */
+export function fishMat(kind: 'body' | 'glass' = 'body'): THREE.Material { const k = 'f:' + kind; let m = mats.get(k); if (m) return m; const o: THREE.MeshToonMaterialParameters = { vertexColors: true, side: THREE.DoubleSide }; if (kind === 'glass') Object.assign(o, { transparent: true, opacity: .46, depthWrite: false }); m = patch(new THREE.MeshToonMaterial(o), false, false, true); mats.set(k, m); return m; }
 const mats = new Map<string, THREE.Material>();
 /** 人物貼圖：臉、身體、五官、髮絲。皮膚與頭髮是中性色，實際顏色由頂點顏色決定 */
 const TEX = ['face', 'body', 'feat', 'hair'] as const; const tex = new Map<string, THREE.Texture>(); let texP: Promise<void> | null = null;
@@ -167,7 +223,7 @@ export function charMat(kind = 'cat'): THREE.Material {
   const k = 'c:' + kind; let m = mats.get(k); if (m) return m; const o: THREE.MeshToonMaterialParameters = { vertexColors: true };
   if (kind === 'skinb' || kind === 'skinf') Object.assign(o, { map: tex.get(kind === 'skinf' ? 'face' : 'body'), color: new THREE.Color().setScalar(1 / SKIN_K) }); if (kind === 'hair') Object.assign(o, { map: tex.get('hair'), color: new THREE.Color().setScalar(1 / HAIR_K), alphaTest: .42, side: THREE.FrontSide }); if (kind === 'feat') Object.assign(o, { map: tex.get('feat'), transparent: true, alphaTest: .03 });
   if (kind === 'glass') Object.assign(o, { transparent: true, opacity: .62, depthWrite: true, emissive: new THREE.Color('#6d8fb0'), emissiveIntensity: .35 }); if (kind === 'glow') Object.assign(o, { emissive: new THREE.Color('#ffffff'), emissiveIntensity: .0 }); if (kind === 'gold') Object.assign(o, { emissive: new THREE.Color('#a8660c'), emissiveIntensity: .22 });
-  m = kind === 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : patch(new THREE.MeshToonMaterial(o), false); if (kind === 'skinf') m.defines!.FACE = 1; mats.set(k, m); return m;
+  m = kind === 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : patch(new THREE.MeshToonMaterial(o), false); if (kind !== 'glow') (m as any).defines = { ...(m as any).defines, CHAR: 1, ...(kind === 'skinf' ? { FACE: 1 } : {}) }; mats.set(k, m); return m;
 }
 /** 小鎮物件用材質（含四季換色、積雪、夜燈、布簾擺動） */
 export function townMat(kind: 'solid' | 'water' | 'glass' = 'solid', fade = false): THREE.Material {
@@ -175,12 +231,12 @@ export function townMat(kind: 'solid' | 'water' | 'glass' = 'solid', fade = fals
   m = patch(new THREE.MeshToonMaterial(o), true, fade); mats.set(k, m); return m;
 }
 /** 反向外殼描線：顏色為原色加深，寬度隨距離保持細緻 */
-export function lineMat(town = false, fade = false): THREE.Material {
-  const k = 'line' + town + fade; let m = mats.get(k); if (m) return m; const b = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }); if (town) b.defines = { TOWN: 1, ...(fade ? { FADE: 1 } : {}) } as any;
+export function lineMat(town = false, fade = false, fish = false): THREE.Material {
+  const k = 'line' + town + fade + fish; let m = mats.get(k); if (m) return m; const b = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }); if (town) b.defines = { TOWN: 1, ...(fade ? { FADE: 1 } : {}) } as any;
   b.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uBases: { value: BASES } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLine;\n' + (town ? VERT_HEAD : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'normal') : '')).replace('#include <project_vertex>', `
-      vec4 mvPosition = vec4(transformed, 1.0); vec3 nn = normal;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLine;\n' + (town ? VERT_HEAD : fish ? FISH_HEAD : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'normal') : fish ? `vec3 fn = normal; swim(transformed, fn); ${FISH_B}` : '')).replace('#include <project_vertex>', `
+      vec4 mvPosition = vec4(transformed, 1.0); vec3 nn = ${fish ? 'fn' : 'normal'};
       #ifdef USE_SKINNING
         nn = (bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix * vec4(nn, 0.0)).xyz;
       #endif
@@ -189,7 +245,12 @@ export function lineMat(town = false, fade = false): THREE.Material {
       #endif
       mvPosition = modelViewMatrix * mvPosition; vec3 vn = normalize((modelViewMatrix * vec4(nn, 0.0)).xyz); mvPosition.xyz += vn * uLine * clamp(-mvPosition.z * projectionMatrix[1][1] * .0009 / max(projectionMatrix[1][1], .001) * 1.05, .0007, .016); gl_Position = projectionMatrix * mvPosition;`);
     if (!sh.vertexShader.includes('#include <skinbase_vertex>')) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <skinbase_vertex>\n#include <begin_vertex>');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uSnow, uDet;\n' + (town ? FRAG_HEAD : '')).replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR + '\ndiffuseColor.rgb = (diffuseColor.rgb * diffuseColor.rgb * .36 + diffuseColor.rgb * vec3(.17, .1, .11)) * mix(1., .5, uNight);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uSnow, uDet;\n' + (town ? FRAG_HEAD : fish ? FISH_F : '')).replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR + '\ndiffuseColor.rgb = (diffuseColor.rgb * diffuseColor.rgb * .36 + diffuseColor.rgb * vec3(.17, .1, .11)) * mix(1., .5, uNight);');
   }; b.customProgramCacheKey = () => k; mats.set(k, b); return b;
 }
 export function setLeafColors(c: { leaf: string; grass: string; sakura: string; maple: string; water: string; ginkgo: string }, t = 1) { const v = U.uCls.value; ([c.leaf, c.grass, c.sakura, c.maple, c.water, c.ginkgo]).forEach((h, i) => v[i + 1].lerp(new THREE.Color(h), t)); }
+/** 展廳的牆與地板：可以貼圖，也可以切掉高過某個高度的部分（娃娃屋視角） */
+export function hallMat(o: { map?: THREE.Texture | null; cut?: { value: number }; gloss?: number; side?: THREE.Side; color?: string }): THREE.Material {
+  const m = patch(new THREE.MeshToonMaterial({ vertexColors: true, map: o.map ?? null, side: o.side ?? THREE.FrontSide, ...(o.color ? { color: o.color } : {}) }), false), base = m.onBeforeCompile, key = m.customProgramCacheKey(); const cut = o.cut ?? { value: 99 }, gl = { value: o.gloss ?? 0 };
+  m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.uniforms.uCut = cut; sh.uniforms.uGl = gl; sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float uCut, uGl; void main() { if (vWP.y > uCut) discard;').replace('#include <normal_fragment_maps>\n', '#include <normal_fragment_maps>\n if (uGl > 0.) { gGloss = uGl; gPow = 60.; gFres = uGl * .5; }\n'); }; m.customProgramCacheKey = () => key + 'hall' + (o.map ? 'm' : ''); return m;
+}

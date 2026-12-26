@@ -30,10 +30,9 @@
     "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "models": "npm run models:fish && npm run models:decor && npm run models:gear",
     "models:fish": "tsx tools/models/build-fish.ts",
-    "models:decor": "tsx tools/models/build-decor.ts",
-    "models:gear": "tsx tools/models/build-gear.ts",
+    "models:scene": "tsx tools/models/scene.ts",
+    "models:humans": "tsx tools/models/human.ts",
     "thumbs": "node tools/thumbs.mjs",
     "build:api": "node tools/build-api.mjs"
   }
