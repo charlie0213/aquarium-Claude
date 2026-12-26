@@ -5,12 +5,13 @@ import { HAIRS, HAIR_COLORS, OUTFITS, SKINS, SUITS } from '../data/people';
 import type { Look } from '../engine/state';
 import { btn, h, ico, thumb } from '../ui/dom';
 import { prefs } from './prefs';
+import { installGuide, isApp, phone } from './install';
 
 export async function titleScreen(g: Game, to = ''): Promise<void> {
   const w = g.w, tall = innerWidth < innerHeight; w.env.hold = .3; let tt = 0; const b = w.halls.bounds, x = b.x + b.w / 2, z = b.z + b.d / 2; w.rig.cur = { x, y: 3, z, yaw: .9, pitch: .3, dist: tall ? 62 : 48, fov: 40 }; w.rig.play({ x, y: tall ? 1.6 : 0, z: tall ? z : z + 1, yaw: .56, pitch: .5, dist: tall ? 44 : 27, fov: tall ? 40 : 36 }, .9); g.onFrame = dt => { tt += dt; if (w.rig.cine) w.rig.cine.yaw = .56 + Math.sin(tt * .09) * .2; };
   await new Promise<void>(res => {
     const account = () => import('./social').then(p => p.openAccount(g, true)); const go = () => { g.au.start(); g.applyOpt(); g.au.play('splash'); g.st.on.splice(g.st.on.indexOf(draw), 1); el.classList.add('out'); setTimeout(() => el.remove(), 500); g.onFrame = null; res(); };
-    const draw = () => { const s = g.st.s; el.replaceChildren(h('div.tt1', null, h('div.tl1', { 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: { '--i': i } }))), h('h1', null, '泡泡水族館'), h('p', null, '專心一會兒，海就熱鬧一點點')), h('div.bts', null, btn(to ? `參觀${to}的水族館` : s.intro ? '回到水族館' : '開始遊戲', go, { c: 'main big wide', i: 'fish' }), g.cloudOn ? btn(g.st.mode === 'cloud' ? '帳號' : '登入，換裝置也能玩', () => { g.au.start(); void account(); }, { c: 'wide', i: 'person' }) : null, g.st.mode === 'cloud' ? null : h('p.sm', null, s.intro ? '目前是訪客模式，進度只存在這台裝置' : g.cloudOn ? '不登入也能玩' : '進度會存在這台裝置')), h('div.sig', null, 'Made by Claude')); };
+    const draw = () => { const s = g.st.s; el.replaceChildren(h('div.tt1', null, h('div.tl1', { 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: { '--i': i } }))), h('h1', null, '泡泡水族館'), h('p', null, '專心一會兒，海就熱鬧一點點')), h('div.bts', null, btn(to ? `參觀${to}的水族館` : s.intro ? '回到水族館' : '開始遊戲', go, { c: 'main big wide', i: 'fish' }), g.cloudOn ? btn(g.st.mode === 'cloud' ? '帳號' : '登入，換裝置也能玩', () => { g.au.start(); void account(); }, { c: 'wide', i: 'person' }) : null, g.st.mode === 'cloud' ? null : h('p.sm', null, s.intro ? '目前是訪客模式，進度只存在這台裝置' : g.cloudOn ? '不登入也能玩' : '進度會存在這台裝置')), ...(phone && !isApp() ? [h('div.hm', null, btn('放到主畫面', () => void installGuide(false, s.intro && g.st.mode !== 'cloud'), { c: 'sm', i: 'home' }))] : []), h('div.sig', null, 'Made by Claude')); };
     const el = h('div.full.title'); g.ui.root.append(el); g.st.on.push(draw); draw();
   });
 }

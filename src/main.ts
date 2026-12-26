@@ -9,6 +9,7 @@ import { tzNow } from './game/store';
 import { demoSave } from './game/demo';
 import { intro, openCreator, titleScreen } from './game/title';
 import { enterVisit, frame, readLink } from './game/visit';
+import { installGuide, ios, needGuide } from './game/install';
 import { h, hours } from './ui/dom';
 import { initFit } from './ui/fit';
 
@@ -26,8 +27,9 @@ async function account() {
 async function resume() { if (g.st.s.opt.tz !== tzNow()) await g.do({ t: 'opt', o: { tz: tzNow() } }, true); const s = g.st.s; if (s.report && !s.focus) await g.held(() => g.focus.report(g.st.s.report!, true)); if (g.st.s.focus) { g.focus.tick(); const f = g.st.s.focus; if (f && g.now < f.start + f.dur * 60000) { g.focus.notify(); await g.focus.show(); } } g.tut.start(); }
 async function boot() {
   step(.12); let guest: VisitView | null = null, bad = false; if (/visit=/.test(location.hash)) { try { guest = await readLink(location.hash); } catch { bad = true; } } cloud.init(); const me = cloud.user; if (me) { try { await g.st.login(me.id, choose); } catch { if (cloud.user) g.st.cached(me.id); /* 登入已失效時回到訪客模式 */ } }
+  /* 開始玩之前，先教怎麼放到主畫面。iPhone 主畫面版要重新下載，所以等選好才載入，不浪費流量 */ const teach = needGuide(g.st.s.intro || g.st.mode === 'cloud') && !guest && !bad ? installGuide(true) : null; if (ios) await teach;
   step(.3); const s = g.st.s; g.applyOpt(); let t = .3; const iv = setInterval(() => { t += (.95 - t) * .05; step(t); }, 120); await g.w.init(s.intro ? s : demoSave(s.look)); clearInterval(iv); g.season(); addEventListener('resize', () => { g.w.stale = true; }); new ResizeObserver(() => { g.w.stale = true; }).observe(g.w.canvas); g.w.stale = true; initFit(g); g.input = new Input(g); g.loop(); step(1); await new Promise(r => setTimeout(r, 500)); load.classList.add('out'); setTimeout(() => load.remove(), 700); cloud.on.push(() => { void account(); });
-  await titleScreen(g, guest ? guest.name || '朋友' : ''); inGame = true; const w = g.w; if (bad) g.ui.toast('這個參觀連結打不開，可能複製得不完整', 'link', 'warn');
+  await teach; await titleScreen(g, guest ? guest.name || '朋友' : ''); inGame = true; const w = g.w; if (bad) g.ui.toast('這個參觀連結打不開，可能複製得不完整', 'link', 'warn');
   if (guest) { /* 從朋友的連結進來：先參觀，回自己的館時再補上開場 */ const v = guest; w.env.hold = null; g.begin(); await enterVisit(g, v, v.name || '朋友', null); await new Promise<void>(r => { const f = () => { if (!g.visiting && !g.lock) r(); else setTimeout(f, 300); }; f(); }); }
   if (!g.st.s.intro) { await g.ui.wipe(async () => { w.sync(g.st.s); frame(g); await new Promise(r => setTimeout(r, 600)); }); document.body.classList.add('quiet'); g.mode = 'play'; await intro(g); await openCreator(g, true); } else if (w.save !== g.st.s) w.sync(g.st.s);
   w.env.hold = null; frame(g); g.begin(); await resume();

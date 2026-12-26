@@ -3,7 +3,7 @@
 const env = (import.meta as any).env ?? {};
 const mock = env.DEV && new URLSearchParams(location.search).has('mock');
 /** 開發時只有加上 ?mock 才會連線，而且連的是本機測試資料庫 */
-const base: string = mock ? '/__mock' : env.VITE_CLOUD_URL || (env.PROD ? 'https://aquarium-claude-api.pages.dev' : '');
+const base: string = mock ? '/__mock' : env.VITE_CLOUD_URL || ''; /* 沒有設定後端網址就不開放登入，密碼不會送到不屬於自己的網址 */
 const KEY = 'aquarium-claude/login';
 interface Me { token: string; id: string; name: string }
 class Cloud {
