@@ -5,7 +5,6 @@ import type { Act } from '../engine/rules';
 import { Fish, Save, Tank, jarOf, levelOf, rooms, seasonOf, tankName } from '../engine/state';
 import { SP } from '../data/species';
 import { QUESTS } from '../data/quests';
-import { VISITORS } from '../data/people';
 import { World, Hit } from '../world/world';
 import type { Guest } from '../world/people';
 import { V } from './cine';
@@ -31,7 +30,7 @@ export class Game {
   lock = 0; mode: 'title' | 'play' | 'photo' = 'title'; hold = false; /** 正在挑外型或換裝，先不要換掉身上的衣服 */ fitting = false; after: (() => void)[] = []; visiting: Visit | null = null; onFrame: ((dt: number) => void) | null = null; dim = false; rest = 0; last = 0; raf = 0; invites = 0; timeHold: number | null = null; /** 貼近魚缸前是不是在散步 */ private walked = false;
   private slow = 0; private bt = 0; private srcs: hud.Src[] = []; private stepD = 0; private lx = 0; private lz = 0; private palT = 3; private birdT = 4; private wt = 60; private jar = -1;
   /** 這次已經提示過的外海動物 */ private met = new Set<string>();
-  constructor(canvas: HTMLCanvasElement) { this.w = new World(canvas); this.ui.snd = n => this.au.play(n); const sea = this.w.sea; /* 外海的動物：離得越遠聲音越小；每次開遊戲第一次看到某種動物時提示一下 */ sea.onSound = (n, v, x, z) => { if (this.mode === 'title') return; const p = this.w.toScreen(x, 0, z), c = this.w.cam.position, d = Math.hypot(x - c.x, z - c.z); this.au.play(n, v * Math.min(1, 26 / (d + 6)), Math.max(-.8, Math.min(.8, p[0] / innerWidth * 2 - 1))); }; sea.onShow = (k, n) => { if (this.mode !== 'play' || this.lock || this.edit || this.met.has(k)) return; this.met.add(k); this.ui.toast('看，外海有' + n + '！', 'wave'); }; this.st.on.push(() => this.changed()); this.st.onStatus = () => this.drawHud(); this.st.onDropped = m => this.ui.toast('有個動作沒有同步：' + m, 'cloud', 'warn'); }
+  constructor(canvas: HTMLCanvasElement) { this.w = new World(canvas); this.ui.snd = n => this.au.play(n); this.w.booth.onCoin = p => { const d = this.w.cam.position.distanceTo(p); if (!this.lock && !this.visiting && d < 11) this.au.play('coin', .5 * (1 - d / 11)); }; const sea = this.w.sea; /* 外海的動物：離得越遠聲音越小；每次開遊戲第一次看到某種動物時提示一下 */ sea.onSound = (n, v, x, z) => { if (this.mode === 'title') return; const p = this.w.toScreen(x, 0, z), c = this.w.cam.position, d = Math.hypot(x - c.x, z - c.z); this.au.play(n, v * Math.min(1, 26 / (d + 6)), Math.max(-.8, Math.min(.8, p[0] / innerWidth * 2 - 1))); }; sea.onShow = (k, n) => { if (this.mode !== 'play' || this.lock || this.edit || this.met.has(k)) return; this.met.add(k); this.ui.toast('看，外海有' + n + '！', 'wave'); }; this.st.on.push(() => this.changed()); this.st.onStatus = () => this.drawHud(); this.st.onDropped = m => this.ui.toast('有個動作沒有同步：' + m, 'cloud', 'warn'); }
   get s(): Save { return this.visiting?.view ?? this.st.s; } get now() { return this.st.now(); } get edit() { return this.deco.on || this.build.on; } get cloudOn() { return cloud.enabled; }
   // ── 動作 ──
   /** 送出動作；失敗時顯示訊息並回傳 undefined */
@@ -79,13 +78,13 @@ export class Game {
   }
   /** 輕敲玻璃：附近的生物會游過來看 */
   private knock(cx: number, cy: number) { const k = this.w.rig.tank, v = this.w.tanks.get(k), p = this.w.inTank(k, cx, cy, -1, false); if (!v || !p) return; this.au.play('tick'); const q = v.world(p.x, p.y + .15, p.z); this.w.fx.emit('bubble', q.x, q.y, q.z, { n: 5, up: .22, v: .04, s: .35, life: 1.2, spread: .05 }); for (const f of [...v.fry].sort((a, b) => Math.hypot(a.p.x - p.x, a.p.z - p.z) - Math.hypot(b.p.x - p.x, b.p.z - p.z)).slice(0, 3)) if (!f.walk) { const to = V(p.x + (Math.random() - .5) * .3, Math.max(p.y + .15, f.p.y * .5 + v.sh.h * .25), v.sh.d * .3); v.sh.clamp(to, f.len * .5); f.pick(v.sh, to); } }
-  fix(id: string) { this.au.play('tap'); if (this.visiting) return; if (id === 'gacha') panels.openGacha(this); else if (id === 'incubator') panels.openEggs(this); else if (id === 'booth') panels.openDive(this); else if (id === 'desk') panels.openFocus(this); else if (id === 'jar') this.collect(); }
+  fix(id: string) { this.au.play('tap'); if (this.visiting) return; if (id === 'gacha') panels.openGacha(this); else if (id === 'incubator') panels.openEggs(this); else if (id === 'booth') panels.openDive(this); else if (id === 'desk') panels.openDesk(this); else if (id === 'jar') this.collect(); }
   private useProp(k: number) { const p = this.s.props.find(x => x.k === k), t = p && this.w.save.props.find(x => x.k === k); if (!p || !t || this.w.me.busy) return; const r = { bench: 'look', beanbag: 'sit', telescope: 'look', catbed: 'crouch', plushies: 'cheer' }[p.id] ?? 'look', me = this.w.me, [x, z] = this.w.nav.near(p.x + .5, p.z + 1.4); me.go(x, z, () => { me.face = Math.atan2(p.x + .5 - me.x, p.z + .5 - me.z); void me.do(r); }); }
-  // ── 訪客與貓 ──
-  async chat(g: Guest) { const me = this.w.me; const act = () => { me.face = Math.atan2(g.x - me.x, g.z - me.z); g.talk = 4.5; g.face = Math.atan2(me.x - g.x, me.z - g.z); if (g.kind === 'cat') { this.au.play(Math.random() < .5 ? 'meow' : 'mew'); void me.do('pet'); g.a.play('happy', { fade: .2 }); setTimeout(() => this.w.fx.hearts(V(g.x, .4, g.z), 4), 500); } else { const v = VISITORS.find(x => x.id === g.id); this.au.play('pop'); g.a.play('wave', { fade: .2 }); this.say(() => V(g.x, 1.02, g.z), v ? v.lines[Math.floor(Math.random() * v.lines.length)] : '這裡好舒服。'); } }; if (Math.hypot(g.x - me.x, g.z - me.z) < .75) return act(); g.talk = 6; const a = Math.atan2(me.x - g.x, me.z - g.z), [x, z] = this.w.nav.near(g.x + Math.sin(a) * .5, g.z + Math.cos(a) * .5); if (!me.go(x, z, act)) act(); }
+  // ── 訪客 ──
+  async chat(g: Guest) { const me = this.w.me; const act = () => { me.face = Math.atan2(g.x - me.x, g.z - me.z); g.talk = 4.5; g.face = Math.atan2(me.x - g.x, me.z - g.z); this.au.play('pop'); g.a.play('wave', { fade: .2 }); this.say(() => V(g.x, 1.02, g.z), g.lines[Math.floor(Math.random() * g.lines.length)]); }; if (g.line) g.off(); if (Math.hypot(g.x - me.x, g.z - me.z) < .75) return act(); g.talk = 6; const a = Math.atan2(me.x - g.x, me.z - g.z), [x, z] = this.w.nav.near(g.x + Math.sin(a) * .5, g.z + Math.cos(a) * .5); if (!me.go(x, z, act)) act(); }
   says: hud.Src[] = []; say(at: () => { x: number; y: number; z: number }, text: string, ms = 1800 + text.length * 130) { const b: hud.Src = { id: 'say' + Math.random(), x: 0, y: 0, z: 0, at, text }; this.says.push(b); this.bt = 0; setTimeout(() => { this.says = this.says.filter(x => x !== b); this.bt = 0; }, ms); }
   // ── 照顧 ──
-  async collect() { const n = jarOf(this.st.s, this.now); if (n < 1) { this.ui.toast('訪客還沒有投幣，晚點再來看看', 'jar'); return; } const r = await this.do({ t: 'collect' }); if (!r) return; this.au.play('cash'); const J = this.w.gear('desk').v(2.5, 1.05, 4.5); this.w.fx.emit('star', J.x, J.y, J.z, { n: 14, c: ['#ffd76a', '#fff3c4'], up: 1.1, v: .5, s: .7, life: 1, g: 2 }); this.ui.toast(`訪客投了 ${r.coins} 泡泡幣`, 'coin'); }
+  async collect() { const n = jarOf(this.st.s, this.now); if (n < 1) { this.ui.toast('訪客還沒有投幣，晚點再來看看', 'jar'); return; } const r = await this.do({ t: 'collect' }); if (!r) return; this.au.play('cash'); const J = this.w.gear('desk').v(2.56, 1.15, 4.66); this.w.fx.emit('star', J.x, J.y, J.z, { n: 14, c: ['#ffd76a', '#fff3c4'], up: 1.1, v: .5, s: .7, life: 1, g: 2 }); this.ui.toast(`訪客投了 ${r.coins} 泡泡幣`, 'coin'); }
   async care(k: number, what: 'feed' | 'wipe' | 'water') {
     const v = this.w.tanks.get(k), t = this.st.s.tanks.find(x => x.k === k); if (!v || !t || this.lock) return; const cd = hud.cool(this, t, what); if (cd) { this.tut.ev(what); this.ui.toast(what === 'feed' ? `牠們剛吃飽，${cd}後再餵` : what === 'wipe' ? `玻璃還亮晶晶的，${cd}後再擦` : `水還很清澈，${cd}後再換`, what === 'feed' ? 'fish' : 'check'); this.au.play('no', .6); return; }
     if (what === 'wipe') { const m = await import('./wipe'); if (!await m.wipe(this, k)) return; } const r = await this.do({ t: 'care', k, what }); if (!r) return; const c = v.world(0, v.sh.h, 0);
@@ -113,7 +112,7 @@ export class Game {
   // ── 走近互動 ──
   interact(n = 0) { hud.act(this, n); }
   /** 第一次用到某個功能時的一句提示 */
-  tip(id: string, text: string) { const s = this.st.s; if (this.visiting || this.tut.on || s.hints.includes(id)) return; void this.do({ t: 'hint', id }, true); setTimeout(() => this.ui.toast(text, 'cat', 'tip'), 500); }
+  tip(id: string, text: string) { const s = this.st.s; if (this.visiting || this.tut.on || s.hints.includes(id)) return; void this.do({ t: 'hint', id }, true); setTimeout(() => this.ui.toast(text, 'info', 'tip'), 500); }
   drawHud() { hud.draw(this); }
   look(x: number, z: number, dist?: number) { const R = this.w.rig; if (R.tank >= 0) { R.leave(); this.drawHud(); } if (R.mode === 'walk') R.setMode('god'); R.god.x = x; R.god.z = z; if (dist) R.god.dist = dist; R.boost = 1; }
   tankOf(k: number): Tank | undefined { return this.s.tanks.find(t => t.k === k); }

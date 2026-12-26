@@ -3,7 +3,7 @@ import { WHALE, WHALES, bigCost, calendar, saleOf, whaleNow } from '../src/data/
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
-import { FIXES, Save, fixAt, fixFit, fixRect, autoSpot, comfort, hallFit, goals, newSave, packSand, spotFit, zoneOfTank, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
+import { tipsOf, perHour, tankName, FIXES, Save, fixAt, fixFit, fixRect, autoSpot, comfort, hallFit, goals, newSave, packSand, spotFit, zoneOfTank, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
 import { RESCUES, SPECIES, SP } from '../src/data/species';
 import { ACCS, DECOR, DECORS, FREE, GACHA, HATCH, TANKS, ZONES, landCost } from '../src/data/world';
@@ -100,4 +100,9 @@ describe('整理與放回大海', () => {
     expect(() => p.act({ t: 'free', ks: [f.k] })).toThrow(RuleError); expect(() => p.act({ t: 'free', ks: [] })).toThrow(RuleError);
   });
   it('正在陪著專注的那隻不能放走；放走換到的貝殼比扭蛋便宜得多', () => { const p = start(), k = p.s.fish[0].k; p.act({ t: 'focus', id: 'z', min: 25, goal: { t: 'fish', k }, subject: '' }); expect(() => p.act({ t: 'free', ks: [k] })).toThrow(RuleError); expect(Math.max(...FREE)).toBeLessThan(GACHA.cost / 2); });
+  it('售票亭的建議：空的缸先找住戶；照建議改善後收入會變多；沒蓋好的缸不列入', () => {
+    const p = start(), t = p.s.tanks[0]; t.got = t.need; p.s.fish = []; expect(tipsOf(p.s)).toMatchObject({ best: null, tips: [{ k: t.k }] }); expect(perHour(p.s)).toBe(0);
+    const add = (n: number) => { for (let i = 0; i < n; i++) p.s.fish.push({ k: 700 + p.s.fish.length, sp: 'neon', alt: 0, size: 0, tank: t.k, min: 9999, love: 0, born: 0, name: '', acc: 0, done: [], n: { pet: 0, photo: 0, feed: 0, foc: 0 }, at: { pet: 0, photo: 0 } } as any); }; add(1); const a = tipsOf(p.s); expect(a.best).toBe(t.k); expect(a.tips.length).toBe(1); expect(a.tips[0].why.length).toBeGreaterThan(4); const r = perHour(p.s); add(5); expect(perHour(p.s)).toBeGreaterThan(r);
+    t.got = 0; expect(tipsOf(p.s).best).toBe(null); expect(tipsOf(p.s).tips.some(x => x.k === t.k)).toBe(false); expect(tankName(t)).toBeTruthy();
+  });
 });

@@ -55,5 +55,5 @@ export const REACH: Record<string, [number, number, number, number]> = {
   diver: [-0.135, 0.135, -0.135, 0.135],
   castle: [-0.187, 0.187, -0.158, 0.062],
   duck: [-0.062, 0.062, -0.097, 0.103],
-  kittystatue: [-0.1, 0.102, -0.08, 0.08],
+  kittystatue: [-0.107, 0.118, -0.08, 0.08],
 };

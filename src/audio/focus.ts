@@ -1,9 +1,9 @@
 // 專注時的輕音樂與白噪音：全部即時合成，兩者可以一起播、各自調音量，切到別的分頁也會繼續
 import type { AudioBox } from './audio';
 export type Tune = 'off' | 'lofi' | 'piano' | 'koto' | 'box';
-export type Noise = 'off' | 'town' | 'rain' | 'stream' | 'wave' | 'fire' | 'night' | 'purr' | 'white' | 'brown';
+export type Noise = 'off' | 'town' | 'rain' | 'stream' | 'wave' | 'fire' | 'night' | 'white' | 'brown';
 export const TUNES: [Tune, string][] = [['off', '不放音樂'], ['lofi', '午後小店'], ['piano', '窗邊鋼琴'], ['koto', '庭院古箏'], ['box', '星空音樂盒']];
-export const NOISES: [Noise, string][] = [['off', '安靜'], ['town', '水族館的聲音'], ['rain', '雨聲'], ['stream', '小溪'], ['wave', '海浪'], ['fire', '柴火'], ['night', '夏夜蟲鳴'], ['purr', '貓咪呼嚕'], ['white', '白噪音'], ['brown', '低沉噪音']];
+export const NOISES: [Noise, string][] = [['off', '安靜'], ['town', '水族館的聲音'], ['rain', '雨聲'], ['stream', '小溪'], ['wave', '海浪'], ['fire', '柴火'], ['night', '夏夜蟲鳴'], ['white', '白噪音'], ['brown', '低沉噪音']];
 export interface Pick { tune: Tune; noise: Noise; tv: number; nv: number }
 const KEY = 'aquarium-claude/focus-sound', hz = (n: number) => 440 * Math.pow(2, (n - 69) / 12), rnd = Math.random;
 type Voice = 'piano' | 'ep' | 'box';
@@ -22,7 +22,7 @@ const CH: Record<'lofi' | 'piano' | 'box', number[][][]> = {
 const SET: Record<Exclude<Tune, 'off'>, { bpm: number; scale: number[]; root: number; dens: number; vol: number }> = { lofi: { bpm: 70, scale: [0, 2, 4, 7, 9], root: 72, dens: .4, vol: .9 }, piano: { bpm: 58, scale: [0, 2, 4, 7, 9], root: 74, dens: .34, vol: 1 }, koto: { bpm: 54, scale: [0, 2, 5, 7, 9], root: 62, dens: .46, vol: 2 }, box: { bpm: 60, scale: [0, 2, 4, 7, 9], root: 79, dens: .42, vol: 2 } };
 export class FocusSound {
   pick: Pick = { tune: 'lofi', noise: 'town', tv: .5, nv: .5 }; on = false; private out: GainNode | null = null; private nout: GainNode | null = null; private grp: GainNode | null = null; private src: { s: AudioBufferSourceNode; g: GainNode } | null = null; private notes = new Map<string, AudioBuffer>(); private beat = 0; private nextT = 0; private motif: number[] = []; private prog = 0; private timer = 0; private until = 0; private rung = false; private seq = 0;
-  constructor(private au: AudioBox) { try { Object.assign(this.pick, JSON.parse(localStorage.getItem(KEY) ?? '{}')); } catch { /* 沒有存過 */ } }
+  constructor(private au: AudioBox) { try { Object.assign(this.pick, JSON.parse(localStorage.getItem(KEY) ?? '{}')); /* 選過已經拿掉的聲音：換回水族館的聲音 */ if (!NOISES.some(n => n[0] === this.pick.noise)) this.pick.noise = 'town'; } catch { /* 沒有存過 */ } }
   /** ends：這場專注結束的時間。分頁在背景時，時間到會輕輕敲鈴再停 */
   start(ends: number) { this.until = ends; this.rung = false; if (this.on) return; this.on = true; this.timer = window.setInterval(() => this.tick(), 200); this.apply(); }
   stop() { if (!this.on) return; this.on = false; clearInterval(this.timer); const a = this.au; a.hush(1, 1); a.keep = false; this.fade(this.grp, .8); this.grp = null; this.noise('off'); if (document.hidden) a.ctx?.suspend().catch(() => { }); }
@@ -65,7 +65,7 @@ export class FocusSound {
 }
 /** 產生一段可以無縫循環的聲音 */
 export function noiseLoop(c: BaseAudioContext, k: Exclude<Noise, 'off' | 'town'>): AudioBuffer {
-  const sr = c.sampleRate, L = k === 'wave' ? 19 : k === 'purr' ? 8 : 13, N = Math.floor(L * sr), X = Math.floor(sr * .6), out = c.createBuffer(2, N, sr);
+  const sr = c.sampleRate, L = k === 'wave' ? 19 : 13, N = Math.floor(L * sr), X = Math.floor(sr * .6), out = c.createBuffer(2, N, sr);
   // 兩聲道共用事件（雨滴、柴火爆裂），各自有些微差異
   const ev = (rate: number, f: (t: number, pan: number, put: (i: number, l: number, r: number) => void) => void, E: Float32Array[]) => { for (let q = 0; q < rate * L; q++) f(rnd() * L, rnd(), (i, l, r) => { const j = ((i % N) + N) % N; E[0][j] += l; E[1][j] += r; }); };
   const E = [new Float32Array(N), new Float32Array(N)];
@@ -83,7 +83,6 @@ export function noiseLoop(c: BaseAudioContext, k: Exclude<Noise, 'off' | 'town'>
       else if (k === 'wave') { const s = Math.pow(.5 + .5 * Math.sin(u * 2 - 1.2 + ch * .16), 2.4) * .8 + Math.pow(.5 + .5 * Math.sin(u * 3 + 1.4), 4) * .35; l1 += (w - l1) * (.03 + .2 * s); v = l1 * (.12 + s * .75) + brown * .22; }
       else if (k === 'fire') v = brown * (.34 + .12 * Math.sin(u * 5 + ch) + .08 * Math.sin(u * 11)) + pink * .05;
       else if (k === 'night') { l1 += (pink - l1) * .12; v = l1 * .12; }
-      else if (k === 'purr') { const br2 = .62 + .38 * Math.sin(2 * Math.PI * t / 2), f = 25; l1 += (w - l1) * .035; l2 += (l1 - l2) * .06; v = l2 * (.18 + Math.pow(.5 + .5 * Math.sin(2 * Math.PI * f * t), 2)) * br2 * 4.2; }
       a[i] = v;
     }
     const d = out.getChannelData(ch); for (let i = 0; i < N; i++) { let v = a[i]; if (i < X) { const q = i / X; v = v * Math.sqrt(q) + a[N + i] * Math.sqrt(1 - q); } d[i] = v + E[ch][i]; }

@@ -1,6 +1,7 @@
-// 館長（走路與潛水）、訪客和來串門子的貓
+// 館長（走路與潛水）、訪客和售票員
 import * as THREE from 'three';
-import { Actor, CatActor, HumanActor } from '../gfx/actor';
+import { HumanActor } from '../gfx/actor';
+import { CLERK, VISITORS } from '../data/people';
 import { Mover, Nav } from './nav';
 import type { TankView } from './tanks';
 import type { Look } from '../engine/state';
@@ -26,13 +27,30 @@ export class Keeper extends Mover {
   goY = 0; onBubble: ((p: THREE.Vector3, sc: number) => void) | null = null;
 }
 export const diveScale = (t: TankView) => cl(t.sh.h * .24 / .86, .16, .62);
-/** 會逛展的客人：走到魚缸前看一會兒，再去下一個 */
+/** 會逛展的客人：先排隊買票，再走到魚缸前看一會兒，然後去下一個 */
 export class Guest extends Mover {
-  a: Actor; t = 0; mood: 'walk' | 'look' | 'rest' = 'look'; at: THREE.Vector3 | null = null; ready = false; far = 0; talk = 0; gone = false;
-  constructor(nav: Nav, public kind: 'cat' | 'human', public id: string, scene: THREE.Object3D) { super(nav); this.a = kind === 'cat' ? new CatActor(id) : new HumanActor(id); (kind === 'cat' ? (this.a as CatActor).load() : (this.a as HumanActor).load()).then(() => { if (this.gone) { this.a.dispose(); return; } scene.add(this.a.root); this.ready = true; }).catch(() => { }); [this.x, this.z] = nav.rnd(); this.t = Math.random() * 4; this.ry = Math.random() * 6; }
-  dispose() { this.gone = true; if (this.ready) this.a.dispose(); }
-  update(dt: number, cam: THREE.Camera, spots: { x: number; z: number; p: THREE.Vector3 }[]) {
-    if (!this.ready) return; const cat = this.kind === 'cat', a = this.a; this.t -= dt; if (this.talk > 0) { this.talk -= dt; this.stop(); } else if (this.t < 0 && !this.path.length) { if (this.mood !== 'walk' || !spots.length) { const s = spots.length && Math.random() < .8 ? spots[Math.floor(Math.random() * spots.length)] : null, [x, z] = s ? [s.x + (Math.random() - .5) * .9, s.z + (Math.random() - .5) * .5] : this.nav.rnd(); this.mood = 'walk'; this.at = s?.p ?? null; if (!this.go(x, z, () => { this.mood = this.at ? 'look' : 'rest'; this.t = 5 + Math.random() * 12; if (this.at) this.face = Math.atan2(this.at.x - this.x, this.at.z - this.z); })) this.t = 2; else this.t = 30; } else this.mood = 'rest'; }
-    this.follow(dt, cat ? .5 : .85); a.look = this.mood === 'look' ? this.at : null; if (this.talk <= 0) { if (this.v > .05) a.move('walk', this.v); else if (cat) a.play(this.mood === 'look' ? 'sit' : 'idle'); else a.play('idle'); } a.root.position.set(this.x, 0, this.z); a.root.rotation.y = this.ry; const d = cam.position.distanceTo(a.root.position); a.setFar(d > 7); a.every = d > 16 ? 3 : d > 9 ? 2 : 1; a.update(dt);
+  a: HumanActor; t = 0; mood: 'walk' | 'look' | 'rest' = 'look'; at: THREE.Vector3 | null = null; ready = false; talk = 0; gone = false; name: string; lines: string[];
+  constructor(nav: Nav, public id: string, scene: THREE.Object3D) {
+    super(nav); const v = VISITORS.find(q => q.id === id)!; this.name = v.name; this.lines = v.lines; this.a = new HumanActor(v.look ? 'curator' : id, false); this.a.load(v.look && { ...v.look, suit: 0 }).then(() => { if (this.gone) { this.a.dispose(); return; } scene.add(this.a.root); this.ready = true; }).catch(() => { }); [this.x, this.z] = nav.rnd(); this.t = Math.random() * 4; this.ry = Math.random() * 6;
   }
+  dispose() { this.gone = true; if (this.ready) this.a.dispose(); }
+  /** 排隊中：走到位置後面向售票亭 */ line: { x: number; z: number; ry: number; here: boolean } | null = null;
+  queue(x: number, z: number, ry: number, look: THREE.Vector3) { const o = this.line; if (o && Math.hypot(o.x - x, o.z - z) < .01) return true; const l: NonNullable<Guest['line']> = { x, z, ry, here: false }; this.line = l; if (this.go(x, z, () => { l.here = true; this.face = ry; this.at = look; })) return true; this.line = null; return false; }
+  /** 買好票，去看魚 */
+  off() { this.line = null; this.stop(); this.at = null; this.mood = 'look'; this.t = 0; }
+  /** 播一次動作，這段時間不會走動 */
+  act(clip: string) { this.stop(); this.talk = this.a.once(clip, () => this.a.play('idle')) + .1; }
+  update(dt: number, cam: THREE.Camera, spots: { x: number; z: number; p: THREE.Vector3 }[]) {
+    if (!this.ready) return; const a = this.a; this.t -= dt; if (this.talk > 0) { this.talk -= dt; if (!this.line) this.stop(); } else if (!this.line && this.t < 0 && !this.path.length) { if (this.mood !== 'walk' || !spots.length) { const s = spots.length && Math.random() < .8 ? spots[Math.floor(Math.random() * spots.length)] : null, [x, z] = s ? [s.x + (Math.random() - .5) * .9, s.z + (Math.random() - .5) * .5] : this.nav.rnd(); this.mood = 'walk'; this.at = s?.p ?? null; if (!this.go(x, z, () => { this.mood = this.at ? 'look' : 'rest'; this.t = 5 + Math.random() * 12; if (this.at) this.face = Math.atan2(this.at.x - this.x, this.at.z - this.z); })) this.t = 2; else this.t = 30; } else this.mood = 'rest'; }
+    this.follow(dt, .85); a.look = this.line?.here || this.mood === 'look' ? this.at : null; if (this.talk <= 0) { if (this.v > .05) a.move('walk', this.v); else a.play('idle'); } a.root.position.set(this.x, 0, this.z); a.root.rotation.y = this.ry; pace(a, cam); a.update(dt);
+  }
+}
+/** 遠的人用簡化模型，動作也隔幾格才算 */
+const pace = (a: HumanActor, cam: THREE.Camera) => { const d = cam.position.distanceTo(a.root.position); a.setFar(d > 7); a.every = d > 16 ? 3 : d > 9 ? 2 : 1; };
+/** 售票亭裡的售票員：站在窗口後面，跟著售票亭一起搬家 */
+export class Clerk {
+  a = new HumanActor('curator', false); ready = false; look: THREE.Vector3 | null = null; private busy = 0;
+  constructor(scene: THREE.Object3D) { this.a.load({ ...CLERK.look, suit: 0 }).then(() => { scene.add(this.a.root); /* 屋簷下光線暗，不再疊上陰影，臉才看得清楚 */ this.a.root.traverse(o => { o.receiveShadow = false; }); this.ready = true; }).catch(() => { }); }
+  act(clip: string) { if (this.ready) this.busy = this.a.once(clip, () => this.a.play('idle')); }
+  update(dt: number, cam: THREE.Camera, p: THREE.Vector3, ry: number, hide: boolean) { if (!this.ready) return; const a = this.a; this.busy -= dt; a.root.position.copy(p); a.root.rotation.y = ry; a.root.visible = !hide; if (hide) return; if (this.busy <= 0) a.play('idle'); a.look = this.look; pace(a, cam); a.update(dt); }
 }

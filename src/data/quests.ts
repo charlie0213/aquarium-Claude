@@ -1,4 +1,4 @@
-// 站長貓的委託（主線）與每日小心願
+// 小潮的委託（主線）與每日小心願
 import type { Save } from '../engine/state';
 import { comfort, heartOf, stageOf } from '../engine/state';
 import { TANKS } from './world'; import { RESCUES } from './species';

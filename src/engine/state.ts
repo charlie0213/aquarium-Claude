@@ -1,7 +1,7 @@
 // 存檔的樣子，以及從存檔算出來的事（舒適度、門、收入…），不會改動存檔
 import type { WhaleLog } from '../data/whales';
 import { DECOR, HOME, HallKind, PROP, Plot, TANKS, TankKind, ZONE, GROW, inPlot, plotOf } from '../data/world';
-import { RESCUE, SP, Species, Sub, Tag, ZoneId, SPECIES } from '../data/species';
+import { TAGS, RESCUE, SP, Species, Sub, Tag, ZoneId, SPECIES } from '../data/species';
 
 export interface Look { skin: string; hair: string; hairColor: string; outfit: string; suit: number }
 export interface Dec { k: number; id: string; x: number; y: number; z: number; r: number; s: number }
@@ -36,13 +36,13 @@ export const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a
 export const inside = (a: Rect, b: Rect) => a.x >= b.x && a.z >= b.z && a.x + a.w <= b.x + b.w && a.z + a.d <= b.z + b.d;
 /** 島上的設備：不能拆，但可以搬到任何地方。每一座都是 2×1，位置沒有存就在原本的地方 */
 export type FixId = 'gacha' | 'incubator' | 'booth' | 'desk'; export interface Spot { x: number; z: number; r: 0 | 1 | 2 | 3 }
-export const FIXES: { id: FixId; n: string; at: Spot }[] = [{ id: 'gacha', n: '扭蛋機', at: { x: 1, z: 1, r: 0 } }, { id: 'incubator', n: '孵化台', at: { x: 4, z: 1, r: 0 } }, { id: 'booth', n: '更衣間', at: { x: 7, z: 1, r: 0 } }, { id: 'desk', n: '櫃台', at: { x: 1, z: 4, r: 0 } }];
+export const FIXES: { id: FixId; n: string; at: Spot }[] = [{ id: 'gacha', n: '扭蛋機', at: { x: 1, z: 1, r: 0 } }, { id: 'incubator', n: '孵化台', at: { x: 4, z: 1, r: 0 } }, { id: 'booth', n: '更衣間', at: { x: 7, z: 1, r: 0 } }, { id: 'desk', n: '售票亭', at: { x: 1, z: 4, r: 0 } }];
 export const FIX = Object.fromEntries(FIXES.map(f => [f.id, f])) as Record<FixId, typeof FIXES[0]>;
 type Fixed = Pick<Save, 'fix'>;
 export const fixAt = (s: Fixed, id: FixId): Spot => s.fix?.[id] ?? FIX[id].at;
 export const fixRect = (p: Spot): Rect => p.r % 2 ? { x: p.x, z: p.z, w: 1, d: 2 } : { x: p.x, z: p.z, w: 2, d: 1 };
-/** 連同要留給人站的走道：正面一格，櫃台後面還有座位 */
-export const fixZone = (id: FixId, p: Spot): Rect => { const q = fixRect(p), b = id === 'desk', f = p.r === 0 || p.r === 1 || b, k = p.r > 1 || b; return p.r % 2 ? { ...q, x: q.x - +k, w: q.w + +f + +k } : { ...q, z: q.z - +k, d: q.d + +f + +k }; };
+/** 連同要留給人站的走道：正面一格 */
+export const fixZone = (id: FixId, p: Spot): Rect => { void id; const q = fixRect(p), f = p.r < 2, k = p.r > 1; return p.r % 2 ? { ...q, x: q.x - +k, w: q.w + +f + +k } : { ...q, z: q.z - +k, d: q.d + +f + +k }; };
 const fixZones = (s: Fixed, but = '') => FIXES.filter(f => f.id !== but).map(f => fixZone(f.id, fixAt(s, f.id)));
 export interface Room extends Rect { k: number; zone: ZoneId | null; ready: boolean; o?: 1 }
 type Isle = Pick<Save, 'halls'>;
@@ -126,6 +126,15 @@ export const charmOf = (s: Pick<Save, 'fish' | 'tanks'>, t: Tank) => t.got < t.n
 export const JAR_MAX = 20;
 export const perHour = (s: Pick<Save, 'fish' | 'tanks'>) => Math.round(Math.min(JAR_MAX, s.tanks.reduce((n, t) => n + charmOf(s, t), 0) * .28));
 export const jarOf = (s: Save, now: number) => Math.floor(perHour(s) * Math.min(8, Math.max(0, now - s.jar.at) / 3600000));
+/** 訪客最喜歡哪一缸，以及哪裡再用點心會更受歡迎（依效果大小排序） */
+export interface Tip { k: number; why: string; up: number }
+export function tipsOf(s: Pick<Save, 'fish' | 'tanks'>): { best: number | null; tips: Tip[] } {
+  let best: number | null = null, top = 0; const tips: Tip[] = []; for (const t of s.tanks) {
+    if (t.got < t.need) continue; const c = charmOf(s, t), l = fishIn(s, t.k); if (l.length && c > top) { top = c; best = t.k; } if (!l.length) { tips.push({ k: t.k, why: '還沒有住戶，訪客想看看有誰住在裡面', up: 3 }); continue; }
+    /* 同一缸裡，同樣的原因合在一起算 */ const by = new Map<string, number>(), add = (w: string, n: number) => by.set(w, (by.get(w) ?? 0) + n); for (const f of l) { const v = (1 + SP[f.sp].t * 1.5 + f.alt + Math.abs(f.size)) * (.6 + .2 * stageOf(f.min)) * .15, q = comfort(s, f, t), n = f.name || SP[f.sp].n; if (!q.temp) add(`水溫不太適合${n}`, v); if (!q.sub) add(`${n}喜歡別種底砂`, v); if (q.miss.length) add(`${n}想要${TAGS[q.miss[0]]}`, v); if (!q.pal) add(`${n}想要同伴`, v); }
+    const room = 24 - t.dec.length; if (room > 6 && t.dec.length < TANKS[t.kind].dec) add('多放一些造景會更好看', Math.min(room, TANKS[t.kind].dec - t.dec.length, 8) * .25 * .6); const m = [...by].sort((a, b) => b[1] - a[1])[0]; if (m) tips.push({ k: t.k, why: m[0], up: m[1] });
+  } tips.sort((a, b) => b.up - a.up); return { best, tips: tips.slice(0, 3) };
+}
 export const goalNeed = (s: Save, g: Goal): { got: number; need: number; n: string } | null => { if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); return h ? { got: h.got, need: h.need, n: `擴建${plotOf(h).n}` } : null; } if (g.t === 'tank' || g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); return !t ? null : g.t === 'tank' ? { got: t.got, need: t.need, n: `建造${TANKS[t.kind].n}` } : { got: t.sc, need: 20, n: `讓${tankName(t)}的造景長好` }; } if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); return e ? { got: e.got, need: e.need, n: `孵化${ZONE[e.z].n.replace('展區', '')}的蛋` } : null; } if (g.t === 'fish') { const f = s.fish.find(x => x.k === g.k); return f ? { got: f.min, need: GROW[1], n: `陪${f.name || SP[f.sp].n}長大` } : null; } if (g.t === 'rescue') { const r = s.res; return r && r.k === g.k ? { got: r.got, need: r.need, n: `照顧${SP[r.sp].n}` } : null; } return { got: 0, need: 0, n: '自由專注' }; };
 /** 哺乳動物最多照顧兩隻同種的 */
 export const RESCUE_MAX = 2;

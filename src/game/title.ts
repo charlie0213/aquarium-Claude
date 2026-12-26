@@ -15,11 +15,11 @@ export async function titleScreen(g: Game, to = ''): Promise<void> {
     const el = h('div.full.title'); g.ui.root.append(el); g.st.on.push(draw); draw();
   });
 }
-/** 開場：熄了燈的水族館，和站長貓的信。約 20 秒，可以跳過 */
+/** 開場：熄了燈的水族館，和售票員小潮的信。約 20 秒，可以跳過 */
 export async function intro(g: Game) {
   const w = g.w; g.lock++; let skip = false; const el = h('div.full', null, h('div.skip', null, btn('跳過', () => { skip = true; }, { i: 'next' }))); g.ui.over.append(el); const wait = async (ms: number) => { for (let t = 0; t < ms && !skip; t += 60) await sleep(60); }; const say = (t: string) => { el.querySelector('.letter')?.remove(); if (!skip) el.append(h('div.letter', null, h('span', null, t))); }; const tall = innerWidth < innerHeight, v = w.tanks.get(2);
   w.env.hold = .78; w.rig.cut({ x: 5, y: .5, z: 7, yaw: .8, pitch: .5, dist: tall ? 38 : 26, fov: 36 }); g.onFrame = dt => { if (w.rig.cine) w.rig.cine.yaw -= dt * .03; }; say('海港鎮的盡頭，有一座小小的水族館。'); await wait(3600); w.env.darkTo = .75; g.au.play('gong', .4); say('有一天，水缸一個一個空了，燈也熄了。'); await wait(3800);
-  w.rig.play({ x: v?.cx ?? 5, y: .6, z: v?.cz ?? 4, yaw: .4, pitch: .2, dist: tall ? 6 : 4.4 }, .8); say('只有站長貓，每天都來擦玻璃。'); await wait(3800); say('「新館長，你好。」'); await wait(2400); say('「養一座海，不用很厲害，也不用很快。」'); await wait(3400); say('「只要你專心一會兒，水就會慢慢滿起來。」'); await wait(3600); w.env.darkTo = 0; w.env.hold = .3; g.au.play('chime'); say('「我在這裡等你。　站長貓」'); await wait(3000); w.env.darkTo = 0; g.onFrame = null; el.remove(); g.lock--;
+  w.rig.play({ x: v?.cx ?? 5, y: .6, z: v?.cz ?? 4, yaw: .4, pitch: .2, dist: tall ? 6 : 4.4 }, .8); say('只有售票員小潮，每天都來擦玻璃。'); await wait(3800); say('「新館長，你好。」'); await wait(2400); say('「養一座海，不用很厲害，也不用很快。」'); await wait(3400); say('「只要你專心一會兒，水就會慢慢滿起來。」'); await wait(3600); w.env.darkTo = 0; w.env.hold = .3; g.au.play('chime'); say('「我在售票亭等你。　小潮」'); await wait(3000); w.env.darkTo = 0; g.onFrame = null; el.remove(); g.lock--;
 }
 /** 挑選或修改館長的外型 */
 export async function openCreator(g: Game, first: boolean): Promise<void> {

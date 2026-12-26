@@ -245,10 +245,6 @@
 
 `x-barrels`、`x-bench`、`x-box`、`x-bush`、`x-fence`、`x-fishstall-l1`、`x-gas-lamp`、`x-lantern-string`、`x-lighthouse-l1`、`x-machiya-l3`、`x-pier-l2`、`x-pine`、`x-rock-a`、`x-rock-b`、`x-sakura`、`x-snow-pile`、`x-taiyaki-l1`、`x-teahouse-l2`、`x-torii`、`x-tree-ginkgo`、`x-tree-maple-b`
 
-## 貓咪（`cats/`）
-
-`cat-black`、`cat-calico`、`cat-fisher`、`cat-orange`、`cat-scholar`、`cat-siamese`、`cat-stationmaster`、`cat-tuxedo`、`cat-whale`、`cat-white`
-
 ## 人物、髮型、服裝（`humans/`）
 
 `curator-body`、`hair-bob`、`hair-braid`、`hair-bun`、`hair-curly`、`hair-long`、`hair-ponytail`、`hair-short`、`hair-spiky`、`hair-twintails`、`human-animations`、`outfit-formal`、`outfit-furisode`、`outfit-hakama`、`outfit-haori`、`outfit-kinagashi`、`outfit-samue`、`outfit-wetsuit`、`outfit-wetsuit2`、`outfit-yukata`、`tex-body-Claude.webp`、`tex-face-Claude.webp`、`tex-feat-Claude.webp`、`tex-hair-Claude.webp`、`visitor-mailman`、`visitor-photographer`、`visitor-traveler`

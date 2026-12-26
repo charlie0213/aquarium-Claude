@@ -8,7 +8,7 @@ export class UI {
   root = $('#ui')!; hud = h('div.hud'); bubs = h('div.bubs'); sheets = h('div.sheets'); talkEl = h('div.talk'); toasts = h('div.toasts', { role: 'status', 'aria-live': 'polite' }); over = h('div.over'); stick = h('div.stick', { 'aria-label': '移動搖桿' }, h('i')); sheet: Sheet | null = null; snd: (n: string) => void = () => { }; private be = new Map<string, HTMLElement>(); talking = false; busy = 0; reduce = false;
   constructor() { this.root.append(this.bubs, this.hud, this.stick, this.sheets, this.talkEl, this.over, this.toasts); addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet) this.close(); } }); }
   toast(t: string, i = 'bubble', c = '') { const e = h('div.toast', { class: c }, ico(i), h('span', null, t)); this.toasts.append(e); while (this.toasts.children.length > 3) this.toasts.firstChild!.remove(); setTimeout(() => e.classList.add('out'), 2600 + t.length * 45); setTimeout(() => e.remove(), 3100 + t.length * 45); }
-  error(e: unknown) { this.snd('no'); this.toast(e instanceof Error && !/undefined|null|fetch|not a function/i.test(e.message) ? e.message : '剛才沒有成功，請再試一次', 'cat', 'warn'); }
+  error(e: unknown) { this.snd('no'); this.toast(e instanceof Error && !/undefined|null|fetch|not a function/i.test(e.message) ? e.message : '剛才沒有成功，請再試一次', 'info', 'warn'); }
   /** 對話：每次一句，點任意處繼續 */
   /** 佔用畫面；回傳的函式只有第一次呼叫有效，連點也不會多扣 */
   hold(): () => boolean { this.busy++; let on = true; return () => { if (!on) return false; on = false; this.busy--; return true; }; }
