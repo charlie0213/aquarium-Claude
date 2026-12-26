@@ -4,20 +4,20 @@ import { Fishy, Mk, body, cl, code, eye, fade, fin, lerp, ridge, shape, spots, s
 const { sin, cos, abs, max, min, PI, hypot, pow } = Math;
 type C = (u: number, v: number) => string;
 /** 水平的尾鰭：後緣中央有缺口，兩端往後彎尖 */
-function flukes(m: Model, b: Fishy, o: { w: number; len: number; c: C; back?: number; rag?: number }) {
+export function flukes(m: Model, b: Fishy, o: { w: number; len: number; c: C; back?: number; rag?: number }) {
   const z = b.z(1), y = b.mid(1); for (const q of [1, -1]) { const tip: V3 = [q * o.w, 0, -o.len * (o.back ?? .62)]; const r = (u: number): V3 => [-q * .007, y, z + .055 - u * (.055 + o.len * .38)];
     fin(m, 'tail', r, u => { const a = r(u); return [tip[0] - a[0], 0, z + tip[2] - a[2]]; }, (u, v) => o.c(u, v), { nu: 9, nv: 10, ray: 0, scal: 0, thick: .013, w0: .1, w1: 1, curl: (u, v) => { const s = sin(PI * v); return [q * s * .012, 0, lerp(o.len * .2, -o.len * .26, u) * s * (1 - .35 * v) + (o.rag ? sin(v * 34) * o.rag * u * s : 0)]; } }); }
 }
 /** 胸鰭：前緣厚而圓，往後掠。knob 是座頭鯨前緣的瘤 */
-function flipper(m: Model, b: Fishy, o: { t: number; a: number; len: number; w: number; c: C; sweep?: number; drop?: number; knob?: string; under?: string }) {
+export function flipper(m: Model, b: Fishy, o: { t: number; a: number; len: number; w: number; c: C; sweep?: number; drop?: number; knob?: string; under?: string }) {
   for (const q of [1, -1]) { const p = b.at(o.t, o.a, -.012), S = o.sweep ?? .55, D = o.drop ?? .35, r = (dy: number) => (u: number): V3 => [p[0] * q, p[1] + dy, p[2] + o.w * (.5 - u)], out = (u: number): V3 => [q * o.len * cos(D), -o.len * sin(D), -o.len * S + (u - .5) * o.w * .72], curl = (u: number, v: number): V3 => { const s = sin(PI * v); return [0, -s * o.len * .05, s * o.w * (.5 - u) * .5]; };
     fin(m, 'pec' + (q > 0 ? 'L' : 'R'), r(0), out, o.c, { nu: 6, nv: 9, kind: q > 0 ? 2 : 3, ray: 0, scal: 0, thick: .012, curl }); if (o.under) fin(m, 'pecu' + (q > 0 ? 'L' : 'R'), r(-.008), out, o.under, { nu: 6, nv: 9, kind: q > 0 ? 2 : 3, ray: 0, scal: 0, thick: .006, curl });
     if (o.knob) shape(m, 'pec' + (q > 0 ? 'L' : 'R'), 'body', P => { for (let i = 1; i < 9; i++) { const v = i / 9.4, A = r(0)(0), B = out(0), c = curl(0, v); P.ball(.0075, .006, .0075, A[0] + B[0] * v, A[1] + B[1] * v + c[1] - .005, A[2] + B[2] * v + c[2] - .003, o.knob!, { seg: 8 }); } }, x => code(q > 0 ? 2 : 3, cl((abs(x) - abs(p[0])) / (o.len * cos(D))))); }
 }
 /** 嘴線：從吻端沿著兩側往後 */
-const mouth = (m: Model, b: Fishy, o: { a: number; b: number; y: (u: number) => number; c: string; r?: number }) => { for (const q of [1, -1]) { const pts: V3[] = []; for (let i = 0; i <= 14; i++) { const u = i / 14, p = b.at(lerp(o.a, o.b, u), o.y(u), .001); pts.push([p[0] * q, p[1], p[2]]); } shape(m, 'body', 'body', P => P.tube(pts, o.r ?? .0042, o.c, { rad: 5, seg: 22 })); } };
+export const mouth = (m: Model, b: Fishy, o: { a: number; b: number; y: (u: number) => number; c: string; r?: number }) => { for (const q of [1, -1]) { const pts: V3[] = []; for (let i = 0; i <= 14; i++) { const u = i / 14, p = b.at(lerp(o.a, o.b, u), o.y(u), .001); pts.push([p[0] * q, p[1], p[2]]); } shape(m, 'body', 'body', P => P.tube(pts, o.r ?? .0042, o.c, { rad: 5, seg: 22 })); } };
 const look = (m: Model, b: Fishy, t: number, a: number, r: number, ring: string) => { for (const q of [1, -1]) { const p = b.at(t, a, -.3 * r); eye(m, p[0] * q, p[1], p[2], r, '#3b2f2c', { ry: q * 80, ring, pupil: '#17131a' }); } };
-const hole = (m: Model, b: Fishy, t: number, c: string, two = false) => shape(m, 'body', 'body', P => { for (const x of two ? [-.012, .012] : [0]) P.ball(two ? .005 : .012, .003, two ? .017 : .006, x, b.mid(t) + b.top(t) + .001, b.z(t), c, { seg: 10 }); });
+export const hole = (m: Model, b: Fishy, t: number, c: string, two = false) => shape(m, 'body', 'body', P => { for (const x of two ? [-.012, .012] : [0]) P.ball(two ? .005 : .012, .003, two ? .017 : .006, x, b.mid(t) + b.top(t) + .001, b.z(t), c, { seg: 10 }); });
 
 /** 喉嚨到肚臍的溝紋，吃東西時會撐開 */
 const groove = (end: number) => glow('#6f7a82', (x, y, t) => y > -.3 ? 0 : (1 - ss(abs(((abs(x) * 74) % 1) - .5) / .2)) * .75 * ss((t - .025) / .02) * (1 - ss((t - end + .1) / .1)) * ss((-.34 - y) / .1));

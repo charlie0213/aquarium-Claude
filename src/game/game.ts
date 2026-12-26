@@ -21,7 +21,7 @@ import { FocusUI } from './focus';
 import { Tutorial } from './tutorial';
 import * as hud from './hud';
 import * as panels from './panels';
-import { diveScene, gachaScene, hatchScene, surfaceScene } from './stage';
+import { diveScene, gachaScene, hatchScene, rescueScene, surfaceScene } from './stage';
 
 export const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 export interface Visit { /** 登入好友才有，連結參觀沒有 */ id: string | null; name: string; at: number; view: Save }
@@ -94,6 +94,8 @@ export class Game {
   }
   async claimQuest() { const q = QUESTS[this.st.s.quest]; if (!q || this.lock || q.p(this.st.s) < q.goal) return; const r = await this.do({ t: 'quest' }); if (!r) return; this.au.play('quest'); await this.ui.reward(q.n, r, r.tix ? '海港鎮送來了一張展區券。打開「建造」就能開放新的展區。' : ''); }
   async gacha() { if (this.lock) return; const s = this.st.s; if (s.stats.draws && !s.zones.length) { this.ui.toast('先開放一個展區吧', 'ticket'); return; } if (s.eggs.length >= 12) { this.ui.toast('孵化台放滿了，先孵化幾顆吧', 'egg'); return; } const r = await gachaScene(this); if (r) { this.tut.ev('gacha'); if (!this.tut.on) this.after.push(() => this.tip('egg', '打開「專注」，選這顆蛋當目標，陪牠一會兒就會孵化')); } return r; }
+  /** 接牠回館：救援任務完成的動畫 */
+  async rescued() { if (this.lock || !this.st.s.res) return; await rescueScene(this); }
   async hatch(ks?: number[]) { if (this.lock) return; const l = ks ?? this.st.s.eggs.filter(e => e.got >= e.need).map(e => e.k); if (!l.length) return; const r = await hatchScene(this, l); if (r.length) this.tut.ev('hatch'); return r; }
   // ── 潛水 ──
   async dive(k: number) { if (this.lock || this.w.me.tank) return; if (this.w.rig.tank >= 0) { this.walked = false; } if (await diveScene(this, k)) { this.drawHud(); this.tut.ev('dive'); this.tip('dive', this.touch ? '搖桿游泳，右邊按鈕上浮下潛；靠近生物就能摸摸牠' : 'WASD 游泳，空白鍵上浮、Shift 下潛，按 E 摸摸生物'); } }

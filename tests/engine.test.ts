@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
-import { Save, comfort, doors, hallFit, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
-import { hatch, homeLv, phantomRate } from '../src/engine/gacha';
-import { SPECIES, SP } from '../src/data/species';
-import { ACCS, DECORS, GACHA, HATCH, TANKS } from '../src/data/world';
+import { Save, comfort, doors, hallFit, goals, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
+import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
+import { RESCUES, SPECIES, SP } from '../src/data/species';
+import { ACCS, DECORS, GACHA, HATCH, TANKS, ZONES } from '../src/data/world';
 import fs from 'node:fs';
 let seed = 7; const rng = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
 const T0 = Date.UTC(2026, 11, 26, 2); class P { s: Save = newSave(T0, 1); now = T0; act(a: Act) { const o = applyAction(this.s, a, { now: this.now, rng }); this.s = o.s; return o.r; } focus(min: number, goal: any = { t: 'free', k: 0 }) { this.act({ t: 'focus', id: 'f', min, goal, subject: '國文' }); this.now += min * 60000; return this.act({ t: 'focusEnd', id: 'f' }); } }
@@ -14,7 +14,7 @@ describe('資料', () => {
   it('每種生物都有模型、環境建議、配件與異色款', () => { const ids = new Set(JSON.parse(fs.readFileSync('public/models/manifest-fish.json', 'utf8')).map((x: any) => x.id)); for (const s of SPECIES) { expect(ids.has(s.id), s.id).toBe(true); expect(ids.has(s.id + '-alt'), s.id).toBe(!!s.alt); expect(s.T[0]).toBeLessThan(s.T[1]); expect(ACCS[s.acc], s.acc).toBeTruthy(); expect(s.fact.length).toBeGreaterThan(12); expect(SPECIES.filter(x => x.id === s.id)).toHaveLength(1); } });
   it('魚缸要配得上體型：每種生物都有家，大魚只能住大水槽', () => { for (const p of SPECIES) { const h = homesOf(p); expect(h.length, p.id).toBeGreaterThan(0); for (const k of h) expect(TANKS[k].iw, p.id).toBeGreaterThanOrEqual(p.len * 2.5); expect(h.some(k => TANKS[k].cap >= weight(p) * p.pal), p.id).toBe(true); } const of = (id: string) => homesOf(SPECIES.find(p => p.id === id)!); expect(of('whaleshark')).toEqual(['kuro']); expect(of('manta')).toEqual(['mega', 'kuro']); expect(of('neon')).not.toContain('nano'); expect(of('sandtiger')[0]).toBe('giant'); expect(of('kohaku')[0]).toBe('pond'); });
   it('標題展示館裡的生物也都住在合適的缸', () => { const s = demoSave(); for (const f of s.fish) expect(homesOf(SPECIES.find(p => p.id === f.sp)!), f.sp).toContain(s.tanks.find(t => t.k === f.tank)!.kind); });
-  it('每種生物喜歡的東西在同水質的商店裡都找得到，而且至少有一種缸放得下', () => { for (const s of SPECIES) { for (const g of s.like) if (g !== 'open' && g !== 'dark') expect(DECORS.some(d => d.tags.includes(g) && (d.w === 'b' || d.w === s.w)), s.id + g).toBe(true); const t = Object.values(TANKS).filter(t => t.room >= s.room && t.cap >= weight(s) * s.pal); expect(t.length, s.id).toBeGreaterThan(0); expect(s.T[0] >= 1 && s.T[1] <= 32).toBe(true); } });
+  it('每種生物喜歡的東西在同水質的商店裡都找得到，而且至少有一種缸放得下', () => { for (const s of SPECIES) { for (const g of s.like) if (g !== 'open' && g !== 'dark') expect(DECORS.some(d => d.tags.includes(g) && (d.w === 'b' || d.w === s.w)), s.id + g).toBe(true); const t = Object.values(TANKS).filter(t => t.room >= s.room && t.cap >= weight(s) * s.pal); expect(t.length, s.id).toBeGreaterThan(0); /* 缸的水溫可以調 1–32°C，極地生物的下限可以更低 */ expect(s.T[0] >= -2 && s.T[1] >= 2 && s.T[1] <= 32).toBe(true); } });
   it('造景與魚缸都有模型', () => { for (const d of DECORS) expect(fs.existsSync(`public/models/scene/d-${d.id}-Claude.glb`), d.id).toBe(true); for (const k of Object.keys(TANKS)) expect(fs.existsSync(`public/models/scene/tank-${k}-Claude.glb`)).toBe(true); for (const a of Object.keys(ACCS)) expect(fs.existsSync(`public/models/scene/a-${a}-Claude.glb`), a).toBe(true); });
 });
 describe('開館', () => {
@@ -39,5 +39,11 @@ describe('館區', () => {
 });
 describe('參觀與匯入', () => {
   it('參觀內容不含私人紀錄，壞掉的連結會被拒絕', () => { const p = start(); const v = visitView(p.s), t = JSON.stringify(v); for (const k of ['stats', 'subjects', 'hist', 'focus', 'coins', 'report', 'day']) expect(t).not.toContain(`"${k}"`); const r = readVisit(JSON.parse(t)); expect(r.fish[0].sp).toBe('guppy'); expect(() => readVisit({ v: 1, tanks: [{ kind: 'x' }], halls: [], props: [], fish: [], zones: [] })).toThrow(RuleError); expect(() => readVisit(null)).toThrow(RuleError); const bad = JSON.parse(t); bad.name = '<img src=x>很長很長很長很長很長'; bad.tanks[0].dec = [{ k: 1, id: 'constructor', x: 0, y: 0, z: 0, r: 0, s: 1 }]; const q = readVisit(bad); expect(q.name).not.toContain('<'); expect(q.tanks[0].dec).toHaveLength(0); });
+  it('救援任務：哺乳動物不會從蛋裡出現，陪伴足夠後搬進館裡，最多兩隻', () => {
+    const all = ZONES.map(z => z.id); for (const r of RESCUES) for (let t = 0; t < 4; t++) expect(pool(all, t).some(x => x.id === r.id)).toBe(false);
+    const p = start(); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('極地冰海'); p.s.zones.push('polar'); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('等級'); p.s.exp = 9999; expect(() => p.act({ t: 'rescue', id: 'guppy' })).toThrow();
+    for (let i = 0; i < 2; i++) { const k = p.act({ t: 'rescue', id: 'spottedseal' }); expect(() => p.act({ t: 'rescue', id: 'seaotter' })).toThrow('正在照顧'); expect(() => p.act({ t: 'rescued' })).toThrow('分鐘'); expect(goals(p.s).some(g => g.t === 'rescue')).toBe(true); p.focus(25, { t: 'rescue', k }); expect(p.s.res!.got).toBe(25); expect(importSave(JSON.parse(JSON.stringify(p.s)), p.now).res).toEqual(p.s.res); p.focus(40, { t: 'rescue', k }); const r = p.act({ t: 'rescued' }); expect(r.sp).toBe('spottedseal'); expect(r.tank).toBeNull(); expect(p.s.res).toBeNull(); }
+    expect(p.s.dex.spottedseal.n).toBe(2); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('兩隻'); const old: any = JSON.parse(JSON.stringify(p.s)); delete old.res; expect(importSave(old, p.now).res).toBeNull();
+  });
   it('匯入進度會保留內容並修正不合理的數值', () => { const p = start(); p.act({ t: 'dec', k: 2, id: 'sword', p: { x: .2, y: .2, z: 0, r: 0, s: 1 } }); const s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(s.fish).toHaveLength(1); expect(s.tanks[0].dec).toHaveLength(1); expect(s.k).toBeGreaterThan(Math.max(...s.fish.map(f => f.k))); const j = JSON.parse(JSON.stringify(p.s)); j.coins = 1e30; expect(importSave(j, p.now).coins).toBeLessThan(1e8); expect(() => importSave({ v: 1 }, 0)).toThrow(RuleError); });
 });

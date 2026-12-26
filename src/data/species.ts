@@ -1,10 +1,10 @@
 // Made by Claude — 水族生物圖鑑：真實物種與牠們喜歡的環境。數據來源見 素材來源-Claude.md
-export type ZoneId = 'fresh' | 'japan' | 'reef' | 'ocean' | 'deep';
+export type ZoneId = 'fresh' | 'japan' | 'reef' | 'ocean' | 'deep' | 'polar';
 export type Water = 'f' | 's';
 export type Sub = 'sand' | 'gravel' | 'soil' | 'white' | 'black' | 'mud';
-export type Tag = 'plant' | 'float' | 'wood' | 'rock' | 'cave' | 'leaf' | 'moss' | 'grass' | 'coral' | 'anemone' | 'sponge' | 'shell' | 'land' | 'stream' | 'open' | 'dark' | 'vent' | 'ruin' | 'jp';
+export type Tag = 'plant' | 'float' | 'wood' | 'rock' | 'cave' | 'leaf' | 'moss' | 'grass' | 'coral' | 'anemone' | 'sponge' | 'shell' | 'land' | 'stream' | 'open' | 'dark' | 'vent' | 'ruin' | 'jp' | 'ice';
 /** 怎麼移動：游泳方式決定骨幹怎麼擺動 */
-export type Mode = 'fish' | 'jelly' | 'ray' | 'upright' | 'mola' | 'crawl' | 'slow' | 'squid' | 'paddle' | 'root';
+export type Mode = 'fish' | 'jelly' | 'ray' | 'upright' | 'mola' | 'crawl' | 'slow' | 'squid' | 'paddle' | 'root' | 'whale';
 /** 在缸裡的習性 */
 export type Way = 'school' | 'swim' | 'bottom' | 'drift' | 'cruise' | 'root' | 'climb';
 export interface Species { id: string; n: string; s: string; z: ZoneId; /** 0 常見 1 特別 2 稀有 3 幻之生物 */ t: 0 | 1 | 2 | 3; /** 遊戲裡的身長 */ len: number; mode: Mode; way: Way; w: Water; /** 建議水溫 */ T: [number, number]; /** 沒有查到專屬數據，為參考值 */ est?: 1; sub: Sub[]; like: Tag[]; /** 一起住幾隻比較安心 */ pal: number; /** 需要的缸寬 */ room: 1 | 2 | 3; real: string; from: string; fact: string; /** 真實存在的品系或色型；空白表示沒有查到紀錄，不做異色款 */ alt: string; act: string; actn: string; acc: string }
@@ -129,10 +129,32 @@ const R: Row[] = [
   ['crystalred', '紅水晶蝦', 'Caridina sp.', 'fresh', 1, .13, 'crawl', 'climb', [22, 25], 0, 'soil', 'moss leaf plant', 4, 1, '約 2.5–3 公分', '人工培育（祖先是蜜蜂蝦）', '日本玩家從黑白的蜜蜂蝦裡發現紅色的個體，一代一代選育出來的。', '黑水晶蝦', 'wave', '搓搓小手', 'bow'],
   ['bluecrayfish', '佛州螯蝦', 'Procambarus alleni', 'fresh', 0, .3, 'crawl', 'bottom', [18, 24], 0, 'gravel sand', 'cave wood rock', 1, 1, '約 10–15 公分', '美國佛羅里達', '野外大多是褐色的，水族館常見的寶藍色是選育出來的品系。喜歡有自己的洞穴。', '藍螯蝦', 'claws', '舉螯示威', 'champ'],
   ['riverprawn', '羅氏沼蝦', 'Macrobrachium rosenbergii', 'fresh', 1, .36, 'crawl', 'bottom', [24, 30], 1, 'gravel sand', 'wood rock cave', 1, 2, '公蝦最大約 33 公分', '東南亞的河川與河口', '就是泰國蝦，也是體型最大的沼蝦。公蝦長大後會變成一雙又長又藍的大手。', '', 'armwave', '伸長藍手臂', 'strawhat'],
+  // ── 極地冰海 ──
+  ['clione', '裸海蝶', 'Clione limacina', 'polar', 0, .14, 'jelly', 'drift', [0, 5], 1, 'black white', 'open ice', 3, 1, '約 2–3 公分', '北大西洋與北冰洋的冷水', '沒有殼的海螺，拍著一對小翅膀游泳，所以也叫海天使。只吃有殼的親戚：蟠虎螺。', '', 'flap', '天使拍翅', 'halo'],
+  ['krill', '南極磷蝦', 'Euphausia superba', 'polar', 0, .16, 'squid', 'school', [-1, 3], 1, 'black white', 'open ice', 6, 1, '約 6 公分', '環繞南極的南冰洋', '一立方公尺的海水裡可以擠進上萬隻，是企鵝、海豹和鯨魚的主食。身上有會發光的小點。', '', 'flash', '集體亮燈', 'lamp'],
+  ['polarcod', '北極鱈', 'Boreogadus saida', 'polar', 0, .28, 'fish', 'school', [0, 4], 0, 'black gravel', 'ice open', 4, 1, '約 25 公分，最大 40 公分', '北冰洋與周邊的冷海', '血液裡有天然的抗凍蛋白，在快要結冰的水裡也不會凍僵。常躲在海冰底下。', '', 'hide', '躲進冰影', 'earmuff'],
+  ['lumpsucker', '圓腹魚', 'Aptocyclus ventricosus', 'polar', 1, .3, 'fish', 'bottom', [0, 10], 0, 'gravel black', 'rock ice', 1, 1, '最大約 40 公分', '北太平洋的冷海', '圓滾滾的身體底下有一個吸盤，可以牢牢黏在石頭上。', '', 'yawn', '吸住打哈欠', 'scarf'],
+  ['icefish', '鱷冰魚', 'Chaenocephalus aceratus', 'polar', 1, .46, 'fish', 'bottom', [-1, 2], 0, 'gravel black', 'rock ice dark', 1, 2, '約 50 公分，最大 72 公分', '南極半島周圍的南冰洋', '血液幾乎是透明的，因為沒有運送氧氣的血紅素。冰冷的海水含氧量高，牠才能這樣生活。', '', 'glide', '冰上滑行', 'glasses'],
+  ['wolffish', '東方狼魚', 'Anarhichas orientalis', 'polar', 2, .7, 'fish', 'bottom', [1, 8], 1, 'gravel black', 'cave rock', 1, 2, '最長約 112 公分', '北海道、鄂霍次克海到阿拉斯加', '有一口咬得碎螃蟹和貝殼的牙齒，看起來很兇，其實只是愛吃硬殼的東西。', '', 'mouth', '大口打招呼', 'beard'],
+  ['gentoo', '巴布亞企鵝', 'Pygoscelis papua', 'polar', 2, .6, 'paddle', 'cruise', [1, 14], 1, 'gravel white', 'ice land', 3, 3, '身高約 70–90 公分', '南極半島與亞南極的島嶼', '游得最快的企鵝，時速可以到 36 公里左右。公企鵝會叼來漂亮的小石頭送給伴侶。', '', 'leap', '衝出水面', 'fan'],
+  ['aurorajelly', '極光水母', '虛構物種', 'polar', 3, .42, 'jelly', 'drift', [0, 5], 1, 'black', 'dark open ice', 1, 2, '夢裡大約和你一樣高', '只在極夜的海面下', '傘裡飄著一整片極光。傳說牠每收縮一次，天空就換一種顏色。', '晚霞極光', 'rainbow', '放映極光', 'crown'],
+  // ── 救援來的哺乳動物：不會出現在扭蛋裡 ──
+  ['spottedseal', '斑海豹', 'Phoca largha', 'polar', 2, .88, 'fish', 'cruise', [1, 14], 1, 'gravel black', 'ice land open', 1, 3, '約 160 公分', '白令海、鄂霍次克海到日本海', '銀灰色的毛上灑滿深色斑點。小海豹在浮冰上出生，喝三到六週的奶就要學著自己抓魚。', '', 'twirl', '轉圈圈', 'bow'],
+  ['seaotter', '海獺', 'Enhydra lutris', 'polar', 2, .8, 'paddle', 'cruise', [1, 15], 1, 'gravel sand', 'grass rock open', 1, 3, '約 100–150 公分', '北太平洋沿岸', '全世界毛最密的動物。會拿石頭敲開貝殼，還會把食物收在腋下鬆鬆的皮膚裡。', '', 'stretch', '翻身洗臉', 'bib'],
+  ['beluga', '白鯨', 'Delphinapterus leucas', 'polar', 2, 2.1, 'whale', 'cruise', [0, 14], 1, 'black white', 'open ice', 2, 3, '最長約 550 公分', '北冰洋與周邊的冷海', '愛唱歌，外號「海中金絲雀」。脖子可以轉動；背上沒有背鰭，方便在冰底下游。', '', 'smilewave', '點頭唱歌', 'ribbon'],
+  ['bottlenose', '瓶鼻海豚', 'Tursiops truncatus', 'ocean', 2, 1.75, 'whale', 'cruise', [14, 29], 1, 'white black', 'open', 2, 3, '約 170–390 公分', '全世界的溫帶與熱帶海域', '每一隻都有自己專屬的哨音，像名字一樣，用來和同伴保持聯絡。', '', 'leap', '跳出水面', 'champ'],
 ];
 export const SPECIES: Species[] = R.map(r => ({ id: r[0], n: r[1], s: r[2], z: r[3], t: r[4], len: r[5], mode: r[6], way: r[7], w: r[3] === 'fresh' || r[3] === 'japan' ? 'f' : 's', T: r[8], ...(r[9] ? { est: 1 as const } : {}), sub: r[10].split(' ') as Sub[], like: r[11].split(' ') as Tag[], pal: r[12], room: r[13], real: r[14], from: r[15], fact: r[16], alt: r[17], act: r[18], actn: r[19], acc: r[20] }));
 export const SP: Record<string, Species> = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 export const TIERS = ['常見', '特別', '稀有', '幻之生物'] as const;
 export const SUBS: Record<Sub, { n: string; c: string; c2: string }> = { sand: { n: '河沙', c: '#e2cda2', c2: '#c9ad7c' }, gravel: { n: '溪石礫', c: '#b9b2a6', c2: '#8d8579' }, soil: { n: '水草泥', c: '#6b5140', c2: '#4b382d' }, white: { n: '珊瑚砂', c: '#f6ecd9', c2: '#dfccaf' }, black: { n: '火山黑砂', c: '#57566a', c2: '#3c3b4c' }, mud: { n: '軟泥', c: '#a58d76', c2: '#7f6a58' } };
-export const TAGS: Record<Tag, string> = { plant: '水草', float: '浮葉植物', wood: '沉木', rock: '岩石', cave: '可以躲的洞', leaf: '落葉', moss: '莫絲', grass: '海草', coral: '珊瑚', anemone: '海葵', sponge: '海綿或海扇', shell: '貝殼', land: '可以上岸的地方', stream: '流水景', open: '寬敞的空間', dark: '昏暗的燈光', vent: '海底熱泉', ruin: '沉船或遺跡', jp: '和風造景' };
+export const TAGS: Record<Tag, string> = { plant: '水草', float: '浮葉植物', wood: '沉木', rock: '岩石', cave: '可以躲的洞', leaf: '落葉', moss: '莫絲', grass: '海草', coral: '珊瑚', anemone: '海葵', sponge: '海綿或海扇', shell: '貝殼', land: '可以上岸的地方', stream: '流水景', open: '寬敞的空間', dark: '昏暗的燈光', vent: '海底熱泉', ruin: '沉船或遺跡', jp: '和風造景', ice: '海冰' };
+/** 不會從蛋裡孵出來的哺乳動物：由救援任務帶回來照顧。lv 館長等級、min 陪伴分鐘數、say 委託內容（遊戲裡的故事） */
+export const RESCUES: { id: string; lv: number; min: number; say: string }[] = [
+  { id: 'spottedseal', lv: 4, min: 60, say: '一隻瘦瘦的斑海豹在防波堤上睡著了，需要人陪牠慢慢恢復體力。' },
+  { id: 'seaotter', lv: 4, min: 60, say: '一隻小海獺和家人走散了，毛亂糟糟的，要先學會自己理毛。' },
+  { id: 'bottlenose', lv: 8, min: 120, say: '一隻瓶鼻海豚被漁網纏住，網子解開了，傷口還要休養。' },
+  { id: 'beluga', lv: 8, min: 120, say: '一隻白鯨游錯方向，闖進港灣裡，累得游不動了。' },
+];
+export const RESCUE = Object.fromEntries(RESCUES.map(r => [r.id, r]));
 export const WAYS: Record<Way, string> = { school: '成群游動', swim: '悠閒散步', bottom: '貼著底部', drift: '隨水漂動', cruise: '繞缸巡游', root: '住在沙洞裡', climb: '到處攀爬' };

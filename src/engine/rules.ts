@@ -1,10 +1,10 @@
 // Made by Claude — 規則引擎：所有會改變存檔的動作都經過這裡；訪客模式在本機執行，登入後由雲端執行同一份程式
 import { ACCS, DECOR, FLOORS, GROW, HALLS, HATCH, GACHA, HallKind, PROP, TANKS, TankKind, WALLS, ZONE, decMax } from '../data/world';
-import { SP, SPECIES, SUBS, Sub, ZoneId } from '../data/species';
+import { RESCUE, SP, SPECIES, SUBS, Sub, ZoneId } from '../data/species';
 import { HAIRS, HAIR_COLORS, OUTFITS, SKINS } from '../data/people';
 import { DAILY, QUESTS, dailyOf } from '../data/quests';
 import { draw, hatch, pool } from './gacha';
-import { Dec, Fish, Goal, Hall, Opt, Report, Save, Tank, autoSpot, comfort, dayKey, dayOf, doors, fishIn, goalNeed, hallFit, hallGone, hallRect, heartOf, homeFit, inside, jarOf, levelOf, lanes, newTank, propRect, tidy, roomAt, rooms, sandOk, spotFit, stageOf, tankRect, today, wishes, hit } from './state';
+import { Dec, Fish, Goal, Hall, Opt, Report, Save, Tank, autoSpot, comfort, dayKey, dayOf, doors, fishIn, goalNeed, hallFit, hallGone, hallRect, heartOf, homeFit, inside, jarOf, levelOf, lanes, newTank, propRect, tidy, rescueWhy, roomAt, rooms, sandOk, spotFit, stageOf, tankRect, today, wishes, hit } from './state';
 
 export interface Ctx { now: number; rng: () => number; up?: boolean }
 type DP = { x: number; y: number; z: number; r: number; s: number };
@@ -17,7 +17,7 @@ export type Act =
   | { t: 'prop'; id: string; x: number; z: number; r: number } | { t: 'propMove'; k: number; x: number; z: number; r: number } | { t: 'propOff'; k: number }
   | { t: 'tplSave'; k: number; name: string } | { t: 'tplUse'; k: number; i: number } | { t: 'tplDel'; i: number }
   | { t: 'focus'; id: string; min: number; goal: Goal; subject: string } | { t: 'focusEnd'; id: string } | { t: 'ackReport' }
-  | { t: 'gacha' } | { t: 'hatch'; k: number } | { t: 'home'; k: number; tank: number | null } | { t: 'fishName'; k: number; name: string } | { t: 'fishAcc'; k: number; on: boolean }
+  | { t: 'gacha' } | { t: 'rescue'; id: string } | { t: 'rescued' } | { t: 'hatch'; k: number } | { t: 'home'; k: number; tank: number | null } | { t: 'fishName'; k: number; name: string } | { t: 'fishAcc'; k: number; on: boolean }
   | { t: 'care'; k: number; what: 'feed' | 'wipe' | 'water' } | { t: 'pet'; k: number } | { t: 'photo'; k: number | null } | { t: 'dive' } | { t: 'chest'; k: number } | { t: 'wish'; k: number; id: string }
   | { t: 'collect' } | { t: 'quest' } | { t: 'daily'; i: number } | { t: 'opt'; o: Partial<Opt> };
 export class RuleError extends Error { }
@@ -86,6 +86,9 @@ export function run(s: Save, a: Act, c: Ctx): any {
     // ── 蛋 ──
     case 'gacha': { const free = s.stats.draws === 0; if (!free && !s.zones.length) no('先開放一個展區吧'); if (s.eggs.length >= 12) no('孵化台放滿了，先孵化幾顆吧'); if (!free) pay(s, GACHA.cost); s.stats.draws++; touchDay(s, now).draw++; const r = free ? { t: 0 as const, sp: SP.guppy, sure: false } : draw(s, c.rng); s.eggs.push({ k: s.k++, z: r.sp.z, t: r.t, sp: r.sp.id, got: free ? HATCH.min[0] : 0, need: HATCH.min[r.t] }); return { k: s.k - 1, z: r.sp.z, t: r.t, sure: r.sure }; }
     case 'hatch': { const e = need(s.eggs.find(x => x.k === a.k), '找不到這顆蛋'); if (e.got < e.need) no(`還要 ${Math.ceil(e.need - e.got)} 分鐘的陪伴`); if (allBeing(s) > 600) no('館裡住滿了'); const first = s.stats.hatch === 0, h = first ? { sp: e.sp, from: e.t, up: false, alt: false, twin: false, size: 0 as const, sure: false } : hatch(s, e, c.rng), isNew = !s.dex[h.sp]; s.eggs = s.eggs.filter(x => x !== e); s.stats.hatch++; const out = [giveFish(s, h.sp, now, h)]; if (h.twin) out.push(giveFish(s, h.sp, now, h)); for (const f of out) f.tank = bestHome(s, f.sp)?.k ?? null; s.exp += 5 + SP[h.sp].t * 10; return { ...h, isNew, ks: out.map(f => f.k), tank: out[0].tank }; }
+    // ── 救援 ──
+    case 'rescue': { const m = rescueWhy(s, a.id); if (m) no(m); s.res = { k: s.k++, sp: a.id, got: 0, need: RESCUE[a.id].min }; return s.res.k; }
+    case 'rescued': { const r = need(s.res, '現在沒有救援任務'); if (r.got < r.need) no(`還要 ${Math.ceil(r.need - r.got)} 分鐘的陪伴`); const isNew = !s.dex[r.sp], f = giveFish(s, r.sp, now, { alt: false, size: 0 }); f.tank = bestHome(s, r.sp)?.k ?? null; s.res = null; s.exp += 40; return { sp: r.sp, from: 2, up: false, alt: false, twin: false, size: 0, sure: false, isNew, ks: [f.k], tank: f.tank }; }
     case 'home': { const f = fishOf(s, a.k); if (a.tank === null) { f.tank = null; return null; } const t = tankOf(s, a.tank), m = homeFit(s, SP[f.sp], t, f.k); if (m) no(m); f.tank = t.k; return null; }
     case 'fishName': { fishOf(s, a.k).name = clean(a.name, 10); return null; }
     case 'fishAcc': { const f = fishOf(s, a.k); if (!f.done.includes('bond') || !ACCS[SP[f.sp].acc]) no('完成牠的心願後才能戴'); f.acc = a.on ? 1 : 0; return null; }
@@ -107,7 +110,7 @@ function endFocus(s: Save, id: string, now: number): Report {
   const f = need(s.focus, '現在沒有在專注'); if (f.id !== id) no('這次專注已經結束了'); const el = Math.max(0, now - f.start) / 60000, m = Math.min(f.dur, Math.floor(el + .02)), full = m >= f.dur; s.focus = null; const lv0 = levelOf(s.exp); let done = false;
   const g = f.goal, cap = (o: { got: number; need: number }) => { const b = o.got < o.need; o.got = Math.min(o.need, o.got + m); return b && o.got >= o.need; };
   if (m > 0) {
-    if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); if (h) done = cap(h); } else if (g.t === 'tank') { const t = s.tanks.find(x => x.k === g.k); if (t) done = cap(t); } else if (g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); if (t) { done = t.sc < 20 && t.sc + m >= 20; t.sc = Math.min(60, t.sc + m); } } else if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); if (e) done = cap(e); }
+    if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); if (h) done = cap(h); } else if (g.t === 'tank') { const t = s.tanks.find(x => x.k === g.k); if (t) done = cap(t); } else if (g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); if (t) { done = t.sc < 20 && t.sc + m >= 20; t.sc = Math.min(60, t.sc + m); } } else if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); if (e) done = cap(e); } else if (g.t === 'rescue' && s.res?.k === g.k) done = cap(s.res);
     for (const x of s.fish) { const me = g.t === 'fish' && x.k === g.k, home = comfort(s, x, s.tanks.find(t => t.k === x.tank)).n; const b = stageOf(x.min); if (me) { x.min += m * growRate(s, x); x.n.foc += m; love(s, x, m / 10); done = stageOf(x.min) > b; } /* 住得舒服的生物，平常也會慢慢長大 */ else if (home >= 3) x.min += m * .08 * home; }
     for (const t of s.tanks) if (t.got >= t.need && t.dec.length > 2 && !(g.t === 'scape' && g.k === t.k)) t.sc = Math.min(60, t.sc + m * .25);
   }
@@ -134,7 +137,7 @@ export function importSave(x: any, now: number): Save {
   if (!x || x.v !== 1 || !Array.isArray(x.tanks) || !Array.isArray(x.halls) || !Array.isArray(x.fish)) no('進度格式不正確'); if (JSON.stringify(x).length > 900000) no('進度檔過大'); const b = newSave(now, 1), s: Save = { ...b, ...structuredClone(x), recent: [] };
   for (const k of ['coins', 'mats', 'exp', 'tix', 'quest', 'tut', 'seed', 'k'] as const) s[k] = Math.floor(num(s[k], 0, k === 'seed' || k === 'k' ? 1e9 : k === 'tix' ? 8 : 9999999));
   s.name = clean(s.name, 10); s.zones = arr(s.zones, 8).filter((z, i, a) => has(ZONE, z) && a.indexOf(z) === i); s.halls = arr(s.halls, 40).map(fixHall); s.tanks = arr(s.tanks, 40).map((t, i) => ({ ...fixTank(t), ...Object.fromEntries((['feed', 'wipe', 'water'] as const).map(k => [k, Math.min(now, num(x.tanks[i][k] ?? 0, 0, 1e15))])), chest: Math.min(dayOf(now, 840), num(x.tanks[i].chest ?? 0, 0, 1e7)) })); s.fish = arr(s.fish, 700).map(fixFish); tidy(s);
-  s.eggs = arr(s.eggs, 12).filter(e => has(SP, e?.sp)).map(e => ({ k: int(e.k, 1, 1e9), z: SP[e.sp].z, t: SP[e.sp].t, sp: e.sp, got: num(e.got, 0, 999), need: HATCH.min[SP[e.sp].t] })); s.bag = Object.fromEntries(Object.entries(s.bag ?? {}).filter(([k, n]) => (has(DECOR, k) || has(PROP, k)) && Number(n) > 0).map(([k, n]) => [k, int(n, 1, 9999)])); s.dex = Object.fromEntries(Object.entries(s.dex ?? {}).filter(([k]) => has(SP, k))); s.look = { ...b.look, ...s.look }; s.stats = { ...b.stats, ...s.stats }; s.opt = { ...b.opt, ...s.opt }; s.pity = { ...b.pity, ...s.pity };
-  if (s.focus) { s.focus.start = Math.min(s.focus.start, now); s.focus.dur = Math.max(1, Math.min(120, s.focus.dur)); } s.jar = { at: Math.min(now, Number(s.jar?.at) || now) }; if (!(s.day?.d <= dayOf(now, s.opt.tz))) s.day = b.day; s.k = Math.max(s.k, 1 + Math.max(2, ...s.halls.map(h => h.k), ...s.tanks.map(t => Math.max(t.k, ...t.dec.map(d => d.k))), ...s.fish.map(f => f.k), ...s.eggs.map(e => e.k), ...s.props.map(p => p.k))); return s;
+  s.eggs = arr(s.eggs, 12).filter(e => has(SP, e?.sp)).map(e => ({ k: int(e.k, 1, 1e9), z: SP[e.sp].z, t: SP[e.sp].t, sp: e.sp, got: num(e.got, 0, 999), need: HATCH.min[SP[e.sp].t] })); const R = s.res; s.res = R && has(RESCUE, R.sp) ? { k: int(R.k, 1, 1e9), sp: R.sp, got: num(R.got, 0, RESCUE[R.sp].min), need: RESCUE[R.sp].min } : null; s.bag = Object.fromEntries(Object.entries(s.bag ?? {}).filter(([k, n]) => (has(DECOR, k) || has(PROP, k)) && Number(n) > 0).map(([k, n]) => [k, int(n, 1, 9999)])); s.dex = Object.fromEntries(Object.entries(s.dex ?? {}).filter(([k]) => has(SP, k))); s.look = { ...b.look, ...s.look }; s.stats = { ...b.stats, ...s.stats }; s.opt = { ...b.opt, ...s.opt }; s.pity = { ...b.pity, ...s.pity };
+  if (s.focus) { s.focus.start = Math.min(s.focus.start, now); s.focus.dur = Math.max(1, Math.min(120, s.focus.dur)); } s.jar = { at: Math.min(now, Number(s.jar?.at) || now) }; if (!(s.day?.d <= dayOf(now, s.opt.tz))) s.day = b.day; s.k = Math.max(s.k, 1 + Math.max(2, ...s.halls.map(h => h.k), ...s.tanks.map(t => Math.max(t.k, ...t.dec.map(d => d.k))), ...s.fish.map(f => f.k), ...s.eggs.map(e => e.k), s.res?.k ?? 0, ...s.props.map(p => p.k))); return s;
 }
 export { pool, autoSpot, doors, lanes, rooms, hit };

@@ -1,9 +1,9 @@
 // Made by Claude — 扭蛋與孵化的機率；遊戲中顯示的數字都從這裡算
 import { GACHA, HATCH } from '../data/world';
-import { SP, SPECIES, Species, ZoneId } from '../data/species';
+import { RESCUE, SP, SPECIES, Species, ZoneId } from '../data/species';
 import { TANKS } from '../data/world';
 import { homesOf, levelOf, type Egg, type Save } from './state';
-export const pool = (zones: ZoneId[], t: number): Species[] => SPECIES.filter(x => zones.includes(x.z) && x.t === t);
+export const pool = (zones: ZoneId[], t: number): Species[] => SPECIES.filter(x => zones.includes(x.z) && x.t === t && !RESCUE[x.id]);
 const pick = <T>(a: T[], r: number) => a[Math.min(a.length - 1, Math.floor(r * a.length))];
 /** 蓋得出牠的家的最低館長等級 */
 export const homeLv = (p: Species) => Math.min(...homesOf(p).map(k => TANKS[k].lv));

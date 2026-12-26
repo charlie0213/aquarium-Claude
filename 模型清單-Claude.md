@@ -4,7 +4,7 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 
 修改後重新產生：`npm run models:fish`（後面可接代號，例如 `-- betta,manta`）、`npm run models:scene`、`npm run models:humans`。
 
-## 生物（112 種，155 個模型，含異色款）
+## 生物（124 種，168 個模型，含異色款）
 
 「面數」是最近距離的版本；每隻另有三個較簡化的版本，依畫面上的大小自動切換。水溫有 * 的是參考值，沒有查到該物種的專屬數據。
 
@@ -89,7 +89,7 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 | 斑馬螳螂蝦 | *Lysiosquillina maculata* | 稀有 | 22–28°C* |  | zebramantis-Claude.glb | 25524 |
 | 錦繡龍蝦 | *Panulirus ornatus* | 特別 | 23–28°C* |  | ornatelobster-Claude.glb | 36780 |
 
-### 大洋（26 種）
+### 大洋（27 種）
 
 | 名稱 | 學名 | 稀有度 | 建議水溫 | 異色款 | 檔案 | 面數 |
 |---|---|---|---|---|---|---|
@@ -119,6 +119,7 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 | 日本龍蝦 | *Panulirus japonicus* | 特別 | 15–25°C* |  | iseebi-Claude.glb | 34890 |
 | 美國螯龍蝦 | *Homarus americanus* | 特別 | 8–18°C* | 藍色龍蝦 | lobster-Claude.glb | 35706 |
 | 草蝦 | *Penaeus monodon* | 常見 | 20–30°C |  | tigerprawn-Claude.glb | 30008 |
+| 瓶鼻海豚 | *Tursiops truncatus* | 稀有 | 14–29°C* |  | bottlenose-Claude.glb | 12632 |
 
 ### 深海（20 種）
 
@@ -145,9 +146,25 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 | 雪人蟹 | *Kiwa hirsuta* | 稀有 | 3–12°C* |  | yeticrab-Claude.glb | 31568 |
 | 正櫻蝦 | *Lucensosergia lucens* | 特別 | 8–18°C* |  | sakuraebi-Claude.glb | 31784 |
 
-## 造景、魚缸、館內設備（123 個，`public/models/scene/`）
+### 極地冰海（11 種）
 
-`d-vallis`、`d-sword`、`d-anubias`、`d-fern`、`d-rotala`、`d-mossball`、`d-mosslog`、`d-carpet`、`d-lily`、`d-duckweed`、`d-drift`、`d-stump`、`d-leaves`、`d-dragonstone`、`d-pebbles`、`d-stonearch`、`d-potcave`、`d-island`、`d-lantern`、`d-bridge`、`d-torii`、`d-watermill`、`d-cascade`、`d-bamboo`、`d-momiji`、`d-staghorn`、`d-tablecoral`、`d-brain`、`d-softcoral`、`d-mushroom`、`d-anemone`、`d-gorgonian`、`d-tubesponge`、`d-seagrass`、`d-kelp`、`d-liverock`、`d-conch`、`d-shells`、`d-clam`、`d-glasssponge`、`d-vent`、`d-tubeworm`、`d-whalebone`、`d-wreck`、`d-anchor`、`d-chest`、`d-submarine`、`d-diver`、`d-castle`、`d-duck`、`d-kittystatue`、`tank-cube`、`tank-bowl`、`tank-long`、`tank-column`、`tank-pond`、`tank-pano`、`tank-tunnel`、`egg-fresh`、`eggc-fresh`、`egg-japan`、`eggc-japan`、`egg-reef`、`eggc-reef`、`egg-deep`、`eggc-deep`、`egg-gold`、`eggc-gold`、`e-gacha`、`e-gacha-knob`、`e-capsule-top`、`e-incubator`、`e-booth`、`e-curtain`、`e-desk`、`e-jar`、`e-coin`、`e-platform`、`e-feedtin`、`e-flake`、`e-sponge`、`p-bench`、`p-plantpot`、`p-signboard`、`p-floorlamp`、`p-beanbag`、`p-catbed`、`p-telescope`、`p-plushies`、`a-bow`、`a-lamp`、`a-cap`、`a-leaf`、`a-halo`、`a-crown`、`a-flower`、`a-dragon`、`a-scarf`、`a-glasses`、`a-sunglass`、`a-goggle`、`a-hachimaki`、`a-strawhat`、`a-beard`、`a-helmet`、`a-onsen`、`a-nurse`、`a-fan`、`a-tie`、`a-champ`、`a-ribbon`、`a-earmuff`、`a-bib`、`a-panda`、`tank-giant`、`egg-ocean`、`eggc-ocean`、`tank-nano`、`tank-mega`、`e-stool`、`d-mudflat`、`tank-tower`、`tank-kuro`
+| 名稱 | 學名 | 稀有度 | 建議水溫 | 異色款 | 檔案 | 面數 |
+|---|---|---|---|---|---|---|
+| 裸海蝶 | *Clione limacina* | 常見 | 0–5°C* |  | clione-Claude.glb | 7224 |
+| 南極磷蝦 | *Euphausia superba* | 常見 | -1–3°C* |  | krill-Claude.glb | 28936 |
+| 北極鱈 | *Boreogadus saida* | 常見 | 0–4°C |  | polarcod-Claude.glb | 15152 |
+| 圓腹魚 | *Aptocyclus ventricosus* | 特別 | 0–10°C |  | lumpsucker-Claude.glb | 15536 |
+| 鱷冰魚 | *Chaenocephalus aceratus* | 特別 | -1–2°C |  | icefish-Claude.glb | 15358 |
+| 東方狼魚 | *Anarhichas orientalis* | 稀有 | 1–8°C* |  | wolffish-Claude.glb | 15080 |
+| 巴布亞企鵝 | *Pygoscelis papua* | 稀有 | 1–14°C* |  | gentoo-Claude.glb | 12452 |
+| 極光水母 | 虛構物種 | 幻之生物 | 0–5°C* | 晚霞極光 | aurorajelly-Claude.glb | 16792 |
+| 斑海豹 | *Phoca largha* | 稀有 | 1–14°C* |  | spottedseal-Claude.glb | 14494 |
+| 海獺 | *Enhydra lutris* | 稀有 | 1–15°C* |  | seaotter-Claude.glb | 13922 |
+| 白鯨 | *Delphinapterus leucas* | 稀有 | 0–14°C* |  | beluga-Claude.glb | 10888 |
+
+## 造景、魚缸、館內設備（128 個，`public/models/scene/`）
+
+`d-vallis`、`d-sword`、`d-anubias`、`d-fern`、`d-rotala`、`d-mossball`、`d-mosslog`、`d-carpet`、`d-lily`、`d-duckweed`、`d-drift`、`d-stump`、`d-leaves`、`d-dragonstone`、`d-pebbles`、`d-stonearch`、`d-potcave`、`d-island`、`d-lantern`、`d-bridge`、`d-torii`、`d-watermill`、`d-cascade`、`d-bamboo`、`d-momiji`、`d-staghorn`、`d-tablecoral`、`d-brain`、`d-softcoral`、`d-mushroom`、`d-anemone`、`d-gorgonian`、`d-tubesponge`、`d-seagrass`、`d-kelp`、`d-liverock`、`d-conch`、`d-shells`、`d-clam`、`d-glasssponge`、`d-vent`、`d-tubeworm`、`d-whalebone`、`d-wreck`、`d-anchor`、`d-chest`、`d-submarine`、`d-diver`、`d-castle`、`d-duck`、`d-kittystatue`、`tank-cube`、`tank-bowl`、`tank-long`、`tank-column`、`tank-pond`、`tank-pano`、`tank-tunnel`、`egg-fresh`、`eggc-fresh`、`egg-japan`、`eggc-japan`、`egg-reef`、`eggc-reef`、`egg-deep`、`eggc-deep`、`egg-gold`、`eggc-gold`、`e-gacha`、`e-gacha-knob`、`e-capsule-top`、`e-incubator`、`e-booth`、`e-curtain`、`e-desk`、`e-jar`、`e-coin`、`e-platform`、`e-feedtin`、`e-flake`、`e-sponge`、`p-bench`、`p-plantpot`、`p-signboard`、`p-floorlamp`、`p-beanbag`、`p-catbed`、`p-telescope`、`p-plushies`、`a-bow`、`a-lamp`、`a-cap`、`a-leaf`、`a-halo`、`a-crown`、`a-flower`、`a-dragon`、`a-scarf`、`a-glasses`、`a-sunglass`、`a-goggle`、`a-hachimaki`、`a-strawhat`、`a-beard`、`a-helmet`、`a-onsen`、`a-nurse`、`a-fan`、`a-tie`、`a-champ`、`a-ribbon`、`a-earmuff`、`a-bib`、`a-panda`、`tank-giant`、`egg-ocean`、`eggc-ocean`、`tank-nano`、`tank-mega`、`e-stool`、`d-mudflat`、`tank-tower`、`tank-kuro`、`d-iceberg`、`d-icearch`、`d-icefloe`、`egg-polar`、`eggc-polar`
 
 ## 館外港邊（`harbor/`）
 

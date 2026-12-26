@@ -33,3 +33,16 @@ Made by Claude
 ## 放到主畫面的教學
 
 步驟參考 [MacRumors](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/)、[Tuckii](https://tuckii.app/blog/add-website-to-home-screen)、[Chrome for Developers](https://developer.chrome.com/blog/how_chrome_helps_users_install_the_apps_they_value?hl=zh-tw)、[gHacks](https://www.ghacks.net/2023/07/17/google-chrome-for-ios-now-lets-you-add-web-apps-to-your-home-screen/)、[BrowserHow](https://browserhow.com/how-to-add-site-on-home-screen-on-samsung-internet)。iPhone 主畫面版與瀏覽器的進度分開存，見 [WebKit 181849](https://bugs.webkit.org/show_bug.cgi?id=181849)。各家瀏覽器改版後，文字和位置可能會變。
+
+## 極地冰海與救援的哺乳動物
+
+- 裸海蝶：[Wikipedia](https://en.wikipedia.org/wiki/Clione_limacina)
+- 南極磷蝦：[Australian Antarctic Program](https://www.antarctica.gov.au/about/animals/krill/)、[National Geographic](https://www.nationalgeographic.com/animals/invertebrates/facts/krill)
+- 北極鱈、圓腹魚、鱷冰魚、東方狼魚：FishBase（[北極鱈](https://www.fishbase.se/summary/Boreogadus-saida)、[圓腹魚](https://fishbase.se/summary/4177)、[鱷冰魚](https://www.fishbase.se/summary/473)、[東方狼魚](https://fishbase.se/summary/SpeciesSummary.php?id=3812)）
+- 巴布亞企鵝：[Wikipedia](https://en.wikipedia.org/wiki/Gentoo_penguin)
+- 斑海豹：[NOAA Fisheries](https://www.fisheries.noaa.gov/species/spotted-seal)
+- 海獺：[Georgia Aquarium](https://www.georgiaaquarium.org/animal/southern-sea-otter/)、[Animal Diversity Web](https://animaldiversity.org/accounts/enhydra_lutris/)、[SeaWorld](https://seaworld.org/animals/facts/mammals/sea-otter/)
+- 白鯨：[NOAA Fisheries](https://www.fisheries.noaa.gov/species/beluga-whale)
+- 瓶鼻海豚：[National Park Service](https://www.nps.gov/places/bottlenose-dolphin.htm)、[DOSITS](https://dosits.org/galleries/audio-gallery/marine-mammals/toothed-whales/bottlenose-dolphin)、[Frontiers in Marine Science](https://frontiersin.org/articles/10.3389/fmars.2022.923046/full)
+
+沒有查到飼養水溫的生物，遊戲裡標示為「參考值」。救援任務的故事是虛構的。

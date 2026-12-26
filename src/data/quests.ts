@@ -22,8 +22,9 @@ export const QUESTS: Quest[] = [
   { n: '寬闊的海', d: '累積專注 500 分鐘，再拿一張展區券。', goal: 500, p: s => s.stats.min, coins: 200, mats: 60, tix: 1 },
   { n: '全景水槽', d: '蓋好全景大水槽、通天圓塔、海底隧道或更大的水槽。', goal: 1, p: s => built(s).filter(t => ['pano', 'tower', 'tunnel', 'giant', 'mega', 'kuro'].includes(t.kind)).length, coins: 300, mats: 80 },
   { n: '海洋博士', d: '認識 25 種生物。', goal: 25, p: s => Object.keys(s.dex).length, coins: 300, mats: 80, get: { submarine: 1 } },
-  { n: '最後一片海', d: '累積專注 1000 分鐘，拿到最後一張展區券。', goal: 1000, p: s => s.stats.min, coins: 300, mats: 100, tix: 1 },
+  { n: '更遠的海', d: '累積專注 1000 分鐘，再拿一張展區券。', goal: 1000, p: s => s.stats.min, coins: 300, mats: 100, tix: 1 },
   { n: '泡泡水族館', d: '認識 45 種生物，成為海港鎮的驕傲。', goal: 45, p: s => Object.keys(s.dex).length, coins: 600, mats: 150, get: { kittystatue: 2 } },
+  { n: '流冰來了', d: '累積專注 1500 分鐘，再拿一張展區券。', goal: 1500, p: s => s.stats.min, coins: 400, mats: 120, tix: 1 },
 ];
 export const DAILY: { id: 'feed' | 'wipe' | 'pet' | 'photo' | 'min' | 'draw' | 'decor'; n: string; goal: number; coins: number }[] = [
   { id: 'min', n: '專注 25 分鐘', goal: 25, coins: 30 }, { id: 'min', n: '專注 50 分鐘', goal: 50, coins: 50 }, { id: 'feed', n: '餵 2 個缸吃飯', goal: 2, coins: 20 }, { id: 'wipe', n: '擦亮 1 面玻璃', goal: 1, coins: 20 }, { id: 'pet', n: '摸摸 2 隻生物', goal: 2, coins: 20 }, { id: 'photo', n: '拍 1 張照片', goal: 1, coins: 20 }, { id: 'decor', n: '擺 2 件造景', goal: 2, coins: 20 },
