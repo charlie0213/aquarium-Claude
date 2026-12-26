@@ -1,5 +1,6 @@
 // Made by Claude — 遊戲主控：把規則、3D 世界、介面、聲音與輸入接在一起
 import { sampled } from '../ui/fit';
+import { tickWhale } from './whale';
 import type { Act } from '../engine/rules';
 import { Fish, Save, Tank, doors, jarOf, levelOf, rooms, seasonOf, tankName } from '../engine/state';
 import { SP } from '../data/species';
@@ -54,7 +55,7 @@ export class Game {
     const put: number[][] = []; this.ui.bubbles(this.srcs, (x, y, z, b) => { const s = b as hud.Src; if (s.at) { const p = s.at(); x = p.x; y = p.y; z = p.z; } const p = this.w.toScreen(x, y, z); if (!p[2]) return p; p[0] = Math.max(30, Math.min(innerWidth - 40, p[0])); p[1] = Math.max(p[1], 122); /* 不和固定的按鈕疊在一起：上方卡片往下讓，其他的先收起來 */ for (const r of this.pads) if (p[0] > r[0] - 24 && p[0] < r[2] + 24 && p[1] > r[1] - 4 && p[1] < r[3] + 48) { if (r[4]) p[1] = r[3] + 50; else return [p[0], p[1], false]; } if (b.c === 'paw' && put.some(q => Math.abs(q[0] - p[0]) < 38 && Math.abs(q[1] - p[1]) < 40)) return [p[0], p[1], false]; put.push([p[0], p[1]]); return p; });
     this.tut.frame(dt); this.ambient(dt); const m = this.w.me, d = Math.hypot(m.x - this.lx, m.z - this.lz); this.lx = m.x; this.lz = m.z; if (d < .3 && m.v > .2 && !m.tank && !this.lock) { this.stepD += d; if (this.stepD > (m.v > 1.8 ? .6 : .38)) { this.stepD = 0; this.au.play('step', this.w.rig.mode === 'walk' ? .8 : .25); } }
   }
-  private second() { this.w.stale = true; this.palT -= .5; if (this.palT <= 0) { this.palT = 60; this.pals(); } this.focus.tick(); const f = this.st.s.focus; if (!this.focus.full && f) { const c = this.ui.hud.querySelector('.fchip span'); if (c) c.textContent = mmss(Math.max(0, f.start + f.dur * 60000 - this.now)); } if (!this.visiting && !this.lock) { const j = jarOf(this.st.s, this.now); if ((j >= 5) !== (this.jar >= 5)) this.bt = 0; this.jar = j; } if (this.rest && Date.now() > this.rest) { this.rest = 0; this.au.play('bell'); this.ui.toast('五分鐘到了。喝口水，再慢慢來。', 'cup'); } }
+  private second() { this.w.stale = true; tickWhale(this); this.palT -= .5; if (this.palT <= 0) { this.palT = 60; this.pals(); } this.focus.tick(); const f = this.st.s.focus; if (!this.focus.full && f) { const c = this.ui.hud.querySelector('.fchip span'); if (c) c.textContent = mmss(Math.max(0, f.start + f.dur * 60000 - this.now)); } if (!this.visiting && !this.lock) { const j = jarOf(this.st.s, this.now); if ((j >= 5) !== (this.jar >= 5)) this.bt = 0; this.jar = j; } if (this.rest && Date.now() > this.rest) { this.rest = 0; this.au.play('bell'); this.ui.toast('五分鐘到了。喝口水，再慢慢來。', 'cup'); } }
   private pals() { if (this.st.mode !== 'cloud') return this.setInvites(0); if (document.visibilityState !== 'visible' || !navigator.onLine || this.lock || this.visiting) return; cloud.call('friends').then(d => this.setInvites(d.incoming.length)).catch(() => { /* 下次再看 */ }); }
   setInvites(n: number) { if (n === this.invites) return; const more = n > this.invites; this.invites = n; if (this.mode === 'play' && !this.lock) { if (more && this.ui.sheet?.id !== 'friends') this.ui.toast('有人想和你當朋友', 'friend'); this.drawHud(); } }
   private ambient(dt: number) {

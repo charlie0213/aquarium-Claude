@@ -1,11 +1,12 @@
 // Made by Claude — 規則測試：專注、蛋與保底、舒適度、展廳、參觀資料
+import { WHALE, WHALES, bigCost, calendar, saleOf, whaleNow } from '../src/data/whales';
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
 import { Save, autoSpot, comfort, doors, hallFit, goals, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
 import { RESCUES, SPECIES, SP } from '../src/data/species';
-import { ACCS, DECORS, GACHA, HATCH, TANKS, ZONES } from '../src/data/world';
+import { ACCS, DECOR, DECORS, GACHA, HATCH, TANKS, ZONES } from '../src/data/world';
 import fs from 'node:fs';
 let seed = 7; const rng = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
 const T0 = Date.UTC(2026, 11, 26, 2); class P { s: Save = newSave(T0, 1); now = T0; act(a: Act) { const o = applyAction(this.s, a, { now: this.now, rng }); this.s = o.s; return o.r; } focus(min: number, goal: any = { t: 'free', k: 0 }) { this.act({ t: 'focus', id: 'f', min, goal, subject: '國文' }); this.now += min * 60000; return this.act({ t: 'focusEnd', id: 'f' }); } }
@@ -48,6 +49,15 @@ describe('參觀與匯入', () => {
   it('調整價格後：以前蓋的東西仍然是蓋好的，拆掉退當時的價錢；新蓋的全額退還', () => {
     const p = start(); p.s.coins = p.s.mats = 5000; p.s.exp = 9999; const old: any = JSON.parse(JSON.stringify(p.s)); old.tanks.push({ ...old.tanks[0], k: 50, kind: 'long', x: 3, z: 8, need: 25, got: 25, dec: [] }); p.s = importSave(old, p.now); const t = p.s.tanks.find(x => x.k === 50)!; expect(t.got).toBeGreaterThanOrEqual(t.need); p.act({ t: 'tankSell', k: 50 }); expect(p.s.coins).toBe(5120); expect(p.s.mats).toBe(5045);
     const spot = autoSpot(p.s, 2, 2)!; const k = p.act({ t: 'tank', kind: 'bowl', x: spot.x, z: spot.z, r: spot.r }); expect(p.s.coins).toBe(5120 - TANKS.bowl.coins); p.s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(p.s.tanks.find(x => x.k === k)!.got).toBe(0); p.act({ t: 'tankSell', k }); expect(p.s.coins).toBe(5120);
+  });
+  it('海之守護者每週來兩次、各兩小時、三種輪流；專注中會多等一下', () => {
+    const tz = 480, t0 = Date.UTC(2026, 11, 27) - tz * 60000, l = calendar(t0, tz, 6); expect(l[0].at).toBe(t0 + 15 * 3600000); expect(l[1].at).toBe(t0 + (2 * 24 + 20) * 3600000); expect(new Set(l.slice(0, 3).map(x => x.id)).size).toBe(3); for (const x of l) expect(x.end - x.at).toBe(7200000);
+    const p = start(); p.s.tut = 0; expect(whaleNow(p.s, l[0].at + 1)).toBe(null); p.s.tut = 99; expect(whaleNow(p.s, l[0].at - 1)).toBe(null); expect(whaleNow(p.s, l[0].at + 1)?.n).toBe(l[0].n); p.now = l[0].end - 30 * 60000; p.act({ t: 'focus', id: 'w', min: 60, goal: { t: 'free', k: 0 }, subject: '' }); p.now += 60 * 60000; expect(whaleNow(p.s, p.now)).toBe(null); p.act({ t: 'focusEnd', id: 'w' }); expect(whaleNow(p.s, p.now + 14 * 60000)?.n).toBe(l[0].n); expect(whaleNow(p.s, p.now + 16 * 60000)).toBe(null);
+  });
+  it('守護者在的時候有折扣，拆除只退實際付的錢；活動要照順序，每次只能領一次', () => {
+    const p = start(), tz = p.s.opt.tz; p.s.tut = 99; p.s.coins = p.s.mats = 5000; const v = calendar(p.now, tz, 6).find(x => x.id === 'blue' && x.at > p.now)!; p.now = v.at + 1000; const c = p.s.coins, spot = autoSpot(p.s, 2, 2)!; expect(bigCost(p.s, 'bowl', p.now)).toBe(Math.round(TANKS.bowl.coins * .75)); const k = p.act({ t: 'tank', kind: 'bowl', x: spot.x, z: spot.z, r: spot.r }); p.s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); p.now = v.end + 1000; p.act({ t: 'tankSell', k }); expect(p.s.coins).toBe(c); p.now = v.at + 2000;
+    expect(() => p.act({ t: 'whale', n: v.n, e: 'song' })).toThrow(); p.act({ t: 'whale', n: v.n, e: 'hello' }); expect(() => p.act({ t: 'whale', n: v.n, e: 'hello' })).toThrow(); p.act({ t: 'whale', n: v.n, e: 'play' }); const r = p.act({ t: 'whale', n: v.n, e: 'song' }); expect(r.coins).toBe(40); expect(p.s.bag[WHALE.blue.gift[0]]).toBe(WHALE.blue.gift[1]); expect(() => p.act({ t: 'whale', n: v.n, e: 'song' })).toThrow(); expect(p.s.coins).toBe(c + 70);
+    for (const w of WHALES) { expect(DECOR[w.gift[0]]).toBeTruthy(); for (const d of DECORS) expect(d.tags.some(t => w.hot.includes(t)) ? .5 : .8).toBe(saleOf({ n: 0, id: w.id, at: 0, end: 1 }, 'dec', d.id)); } p.now = v.end + 200000; expect(() => p.act({ t: 'whale', n: v.n, e: 'hello' })).toThrow();
   });
   it('匯入進度會保留內容並修正不合理的數值', () => { const p = start(); p.act({ t: 'dec', k: 2, id: 'sword', p: { x: .2, y: .2, z: 0, r: 0, s: 1 } }); const s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(s.fish).toHaveLength(1); expect(s.tanks[0].dec).toHaveLength(1); expect(s.k).toBeGreaterThan(Math.max(...s.fish.map(f => f.k))); const j = JSON.parse(JSON.stringify(p.s)); j.coins = 1e30; expect(importSave(j, p.now).coins).toBeLessThan(1e8); expect(() => importSave({ v: 1 }, 0)).toThrow(RuleError); });
 });
