@@ -40,7 +40,8 @@ export function todo(g: Game) {
 const paint = (e: HTMLElement) => { const k = matchMedia('(hover: hover) and (pointer: fine)').matches; e.replaceChildren(...cur.slice().reverse().map((t, j) => { const n = cur.length - 1 - j; return btn([t.l, k ? h('kbd', null, n ? 'Q' : 'E') : null], t.f, { c: n ? 'second' : 'main', i: t.i }); })); e.parentElement?.classList.toggle('two', cur.length > 1); };
 export const act = (_g: Game, n: number) => { cur[n]?.f(); };
 
-const chips = (g: Game) => { const s = g.st.s; return h('div.chipbar', null, h('span', { title: '泡泡幣' }, ico('coin', 'coin'), s.coins), h('span', { title: '建材' }, ico('wood', 'wood'), s.mats), s.tix ? h('span', { title: '展區券' }, ico('ticket', 'cap'), s.tix) : null); };
+const wan = (n: number) => n < 10000 ? n : (Math.floor(n / 1000) / 10) + '萬';
+const chips = (g: Game) => { const s = g.st.s; return h('div.chipbar', null, h('span', { title: '泡泡幣' }, ico('coin', 'coin'), wan(s.coins)), h('span', { title: '建材' }, ico('wood', 'wood'), wan(s.mats)), s.tix ? h('span', { title: '展區券' }, ico('ticket', 'cap'), s.tix) : null); };
 const gear = (g: Game) => btn(null, () => social.openSettings(g), { i: 'gear', c: 'x gear', title: '設定' });
 const dockB = (i: string, t: string, f: () => void, o: { c?: string; n?: number | string; on?: boolean; id?: string } = {}) => h('button.d', { class: (o.c ?? '') + (o.on ? ' on' : ''), 'data-id': o.id ?? i, onclick: f }, ico(i), t, o.n ? h('i.dot', { style: { fontStyle: 'normal' } }, o.n) : null);
 /** 依照目前在做的事，畫出對應的按鈕 */
