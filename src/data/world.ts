@@ -12,12 +12,13 @@ export const ZONE = Object.fromEntries(ZONES.map(z => [z.id, z])) as Record<Zone
 /** 下一版的展區：先告訴玩家，不能開 */
 export const SOON = ['極地冰海', '紅樹林雨林河', '沉船海底遺跡', '海貝海獺灣'];
 
-export type HallKind = 'S' | 'M' | 'L' | 'C';
-export const HALLS: Record<HallKind, { n: string; w: number; d: number; coins: number; mats: number; min: number }> = { S: { n: '小展間', w: 6, d: 5, coins: 60, mats: 20, min: 15 }, M: { n: '中展廳', w: 8, d: 6, coins: 140, mats: 45, min: 30 }, L: { n: '大展廳', w: 10, d: 8, coins: 280, mats: 90, min: 60 }, C: { n: '走廊', w: 3, d: 6, coins: 30, mats: 10, min: 10 } };
+export type HallKind = 'S' | 'M' | 'L' | 'XL' | 'C';
+export const HALLS: Record<HallKind, { n: string; w: number; d: number; coins: number; mats: number; min: number }> = { S: { n: '小展間', w: 6, d: 5, coins: 60, mats: 20, min: 15 }, M: { n: '中展廳', w: 8, d: 6, coins: 140, mats: 45, min: 30 }, L: { n: '大展廳', w: 10, d: 8, coins: 280, mats: 90, min: 60 }, XL: { n: '海洋巨蛋', w: 18, d: 12, coins: 700, mats: 230, min: 120 }, C: { n: '走廊', w: 3, d: 6, coins: 30, mats: 10, min: 10 } };
 export const LOBBY = { x: 0, z: 0, w: 10, d: 7 };
-export type TankKind = 'bowl' | 'cube' | 'long' | 'column' | 'pond' | 'pano' | 'tunnel' | 'giant';
+export type TankKind = 'nano' | 'mega' | 'bowl' | 'cube' | 'long' | 'column' | 'pond' | 'pano' | 'tunnel' | 'giant';
 /** w、d 為佔地；iw、ih、id 為水的尺寸；base 為缸底高度 */
-export const TANKS: Record<TankKind, { n: string; w: number; d: number; iw: number; ih: number; id: number; base: number; round?: 1; open?: 1; coins: number; mats: number; min: number; cap: number; room: 1 | 2 | 3; dec: number; lv: number }> = {
+export const TANKS: Record<TankKind, { n: string; w: number; d: number; iw: number; ih: number; id: number; base: number; round?: 1; open?: 1; coins: number; mats: number; min: number; cap: number; room: 1 | 2 | 3; dec: number; lv: number; /** 只住得下這個身長以內的生物 */ max?: number }> = {
+  nano: { n: '迷你玻璃罐', w: 1, d: 1, iw: .58, ih: .5, id: .58, base: .5, round: 1, coins: 20, mats: 6, min: 5, cap: 4, room: 1, dec: 6, lv: 1, max: .22 },
   cube: { n: '方塊缸', w: 2, d: 2, iw: 1.6, ih: .85, id: 1.2, base: .32, coins: 40, mats: 15, min: 10, cap: 8, room: 1, dec: 18, lv: 1 },
   bowl: { n: '圓形缸', w: 2, d: 2, iw: 1.5, ih: .85, id: 1.5, base: .34, round: 1, coins: 60, mats: 20, min: 10, cap: 7, room: 1, dec: 14, lv: 1 },
   long: { n: '長型缸', w: 4, d: 2, iw: 3.4, ih: 1.0, id: 1.4, base: .28, coins: 120, mats: 45, min: 25, cap: 16, room: 2, dec: 30, lv: 2 },
@@ -25,6 +26,7 @@ export const TANKS: Record<TankKind, { n: string; w: number; d: number; iw: numb
   pond: { n: '和風水池', w: 4, d: 3, iw: 3.6, ih: .5, id: 2.6, base: .05, open: 1, coins: 130, mats: 50, min: 25, cap: 12, room: 3, dec: 24, lv: 2 },
   pano: { n: '全景大水槽', w: 6, d: 3, iw: 5.6, ih: 2.1, id: 2.5, base: .14, coins: 320, mats: 120, min: 60, cap: 30, room: 3, dec: 44, lv: 4 },
   giant: { n: '巨型大洋槽', w: 8, d: 5, iw: 7.6, ih: 2.7, id: 4.6, base: .06, coins: 640, mats: 240, min: 120, cap: 48, room: 3, dec: 48, lv: 7 },
+  mega: { n: '超巨型海洋槽', w: 14, d: 8, iw: 13.5, ih: 4, id: 7.5, base: .06, coins: 1500, mats: 560, min: 240, cap: 130, room: 3, dec: 90, lv: 10 },
   tunnel: { n: '海底隧道', w: 6, d: 4, iw: 5.8, ih: 2.4, id: 3.8, base: .05, coins: 480, mats: 180, min: 90, cap: 34, room: 3, dec: 40, lv: 6 },
 };
 export interface Decor { id: string; n: string; tags: Tag[]; w: Water | 'b'; z: ZoneId | 'any'; p: number; r: number; h: number; max?: number }

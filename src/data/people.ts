@@ -12,7 +12,7 @@ export const SUITS = [{ n: '海港藍', a: '#3f6fa8', b: '#f7d774' }, { n: '小�
 export const SKINS = ['#f8dcc4', '#f0c9a8', '#dda97f', '#b97f57', '#8a5a3c', '#5f3d2b'];
 export const HAIR_COLORS = ['#3b2b29', '#5a4038', '#8a5a3c', '#c08440', '#e2c183', '#b0524f', '#d99aa5', '#7a86b0', '#7f9d8a', '#d8d3d0'];
 export const VISITORS = [
-  { id: 'traveler', name: '旅人', hair: 'braid', hairColor: '#8a5a3c', lines: ['這座島，從遠處看像一盞燈。', '我走過很多地方，這裡的風最溫柔。', '有推薦的店嗎？我想慢慢逛。'] },
-  { id: 'mailman', name: '郵差', hair: 'short', hairColor: '#3b2b29', lines: ['今天的信都送完了，剛好可以摸貓。', '雲海上的郵路，一點都不塞車。', '有人寄了一封信，只寫了「加油」。'] },
-  { id: 'photographer', name: '攝影師', hair: 'bob', hairColor: '#5a4038', lines: ['傍晚的光最好，別錯過了。', '貓咪從來不看鏡頭，所以才好看。', '可以幫你和貓咪拍一張嗎？'] },
+  { id: 'traveler', name: '旅人', hair: 'braid', hairColor: '#8a5a3c', lines: ['從海上看過來，這裡像一盞藍色的燈。', '我走過很多地方，這裡的水聲最溫柔。', '看著魚慢慢游，心也跟著慢下來了。', '下次我想帶朋友一起來。'] },
+  { id: 'mailman', name: '郵差', hair: 'short', hairColor: '#3b2b29', lines: ['今天的信都送完了，剛好可以看魚。', '有人寄了一封信，只寫了「加油」。', '牠剛剛是不是看了我一眼？', '館長，辛苦了。'] },
+  { id: 'photographer', name: '攝影師', hair: 'bob', hairColor: '#5a4038', lines: ['隔著玻璃拍，要等光剛好的時候。', '牠們從來不看鏡頭，所以才好看。', '傍晚的光最好，別錯過了。', '這個缸的佈置真好看。'] },
 ];

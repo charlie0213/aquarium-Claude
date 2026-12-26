@@ -94,3 +94,7 @@ export function skin(g: G, prims: Prim[], bones: string[], soft = .14) {
   return g;
 }
 export function rigid(g: G, bone: number) { g.j = []; g.w = []; for (let k = 0; k < g.p.length; k += 3) { g.j.push(bone, 0, 0, 0); g.w.push(1, 0, 0, 0); } return g; }
+export const hash = (x: number, y: number, z: number) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647 ^ 0x5bd1e995); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+/** 平滑的立體雜訊，約 -.5～.5 */
+export const noise = (x: number, y: number, z: number) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = smooth1(x - X), v = smooth1(y - Y), w = smooth1(z - Z); const L = (a: number, b: number, t: number) => a + (b - a) * t, h = (i: number, j: number, k: number) => hash(X + i, Y + j, Z + k); return L(L(L(h(0, 0, 0), h(1, 0, 0), u), L(h(0, 1, 0), h(1, 1, 0), u), v), L(L(h(0, 0, 1), h(1, 0, 1), u), L(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1; };
+function smooth1(t: number) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }

@@ -53,6 +53,7 @@ const R: Row[] = [
   ['puffer', '六斑刺河魨', 'Diodon holocanthus', 'reef', 1, .27, 'fish', 'swim', [22, 27], 0, 'white', 'cave rock', 1, 2, '約 15–30 公分', '全世界的溫暖海域', '遇到危險就大口吞水，把自己脹成一顆刺球，平常刺是平貼在身上的。', '', 'puff', '脹成刺球', 'cap'],
   ['mandarin', '花斑連鰭䲗', 'Synchiropus splendidus', 'reef', 1, .18, 'fish', 'bottom', [25, 29], 0, 'white mud', 'coral cave', 2, 1, '約 6 公分', '西太平洋的潟湖與近岸礁石', '常被叫做麒麟魚或青蛙魚。配對時會身體貼著身體，一起慢慢往水面升上去。', '紅麒麟', 'rise', '雙人升空舞', 'fan'],
   ['moorish', '角蝶魚', 'Zanclus cornutus', 'reef', 1, .29, 'fish', 'swim', [24, 28], 0, 'white', 'sponge coral open', 2, 2, '約 18–23 公分', '印度洋到東太平洋', '主要吃海綿，在水族箱裡很難照顧。幼魚會在海上漂很久，所以分布得非常廣。', '', 'glide', '長旗飄揚', 'halo'],
+  ['spoteel', '花園鰻', 'Heteroconger hassi', 'reef', 0, .36, 'root', 'root', [23, 28], 1, 'white sand', 'open', 5, 1, '約 40 公分', '印度洋到太平洋，包括琉球群島', '白色身體上滿是小黑點。幾百隻一起住在沙坡上，從洞裡探出上半身吃浮游動物，有人靠近就倒退著縮回洞裡。', '', 'hide', '一起縮回沙裡', 'bow'],
   ['gardeneel', '橫帶園鰻', 'Gorgasia preclara', 'reef', 1, .36, 'root', 'root', [23, 28], 1, 'white sand', 'open', 5, 1, '約 40 公分', '馬爾地夫到巴布亞紐幾內亞', '整群住在沙地裡，每隻有自己的洞，探出上半身吃水流帶來的浮游生物。一有影子就縮回去。', '', 'hide', '一起縮回沙裡', 'tie'],
   ['mantis', '雀尾螳螂蝦', 'Odontodactylus scyllarus', 'reef', 1, .27, 'crawl', 'bottom', [22, 28], 0, 'white sand', 'cave coral', 1, 1, '約 3–18 公分', '印度洋與太平洋的珊瑚礁', '出拳速度每秒超過 20 公尺。眼睛至少有 12 種感光細胞，人類只有 3 種。', '', 'punch', '光速出拳', 'champ'],
   ['blueray', '藍點魟', 'Taeniura lymma', 'reef', 1, .5, 'ray', 'bottom', [25, 29], 0, 'white sand', 'cave open', 1, 3, '體盤約 30 公分', '印度洋與西太平洋的珊瑚礁', '漲潮時成群到淺灘找東西吃，退潮後各自躲回洞穴和岩縫裡。', '', 'sandbath', '拍沙躲起來', 'goggle'],

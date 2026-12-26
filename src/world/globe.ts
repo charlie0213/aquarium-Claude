@@ -1,0 +1,24 @@
+// Made by Claude — 扭蛋機玻璃球裡的蛋：平常安靜躺著，轉動時一起翻滾
+import * as THREE from 'three';
+import type { Thing, Town } from '../gfx/batch';
+import { ZONES } from '../data/world';
+import type { ZoneId } from '../data/species';
+const C = new THREE.Vector3(2, 1.1, 1.32), R = .3, FLOOR = .83, r = .066, _q = new THREE.Quaternion(), _d = new THREE.Vector3();
+interface Ball { t: Thing; p: THREE.Vector3; v: THREE.Vector3; w: THREE.Vector3 }
+export class Globe {
+  l: Ball[] = []; private awake = 3; private stir = 0; private key = '';
+  constructor(private town: Town) { }
+  /** 有開放的展區才放進那個花色的蛋；還沒選展區時全部都放 */
+  sync(zones: ZoneId[]) { const z = zones.length ? zones : ZONES.map(q => q.id), k = z.join(); if (k === this.key) return; this.key = k; for (const b of this.l) this.town.remove(b.t); this.l = Array.from({ length: 15 }, (_, i) => { const a = i * 2.4, q = .05 + (i % 5) * .035, p = new THREE.Vector3(C.x + Math.cos(a) * q, FLOOR + .08 + Math.floor(i / 5) * .12, C.z + Math.sin(a) * q); return { t: this.town.add('egg-' + z[i % z.length], p.x, p.y, p.z, { indoor: 1, lit: 1, s: .4, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(a, a * 2, a * 3)) }), p, v: new THREE.Vector3(), w: new THREE.Vector3() }; }); this.awake = 3; }
+  /** 攪動多久 */
+  spin(s: number) { this.stir = s; this.awake = s + 2.5; }
+  update(dt: number) {
+    if (this.awake <= 0) return; this.awake -= dt; this.stir = Math.max(0, this.stir - dt); const n = 2, h = Math.min(dt, .04) / n;
+    for (let s = 0; s < n; s++) {
+      for (const b of this.l) { b.v.y -= 4.2 * h; if (this.stir > 0) { const x = b.p.x - C.x, z = b.p.z - C.z; b.v.x += (-z * 26 + (Math.random() - .5) * 16) * h; b.v.z += (x * 26 + (Math.random() - .5) * 16) * h; if (b.p.y < FLOOR + .14) b.v.y += (5 + Math.random() * 16) * h * 2; } b.v.multiplyScalar(1 - h * (this.stir > 0 ? 1.4 : 3.2)); b.p.addScaledVector(b.v, h); }
+      for (let i = 0; i < this.l.length; i++) for (let j = i + 1; j < this.l.length; j++) { const a = this.l[i], b = this.l[j]; _d.copy(b.p).sub(a.p); const d = _d.length() || .001, m = r * 2 - d; if (m > 0) { _d.multiplyScalar(1 / d); a.p.addScaledVector(_d, -m / 2); b.p.addScaledVector(_d, m / 2); const k = b.v.dot(_d) - a.v.dot(_d); if (k < 0) { a.v.addScaledVector(_d, k * .75); b.v.addScaledVector(_d, -k * .75); a.w.set(_d.z, 0, -_d.x).multiplyScalar(k * 9); } } }
+      for (const b of this.l) { _d.copy(b.p).sub(C); const d = _d.length(), m = R - r; if (d > m) { _d.multiplyScalar(1 / d); b.p.copy(C).addScaledVector(_d, m); const k = b.v.dot(_d); if (k > 0) b.v.addScaledVector(_d, -1.4 * k); } if (b.p.y < FLOOR + r) { b.p.y = FLOOR + r; if (b.v.y < 0) b.v.y *= -.3; b.v.x *= .97; b.v.z *= .97; b.w.set(b.v.z / r, 0, -b.v.x / r); } }
+    }
+    for (const b of this.l) { const w = b.w.length(); if (w > .01) b.t.q!.premultiply(_q.setFromAxisAngle(_d.copy(b.w).multiplyScalar(1 / w), Math.min(.5, w * dt))); b.w.multiplyScalar(1 - dt * 2); b.t.p.copy(b.p); }
+  }
+}
