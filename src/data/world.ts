@@ -5,7 +5,7 @@ export const ZONES: Zone[] = [
   { id: 'fresh', n: '淡水水草展區', en: '水草之森', d: '沉木、莫絲與穿過葉隙的光。', w: 'f', sub: 'soil', temp: 25, tint: '#a9dcc4', deep: '#3f8f7f', wall: 'leaf', floor: 'wood', col: '#6fae7c', light: 1 },
   { id: 'japan', n: '日式金魚錦鯉展區', en: '金魚之庭', d: '石燈籠、太鼓橋與慢慢轉身的金魚。', w: 'f', sub: 'gravel', temp: 21, tint: '#c4e2d6', deep: '#6fa59b', wall: 'shoji', floor: 'tatami', col: '#d96a52', light: 1 },
   { id: 'reef', n: '珊瑚礁展區', en: '暖洋珊瑚', d: '海葵輕輕搖，滿眼都是顏色。', w: 's', sub: 'white', temp: 26, tint: '#8fdcec', deep: '#2f8fc4', wall: 'wave', floor: 'shell', col: '#f0907c', light: 1.05 },
-  { id: 'ocean', n: '大洋展區', en: '黑潮大水槽', d: '鯨鯊從頭頂滑過，鯖魚群捲成一圈銀色。', w: 's', sub: 'white', temp: 24, tint: '#86c4e6', deep: '#235f9c', wall: 'tide', floor: 'check', col: '#3f7fb8', light: .95 },
+  { id: 'ocean', n: '大洋展區', en: '黑潮大水槽', d: '鯨鯊從頭頂滑過，鯖魚群捲成一圈銀色。大魚要大缸，適合慢慢養。', w: 's', sub: 'white', temp: 24, tint: '#86c4e6', deep: '#235f9c', wall: 'tide', floor: 'check', col: '#3f7fb8', light: .95 },
   { id: 'deep', n: '深海展區', en: '微光深海', d: '燈一關，海底的小燈籠就亮了。', w: 's', sub: 'black', temp: 9, tint: '#4b78b4', deep: '#14264c', wall: 'night', floor: 'star', col: '#4f6fc0', light: .55 },
 ];
 export const ZONE = Object.fromEntries(ZONES.map(z => [z.id, z])) as Record<ZoneId, Zone>;

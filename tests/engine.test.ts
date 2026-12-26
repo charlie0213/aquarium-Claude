@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
 import { Save, comfort, doors, hallFit, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
-import { hatch, phantomRate } from '../src/engine/gacha';
+import { hatch, homeLv, phantomRate } from '../src/engine/gacha';
 import { SPECIES, SP } from '../src/data/species';
 import { ACCS, DECORS, GACHA, HATCH, TANKS } from '../src/data/world';
 import fs from 'node:fs';
@@ -24,6 +24,7 @@ describe('開館', () => {
 });
 describe('蛋', () => {
   it('幻之生物不到百分之一，保底有效，十次孵化內一定有驚喜', () => { expect(phantomRate()).toBeLessThan(.01); expect(GACHA.rates.reduce((a, b) => a + b)).toBeCloseTo(1); const p = start(); const n = [0, 0, 0, 0]; let dry = 0, dr = 0; for (let i = 0; i < 6000; i++) { p.s.coins = 100; const r = p.act({ t: 'gacha' }); n[r.t]++; p.s.eggs = []; dry = r.t >= 1 ? 0 : dry + 1; dr = r.t >= 2 ? 0 : dr + 1; expect(dry).toBeLessThan(GACHA.pitySpecial); expect(dr).toBeLessThan(GACHA.pityRare); } expect(n[3] / 6000).toBeLessThan(.01); expect(n[2] / 6000).toBeGreaterThan(.1); let miss = 0; const e = { k: 1, z: 'reef' as const, t: 0 as const, sp: 'clown', got: 0, need: 0 }; for (let i = 0; i < 3000; i++) { const h = hatch(p.s, e, rng); miss = h.up || h.alt || h.twin || h.size ? 0 : miss + 1; expect(miss).toBeLessThan(HATCH.pity); if (h.up) expect(SP[h.sp].t).toBe(1); } });
+  it('剛開館就選大洋，也多半抽得到養得起的生物；升級後大魚恢復正常', () => { const big = (exp: number) => { const p = start(); p.s.zones = ['ocean']; p.s.exp = exp; let n = 0; for (let i = 0; i < 1500; i++) { p.s.coins = 100; const e = p.act({ t: 'gacha' }); void e; const sp = p.s.eggs[0].sp; if (homeLv(SP[sp]) > 3) n++; p.s.eggs = []; } return n / 1500; }; const a = big(30), b = big(expFor(9)); expect(a).toBeLessThan(.25); expect(b).toBeGreaterThan(a); });
   it('只會抽到已開放展區的生物，要陪伴足夠時間才能孵化', () => { const p = start(); p.s.coins = 500; for (let i = 0; i < 5; i++) expect(p.act({ t: 'gacha' }).z).toBe('reef'); const e = p.s.eggs[0]; expect(() => p.act({ t: 'hatch', k: e.k })).toThrow('分鐘'); p.focus(60, { t: 'egg', k: e.k }); expect(p.act({ t: 'hatch', k: e.k }).ks.length).toBeGreaterThan(0); });
 });
 describe('環境', () => {
