@@ -1,7 +1,8 @@
 // Made by Claude — 規則測試：專注、蛋與保底、舒適度、展廳、參觀資料
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
-import { Save, comfort, doors, hallFit, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, expFor, levelOf } from '../src/engine/state';
+import { demoSave } from '../src/game/demo';
+import { Save, comfort, doors, hallFit, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, phantomRate } from '../src/engine/gacha';
 import { SPECIES, SP } from '../src/data/species';
 import { ACCS, DECORS, GACHA, HATCH, TANKS } from '../src/data/world';
@@ -11,6 +12,8 @@ const T0 = Date.UTC(2026, 11, 26, 2); class P { s: Save = newSave(T0, 1); now = 
 const start = () => { const p = new P(); p.act({ t: 'profile', name: '小海', intro: true }); p.focus(1, { t: 'tank', k: 2 }); const g = p.act({ t: 'gacha' }); p.act({ t: 'hatch', k: g.k }); p.act({ t: 'tut', step: 99 }); p.act({ t: 'zone', id: 'reef' }); return p; };
 describe('資料', () => {
   it('每種生物都有模型、環境建議、配件與異色款', () => { const ids = new Set(JSON.parse(fs.readFileSync('public/models/manifest-fish.json', 'utf8')).map((x: any) => x.id)); for (const s of SPECIES) { expect(ids.has(s.id), s.id).toBe(true); expect(ids.has(s.id + '-alt'), s.id).toBe(!!s.alt); expect(s.T[0]).toBeLessThan(s.T[1]); expect(ACCS[s.acc], s.acc).toBeTruthy(); expect(s.fact.length).toBeGreaterThan(12); expect(SPECIES.filter(x => x.id === s.id)).toHaveLength(1); } });
+  it('魚缸要配得上體型：每種生物都有家，大魚只能住大水槽', () => { for (const p of SPECIES) { const h = homesOf(p); expect(h.length, p.id).toBeGreaterThan(0); for (const k of h) expect(TANKS[k].iw, p.id).toBeGreaterThanOrEqual(p.len * 2.5); expect(h.some(k => TANKS[k].cap >= weight(p) * p.pal), p.id).toBe(true); } const of = (id: string) => homesOf(SPECIES.find(p => p.id === id)!); expect(of('whaleshark')).toEqual(['kuro']); expect(of('manta')).toEqual(['mega', 'kuro']); expect(of('neon')).not.toContain('nano'); expect(of('sandtiger')[0]).toBe('giant'); expect(of('kohaku')[0]).toBe('pond'); });
+  it('標題展示館裡的生物也都住在合適的缸', () => { const s = demoSave(); for (const f of s.fish) expect(homesOf(SPECIES.find(p => p.id === f.sp)!), f.sp).toContain(s.tanks.find(t => t.k === f.tank)!.kind); });
   it('每種生物喜歡的東西在同水質的商店裡都找得到，而且至少有一種缸放得下', () => { for (const s of SPECIES) { for (const g of s.like) if (g !== 'open' && g !== 'dark') expect(DECORS.some(d => d.tags.includes(g) && (d.w === 'b' || d.w === s.w)), s.id + g).toBe(true); const t = Object.values(TANKS).filter(t => t.room >= s.room && t.cap >= weight(s) * s.pal); expect(t.length, s.id).toBeGreaterThan(0); expect(s.T[0] >= 1 && s.T[1] <= 32).toBe(true); } });
   it('造景與魚缸都有模型', () => { for (const d of DECORS) expect(fs.existsSync(`public/models/scene/d-${d.id}-Claude.glb`), d.id).toBe(true); for (const k of Object.keys(TANKS)) expect(fs.existsSync(`public/models/scene/tank-${k}-Claude.glb`)).toBe(true); for (const a of Object.keys(ACCS)) expect(fs.existsSync(`public/models/scene/a-${a}-Claude.glb`), a).toBe(true); });
 });

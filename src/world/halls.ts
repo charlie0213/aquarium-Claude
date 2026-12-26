@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { hallMat } from '../gfx/toon';
 import { floorTex, wallTex } from './paper';
-import { Door, Rect, Room, doors, rooms, touch } from '../engine/state';
+import { Door, Rect, Room, doors, roomAt, rooms, tankRect, touch } from '../engine/state';
 import type { Save } from '../engine/state';
-import { ZONE } from '../data/world';
+import { TANKS, TankKind, ZONE } from '../data/world';
 export const WALL_H = 3.05; const T = .07, ARCH = 1.62;
 type V = [number, number, number];
 class Geo { p: number[] = []; n: number[] = []; u: number[] = []; c: number[] = []; i: number[] = [];
@@ -15,16 +15,16 @@ interface Side { cut: { value: number }; to: number; nx: number; nz: number; sha
 /** 正門（大廳西側）與北側的海景窗 */
 export const GATE = { x: 0, z0: 2, z1: 4 }, BAY = { x0: 3.4, x1: 6.6, y0: .62, y1: 2.02 };
 export class Halls {
-  root = new THREE.Group(); rs: Room[] = []; ds: Door[] = []; private sides: Side[] = []; private ceil: THREE.Mesh[] = []; private key = ''; private trash: (() => void)[] = []; bounds: Rect = { x: 0, z: 0, w: 10, d: 7 };
+  root = new THREE.Group(); rs: Room[] = []; ds: Door[] = []; private sides: Side[] = []; private ceil: THREE.Mesh[] = []; /** 挑高的展廳：天花板的高度 */ private up = new Map<number, number>(); private key = ''; private trash: (() => void)[] = []; bounds: Rect = { x: 0, z: 0, w: 10, d: 7 };
   constructor() { this.root.matrixAutoUpdate = false; }
   /** 版面有變才重建 */
-  sync(s: Pick<Save, 'halls' | 'lobby'>) {
-    const rs = rooms(s), key = JSON.stringify(rs); if (key === this.key) return false; this.key = key; this.rs = rs; this.ds = doors(rs); for (const f of this.trash) f(); this.trash = []; this.root.clear(); this.sides = []; this.ceil = []; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of rs) { x0 = Math.min(x0, r.x); z0 = Math.min(z0, r.z); x1 = Math.max(x1, r.x + r.w); z1 = Math.max(z1, r.z + r.d); } this.bounds = { x: x0, z: z0, w: x1 - x0, d: z1 - z0 }; for (const r of rs) this.room(r); return true;
+  sync(s: Pick<Save, 'halls' | 'lobby'> & { tanks: { kind: TankKind; x: number; z: number; r: number }[] }) {
+    const rs = rooms(s); /* 有高水槽的展廳跟著挑高 */ this.up.clear(); for (const t of s.tanks) { const q = tankRect(t), r = roomAt(s, q.x + q.w / 2, q.z + q.d / 2), top = TANKS[t.kind].base + TANKS[t.kind].ih; if (r && top > WALL_H - .45) this.up.set(r.k, Math.max(this.up.get(r.k) ?? 0, Math.ceil((top + 1.1) * 2) / 2)); } const key = JSON.stringify([rs, [...this.up]]); if (key === this.key) return false; this.key = key; this.rs = rs; this.ds = doors(rs); for (const f of this.trash) f(); this.trash = []; this.root.clear(); this.sides = []; this.ceil = []; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const r of rs) { x0 = Math.min(x0, r.x); z0 = Math.min(z0, r.z); x1 = Math.max(x1, r.x + r.w); z1 = Math.max(z1, r.z + r.d); } this.bounds = { x: x0, z: z0, w: x1 - x0, d: z1 - z0 }; for (const r of rs) this.room(r); return true;
   }
   private add(g: Geo, m: THREE.Material, o: { recv?: boolean; order?: number } = {}) { if (!g.i.length) return null; const q = new THREE.Mesh(g.make(), m); q.receiveShadow = o.recv !== false; q.matrixAutoUpdate = false; if (o.order) q.renderOrder = o.order; this.root.add(q); this.trash.push(() => { q.geometry.dispose(); m.dispose(); }); return q; }
   private room(r: Room) {
     const F = new Geo(), k = .5, a = r.x, b = r.z, c = r.x + r.w, d = r.z + r.d; F.quad([a, 0, d], [c, 0, d], [c, 0, b], [a, 0, b], [[a * k, -d * k], [c * k, -d * k], [c * k, -b * k], [a * k, -b * k]], r.ready ? '#ffffff' : '#c9c2b8'); this.add(F, hallMat({ map: floorTex(r.ready ? r.floor : 'stone'), gloss: ['shell', 'check', 'mint'].includes(r.floor) ? .28 : r.floor === 'wood' ? .14 : 0 }));
-    const C = new Geo(); C.quad([a, WALL_H, b], [c, WALL_H, b], [c, WALL_H, d], [a, WALL_H, d], [[0, 0], [1, 0], [1, 1], [0, 1]], '#f4ecdf'); { const q = this.add(C, hallMat({ color: '#ffffff' })); if (q) { (q.material as any).emissive?.set('#8d8474'); this.ceil.push(q); } } const acc = r.zone ? ZONE[r.zone].col : '#e08f6c';
+    const C = new Geo(); const top = this.up.get(r.k) ?? WALL_H; C.quad([a, top, b], [c, top, b], [c, top, d], [a, top, d], [[0, 0], [1, 0], [1, 1], [0, 1]], '#f4ecdf'); { const q = this.add(C, hallMat({ color: '#ffffff' })); if (q) { (q.material as any).emissive?.set('#8d8474'); this.ceil.push(q); } if (top > WALL_H) this.upper(r, top); } const acc = r.zone ? ZONE[r.zone].col : '#e08f6c';
     // 四面牆：軸向、牆的位置、朝屋內的方向
     for (const [ax, at, dir] of [['x', b, 1], ['x', d, -1], ['z', a, 1], ['z', c, -1]] as ['x' | 'z', number, 1 | -1][]) {
       const lo = ax === 'x' ? a : b, hi = ax === 'x' ? c : d, gaps: [number, number, 'door' | 'bay'][] = this.ds.filter(q => (q.a === r.k || q.b === r.k) && q.ax === ax && q.at === at).map(q => [q.from, q.from + q.len, 'door']); const others = this.rs.filter(q => q.k !== r.k).map(q => { const t = touch(r, q); if (t && t.ax === ax && t.at === at) return ax === 'x' ? [Math.max(lo, q.x), Math.min(hi, q.x + q.w)] : [Math.max(lo, q.z), Math.min(hi, q.z + q.d)]; return null; }).filter(Boolean) as [number, number][];
@@ -33,6 +33,12 @@ export class Halls {
       const cutAt = new Set([lo, hi]); for (const o of others) { cutAt.add(o[0]); cutAt.add(o[1]); } const ks = [...cutAt].sort((p, q) => p - q);
       for (let i = 0; i + 1 < ks.length; i++) { const p = ks[i], q = ks[i + 1]; if (q - p < .01) continue; const shared = others.some(o => o[0] <= p + .01 && o[1] >= q - .01); this.wall(r, ax, at, dir, p, q, gaps.filter(g => g[0] < q && g[1] > p), shared, acc, p === lo, q === hi); }
     }
+  }
+  /** 挑高的上半部牆面：只在走路時看得到，從外面看也是一棟高高的館 */
+  private upper(r: Room, top: number) {
+    const a = r.x + T, b = r.z + T, c = r.x + r.w - T, d = r.z + r.d - T, y = WALL_H, P = new Geo(), B = new Geo(), u = (s: number, h: number): [number, number] => [s * .5, h * .5], L = r.zone ? ZONE[r.zone].col : '#e08f6c'; const W = (p: [number, number], q: [number, number]) => { const n = Math.hypot(q[0] - p[0], q[1] - p[1]); P.quad([p[0], y, p[1]], [q[0], y, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], [u(0, y), u(n, y), u(n, top), u(0, top)]); };
+    W([a, b], [c, b]); W([c, d], [a, d]); W([a, d], [a, b]); W([c, b], [c, d]); const e = .015; for (const [p, q] of [[[r.x - e, r.z + r.d + e], [r.x + r.w + e, r.z + r.d + e]], [[r.x + r.w + e, r.z - e], [r.x - e, r.z - e]], [[r.x - e, r.z - e], [r.x - e, r.z + r.d + e]], [[r.x + r.w + e, r.z + r.d + e], [r.x + r.w + e, r.z - e]]]) B.quad([p[0], y, p[1]], [q[0], y, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], [[0, 0], [1, 0], [1, 1], [0, 1]], '#f6efe4');
+    for (const [h, t, col] of [[y - .02, .1, L], [y + .08, .05, '#fbf4e8'], [top - .3, .3, '#fbf4e8']] as const) { B.box(a, h, b, c, h + t, b + .06, col); B.box(a, h, d - .06, c, h + t, d, col); B.box(a, h, b, a + .06, h + t, d, col); B.box(c - .06, h, b, c, h + t, d, col); } B.box(r.x - .14, top, r.z - .14, r.x + r.w + .14, top + .16, r.z + r.d + .14, '#6fa9b8'); for (const q of [this.add(P, hallMat({ map: wallTex(r.wall) })), this.add(B, hallMat({}))]) if (q) this.ceil.push(q);
   }
   private wall(r: Room, ax: 'x' | 'z', at: number, dir: 1 | -1, lo: number, hi: number, gaps: [number, number, 'door' | 'bay'][], shared: boolean, acc: string, e0: boolean, e1: boolean) {
     const cut = { value: WALL_H }, P = new Geo(), B = new Geo(), I = at + dir * T, O = shared ? at : at - dir * T; const V3 = (s: number, y: number, t: number): V => ax === 'x' ? [s, y, t] : [t, y, s]; const flip = (ax === 'x') === (dir === 1); const face = (G: Geo, s0: number, s1: number, y0: [number, number], y1: number, t: number, inner: boolean, col?: string) => { const f = inner === flip, u = (s: number, y: number): [number, number] => [s * .5, y * .5]; const A = V3(s0, y0[0], t), Bq = V3(s1, y0[1], t), Cq = V3(s1, y1, t), Dq = V3(s0, y1, t); if (f) G.quad(A, Bq, Cq, Dq, [u(s0, y0[0]), u(s1, y0[1]), u(s1, y1), u(s0, y1)], col); else G.quad(Bq, A, Dq, Cq, [u(s1, y0[1]), u(s0, y0[0]), u(s0, y1), u(s1, y1)], col); };

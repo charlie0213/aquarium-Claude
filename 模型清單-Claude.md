@@ -4,7 +4,7 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 
 修改後重新產生：`npm run models:fish`（後面可接代號，例如 `-- betta,manta`）、`npm run models:scene`、`npm run models:humans`。
 
-## 生物（112 種，148 個模型，含異色款）
+## 生物（112 種，155 個模型，含異色款）
 
 「面數」是最近距離的版本；每隻另有三個較簡化的版本，依畫面上的大小自動切換。水溫有 * 的是參考值，沒有查到該物種的專屬數據。
 
@@ -145,9 +145,9 @@ Made by Claude。3D 模型都由 `tools/models/` 的程式產生，再壓縮成 
 | 雪人蟹 | *Kiwa hirsuta* | 稀有 | 3–12°C* |  | yeticrab-Claude.glb | 31568 |
 | 正櫻蝦 | *Lucensosergia lucens* | 特別 | 8–18°C* |  | sakuraebi-Claude.glb | 31784 |
 
-## 造景、魚缸、館內設備（121 個，`public/models/scene/`）
+## 造景、魚缸、館內設備（123 個，`public/models/scene/`）
 
-`d-vallis`、`d-sword`、`d-anubias`、`d-fern`、`d-rotala`、`d-mossball`、`d-mosslog`、`d-carpet`、`d-lily`、`d-duckweed`、`d-drift`、`d-stump`、`d-leaves`、`d-dragonstone`、`d-pebbles`、`d-stonearch`、`d-potcave`、`d-island`、`d-lantern`、`d-bridge`、`d-torii`、`d-watermill`、`d-cascade`、`d-bamboo`、`d-momiji`、`d-staghorn`、`d-tablecoral`、`d-brain`、`d-softcoral`、`d-mushroom`、`d-anemone`、`d-gorgonian`、`d-tubesponge`、`d-seagrass`、`d-kelp`、`d-liverock`、`d-conch`、`d-shells`、`d-clam`、`d-glasssponge`、`d-vent`、`d-tubeworm`、`d-whalebone`、`d-wreck`、`d-anchor`、`d-chest`、`d-submarine`、`d-diver`、`d-castle`、`d-duck`、`d-kittystatue`、`tank-cube`、`tank-bowl`、`tank-long`、`tank-column`、`tank-pond`、`tank-pano`、`tank-tunnel`、`egg-fresh`、`eggc-fresh`、`egg-japan`、`eggc-japan`、`egg-reef`、`eggc-reef`、`egg-deep`、`eggc-deep`、`egg-gold`、`eggc-gold`、`e-gacha`、`e-gacha-knob`、`e-capsule-top`、`e-incubator`、`e-booth`、`e-curtain`、`e-desk`、`e-jar`、`e-coin`、`e-platform`、`e-feedtin`、`e-flake`、`e-sponge`、`p-bench`、`p-plantpot`、`p-signboard`、`p-floorlamp`、`p-beanbag`、`p-catbed`、`p-telescope`、`p-plushies`、`a-bow`、`a-lamp`、`a-cap`、`a-leaf`、`a-halo`、`a-crown`、`a-flower`、`a-dragon`、`a-scarf`、`a-glasses`、`a-sunglass`、`a-goggle`、`a-hachimaki`、`a-strawhat`、`a-beard`、`a-helmet`、`a-onsen`、`a-nurse`、`a-fan`、`a-tie`、`a-champ`、`a-ribbon`、`a-earmuff`、`a-bib`、`a-panda`、`tank-giant`、`egg-ocean`、`eggc-ocean`、`tank-nano`、`tank-mega`、`e-stool`、`d-mudflat`
+`d-vallis`、`d-sword`、`d-anubias`、`d-fern`、`d-rotala`、`d-mossball`、`d-mosslog`、`d-carpet`、`d-lily`、`d-duckweed`、`d-drift`、`d-stump`、`d-leaves`、`d-dragonstone`、`d-pebbles`、`d-stonearch`、`d-potcave`、`d-island`、`d-lantern`、`d-bridge`、`d-torii`、`d-watermill`、`d-cascade`、`d-bamboo`、`d-momiji`、`d-staghorn`、`d-tablecoral`、`d-brain`、`d-softcoral`、`d-mushroom`、`d-anemone`、`d-gorgonian`、`d-tubesponge`、`d-seagrass`、`d-kelp`、`d-liverock`、`d-conch`、`d-shells`、`d-clam`、`d-glasssponge`、`d-vent`、`d-tubeworm`、`d-whalebone`、`d-wreck`、`d-anchor`、`d-chest`、`d-submarine`、`d-diver`、`d-castle`、`d-duck`、`d-kittystatue`、`tank-cube`、`tank-bowl`、`tank-long`、`tank-column`、`tank-pond`、`tank-pano`、`tank-tunnel`、`egg-fresh`、`eggc-fresh`、`egg-japan`、`eggc-japan`、`egg-reef`、`eggc-reef`、`egg-deep`、`eggc-deep`、`egg-gold`、`eggc-gold`、`e-gacha`、`e-gacha-knob`、`e-capsule-top`、`e-incubator`、`e-booth`、`e-curtain`、`e-desk`、`e-jar`、`e-coin`、`e-platform`、`e-feedtin`、`e-flake`、`e-sponge`、`p-bench`、`p-plantpot`、`p-signboard`、`p-floorlamp`、`p-beanbag`、`p-catbed`、`p-telescope`、`p-plushies`、`a-bow`、`a-lamp`、`a-cap`、`a-leaf`、`a-halo`、`a-crown`、`a-flower`、`a-dragon`、`a-scarf`、`a-glasses`、`a-sunglass`、`a-goggle`、`a-hachimaki`、`a-strawhat`、`a-beard`、`a-helmet`、`a-onsen`、`a-nurse`、`a-fan`、`a-tie`、`a-champ`、`a-ribbon`、`a-earmuff`、`a-bib`、`a-panda`、`tank-giant`、`egg-ocean`、`eggc-ocean`、`tank-nano`、`tank-mega`、`e-stool`、`d-mudflat`、`tank-tower`、`tank-kuro`
 
 ## 館外港邊（`harbor/`）
 

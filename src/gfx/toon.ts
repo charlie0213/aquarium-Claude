@@ -196,7 +196,10 @@ void swim(inout vec3 p, inout vec3 n){
   } else if (md == 8) { /* 划水：前後腳划動，尾巴左右擺 */
     if (kd >= 2) { p.y += am * w * .3 * sin(ph + (p.z < 0. ? 1.6 : 0.)); p.z += am * w * .14 * cos(ph + (p.z < 0. ? 1.6 : 0.)); if (k > 0. && p.z > 0. && kd == 2) p.y += k * w * (.3 + .14 * sin(t * 10.)); } else if (kd == 1) p.x += (am * .2 * sin(ph - s * 4.) + iA.z * .3 + .02 * sin(t)) * w; p.x += iA.z * (s - .4) * abs(s - .4) * .5;
   } else if (md == 9) { /* 花園鰻：身體隨水流搖 */
-    float h = clamp(p.y, 0., 1.); p.x += h * h * .13 * sin(t * .9 + h * 1.4) ; p.z += h * h * .09 * sin(t * .7 + 1.); }
+    float h = clamp(p.y, 0., 1.); p.x += h * h * .13 * sin(t * .9 + h * 1.4) ; p.z += h * h * .09 * sin(t * .7 + 1.);
+  } else if (md == 10) { /* 鯨豚：身體與水平的尾鰭上下擺動；轉彎值是弓背的程度，招式值讓胸鰭往外張開 */
+    float len = aLen, e = .02, a = fwave(s, len), b = fwave(s + e, len); p.y += a; n.z += n.y * (b - a) / (e * len); if (kd == 1 && s > .9) p.y -= w * abs(p.x) * iA.y * .5 * cos(ph - 5.2);
+    if (kd >= 2) { float f = sin(ph * .5 + sd * .3) * .12 * iA.y + k; p.y += w * w * f * .3; p.z += w * k * .06; } }
 }
 `;
 const FISH_HEAD = 'attribute float aLen;\n' + FISH_V;

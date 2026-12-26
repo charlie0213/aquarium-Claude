@@ -1,6 +1,6 @@
 // Made by Claude — 進度存取：訪客存在這台裝置，登入後由雲端結算；兩者使用同一套規則
 import { Act, RuleError, applyOnce, importSave } from '../engine/rules';
-import { Save, newSave } from '../engine/state';
+import { Save, newSave, tidy } from '../engine/state';
 import { cloud } from './cloud';
 
 const KEY = 'aquarium-claude/guest', QKEY = 'aquarium-claude/queue/', CKEY = 'aquarium-claude/cache/';
@@ -14,7 +14,7 @@ export type Status = 'guest' | 'ok' | 'saving' | 'offline';
 export class Store {
   s: Save; mode: 'guest' | 'cloud' = 'guest'; ver = 0; skew = 0; queue: Item[] = []; status: Status = 'guest'; on: (() => void)[] = []; onStatus: () => void = () => { }; onDropped: (m: string) => void = () => { }; private sending: Promise<void> | null = null; private wait = 0; uid = ''; fresh = false;
   constructor() { const g = Store.guest(); this.s = g ?? newSave(Date.now(), Math.floor(rnd() * 1e9), tzNow()); this.fresh = !g; }
-  static guest(): Save | null { try { const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch { return null; } }
+  static guest(): Save | null { try { const t = localStorage.getItem(KEY); return t ? tidy(JSON.parse(t)) : null; } catch { return null; } }
   now() { return Date.now() + this.skew; }
   private keep() { try { if (this.mode === 'guest') localStorage.setItem(KEY, JSON.stringify(this.s)); else { localStorage.setItem(CKEY + this.uid, JSON.stringify({ s: this.s, v: this.ver })); localStorage.setItem(QKEY + this.uid, JSON.stringify(this.queue)); } } catch { /* 儲存空間不足時仍可繼續遊玩 */ } }
   private emit() { this.keep(); for (const f of this.on) f(); } private stat(s: Status) { if (s !== this.status) { this.status = s; this.onStatus(); } }

@@ -20,7 +20,7 @@ export const QUESTS: Quest[] = [
   { n: '兩座展區', d: '開放兩個不同的展區。', goal: 2, p: s => s.zones.length, coins: 150, mats: 40 },
   { n: '五星級的家', d: '讓三隻生物的家達到五顆星。', goal: 3, p: s => five(s, 5), coins: 200, mats: 40 },
   { n: '寬闊的海', d: '累積專注 500 分鐘，再拿一張展區券。', goal: 500, p: s => s.stats.min, coins: 200, mats: 60, tix: 1 },
-  { n: '全景水槽', d: '蓋好全景大水槽、海底隧道或巨型大洋槽。', goal: 1, p: s => built(s).filter(t => ['pano', 'tunnel', 'giant', 'mega'].includes(t.kind)).length, coins: 300, mats: 80 },
+  { n: '全景水槽', d: '蓋好全景大水槽、通天圓塔、海底隧道或更大的水槽。', goal: 1, p: s => built(s).filter(t => ['pano', 'tower', 'tunnel', 'giant', 'mega', 'kuro'].includes(t.kind)).length, coins: 300, mats: 80 },
   { n: '海洋博士', d: '認識 25 種生物。', goal: 25, p: s => Object.keys(s.dex).length, coins: 300, mats: 80, get: { submarine: 1 } },
   { n: '最後一片海', d: '累積專注 1000 分鐘，拿到最後一張展區券。', goal: 1000, p: s => s.stats.min, coins: 300, mats: 100, tix: 1 },
   { n: '泡泡水族館', d: '認識 45 種生物，成為海港鎮的驕傲。', goal: 45, p: s => Object.keys(s.dex).length, coins: 600, mats: 150, get: { kittystatue: 2 } },

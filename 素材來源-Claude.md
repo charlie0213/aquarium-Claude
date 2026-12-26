@@ -26,6 +26,10 @@ Made by Claude
 
 「幻之生物」是虛構的，在遊戲與模型清單裡都有標明。造型為了可愛和看得清楚有簡化，遊戲裡的大小比例也不是真實比例。
 
+## 外海的野生動物
+
+鯨魚的動作（躍身擊浪、噴氣、舉尾下潛、浮窺）參考 [NOAA Stellwagen Bank](https://stellwagen.noaa.gov/visit/whalewatching/whale-behaviors.html)；飛魚參考 [Live Science](https://www.livescience.com/flying-fish.html)、[National Geographic](https://www.nationalgeographic.com/animals/fish/facts/flying-fish)。出現的頻率和距離是為了好看而訂的，不是真實的生態。
+
 ## 放到主畫面的教學
 
 步驟參考 [MacRumors](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/)、[Tuckii](https://tuckii.app/blog/add-website-to-home-screen)、[Chrome for Developers](https://developer.chrome.com/blog/how_chrome_helps_users_install_the_apps_they_value?hl=zh-tw)、[gHacks](https://www.ghacks.net/2023/07/17/google-chrome-for-ios-now-lets-you-add-web-apps-to-your-home-screen/)、[BrowserHow](https://browserhow.com/how-to-add-site-on-home-screen-on-samsung-internet)。iPhone 主畫面版與瀏覽器的進度分開存，見 [WebKit 181849](https://bugs.webkit.org/show_bug.cgi?id=181849)。各家瀏覽器改版後，文字和位置可能會變。

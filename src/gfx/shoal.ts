@@ -4,7 +4,7 @@ import { FishModel, fishModel, fishReady } from './assets';
 import { fishMat, lineMat } from './toon';
 /** 每一隻要傳給顯示卡的資料 */
 export interface Pose { /** 擺尾的相位、幅度、轉彎彎度、展鰭 */ ph: number; amp: number; bend: number; fl: number; /** 招式強度、發光 */ k: number; glow: number; seed: number }
-export const MODE_NO: Record<string, number> = { fish: 0, jelly: 1, ray: 2, upright: 3, crawl: 4, mola: 5, slow: 6, squid: 7, paddle: 8, root: 9 };
+export const MODE_NO: Record<string, number> = { fish: 0, jelly: 1, ray: 2, upright: 3, crawl: 4, mola: 5, slow: 6, squid: 7, paddle: 8, root: 9, whale: 10 };
 class Bat {
   cap = 0; n = 0; m!: THREE.InstancedBufferAttribute; a!: THREE.InstancedBufferAttribute; b!: THREE.InstancedBufferAttribute; q!: THREE.InstancedBufferAttribute; meshes: THREE.InstancedMesh[] = [];
   constructor(private root: THREE.Object3D, private L: FishModel['lods'][0]) { this.grow(8); }

@@ -8,10 +8,10 @@ export interface Rock { x: number; z: number; r: number; top: number; y: number 
 const SOFT = new Set(['plant', 'float', 'moss', 'grass', 'anemone', 'leaf']);
 const HARD = (id: string) => !DECOR[id].tags.some(t => t === 'float' || t === 'plant' && !['mosslog', 'mossball'].includes(id) || t === 'grass') && !['leaves', 'pebbles', 'shells', 'carpet', 'anemone'].includes(id);
 /** 沙最高有多厚 */
-export const sandMax = (kind: TankKind) => Math.min(.42, TANKS[kind].ih * .36);
+export const sandMax = (kind: TankKind) => Math.max(Math.min(.42, TANKS[kind].ih * .36), TANKS[kind].ih * .1);
 export class Tank_ {
   w: number; h: number; d: number; round: boolean; tube: boolean; sand = new Float32Array(SX * SZ); max: number; sandTop = 0; solid: Rock[] = []; perch: Rock[] = [];
-  constructor(public kind: TankKind) { const a = TANKS[kind]; this.w = a.iw; this.h = a.ih * .94; this.d = a.id; this.round = !!a.round; this.tube = kind === 'tunnel'; this.max = sandMax(kind); }
+  constructor(public kind: TankKind) { const a = TANKS[kind]; this.w = a.iw; this.h = Math.max(a.ih * .94, a.ih - .14); this.d = a.id; this.round = !!a.round; this.tube = kind === 'tunnel'; this.max = sandMax(kind); }
   setSand(t: string) { const a = unsand(t); for (let i = 0; i < a.length; i++) this.sand[i] = a[i] * this.max; let s = 0; for (const v of this.sand) s += v; this.sandTop = s / this.sand.length; }
   setDecor(l: Dec[]) { this.solid = []; this.perch = []; for (const d of l) { const D = DECOR[d.id]; if (!D) continue; const q = { x: d.x, z: d.z, r: D.r * d.s, top: d.y + D.h * d.s, y: d.y }; if (HARD(d.id)) this.solid.push(q); if (!D.tags.includes('float')) this.perch.push(q); } }
   /** 沙面高度 */

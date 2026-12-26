@@ -75,8 +75,21 @@ export const heartOf = (love: number) => { let h = 0; while (h < 5 && love >= HE
 export const weight = (sp: Species) => Math.max(1, Math.round(sp.len * 5));
 export const fishIn = (s: Pick<Save, 'fish'>, k: number) => s.fish.filter(f => f.tank === k);
 export const loadOf = (s: Pick<Save, 'fish'>, k: number) => fishIn(s, k).reduce((n, f) => n + weight(SP[f.sp]), 0);
+/** 大洋裡一直游、需要特別多空間的生物；數字是空間的倍數 */
+const ROAM: Record<string, number> = { whaleshark: 1.1, manta: 1.2, hammerhead: 1.5, tuna: 1.5, mahi: 1.5, trevally: 1.5, eagleray: 1.5, mola: 1.5, mackerel: 1.5, sardine: 1.5 };
+/** 身體比較高、或直立著游的生物：身高是身長的幾倍 */
+const TALL: Record<string, number> = { angel: 2, discus: 1.27, moorish: 1.67, mola: 1.85, seahorse: 1.38, oarfish: 1.4, combjelly: 1.24, moonjelly: 1 };
+/** 這種生物要能自由游動，水至少要多寬、多深（前後）、多高 */
+export const swimRoom = (p: Species): { w: number; d: number; h: number } => { const L = p.len, k = ROAM[p.id] ?? 1, [w, d] = p.way === 'cruise' || p.way === 'school' ? [5.5, 2.8] : p.way === 'swim' ? [4.2, 2] : p.way === 'drift' ? [3, 2] : p.way === 'root' ? [2.5, 1.6] : L >= .7 ? [4.8, 2.4] : [3.2, 1.8]; return { w: L * w * k, d: L * d * k, h: L * (TALL[p.id] ?? .5) * 1.4 }; };
+/** 缸的大小配不配得上牠的體型 */
+export const roomy = (p: Species, k: TankKind) => { const t = TANKS[k], n = swimRoom(p); /* 玻璃罐只給小蝦、小蟹和小螺 */ if (k === 'nano' && !['crawl', 'slow', 'paddle'].includes(p.mode)) return false; /* 淺水池：海水的只適合貼著底的生物，和能摸摸的牛鼻魟 */ if (k === 'pond' && p.w === 's' && p.way !== 'bottom' && p.way !== 'climb' && p.id !== 'cownose') return false;
+  return t.room >= p.room && t.iw >= n.w - 1e-6 && t.id * (k === 'tunnel' ? .72 : 1) >= n.d - 1e-6 && t.ih >= n.h - 1e-6; };
+/** 住得下的缸，由小到大 */
+export const homesOf = (p: Species): TankKind[] => (Object.keys(TANKS) as TankKind[]).filter(k => roomy(p, k)).sort((a, b) => TANKS[a].iw * TANKS[a].id * TANKS[a].ih - TANKS[b].iw * TANKS[b].id * TANKS[b].ih);
+/** 整理舊進度：缸不見了，或體型配不上這個缸的生物，先回保育區等合適的家 */
+export const tidy = (s: Save): Save => { for (const f of s.fish) if (f.tank !== null) { const t = s.tanks.find(t => t.k === f.tank); if (!t || !SP[f.sp] || !roomy(SP[f.sp], t.kind)) f.tank = null; } return s; };
 /** 能不能住進這個缸：淡水鹹水與缸的大小是必要條件 */
-export function homeFit(s: Save, sp: Species, t: Tank, but = -1): string { if (t.got < t.need) return '這個缸還沒完工'; if (sp.w !== t.w) return sp.w === 'f' ? '牠是淡水生物' : '牠是海水生物'; if (sp.room > TANKS[t.kind].room) return sp.room === 3 ? '牠需要水池、全景大水槽，或更大的缸' : '牠需要更寬的缸'; const mx = TANKS[t.kind].max; if (mx && sp.len > mx) return '這個罐子太小，只適合小蝦、小螺和迷你魚'; const n = fishIn(s, t.k).filter(f => f.k !== but).reduce((a, f) => a + weight(SP[f.sp]), 0); return n + weight(sp) > TANKS[t.kind].cap ? '這個缸住滿了' : ''; }
+export function homeFit(s: Save, sp: Species, t: Tank, but = -1): string { if (t.got < t.need) return '這個缸還沒完工'; if (sp.w !== t.w) return sp.w === 'f' ? '牠是淡水生物' : '牠是海水生物'; if (!roomy(sp, t.kind)) return `太小了，游不開。牠至少要住「${TANKS[homesOf(sp)[0]].n}」`; const n = fishIn(s, t.k).filter(f => f.k !== but).reduce((a, f) => a + weight(SP[f.sp]), 0); return n + weight(sp) > TANKS[t.kind].cap ? '這個缸住滿了' : ''; }
 export const tagsOf = (t: Tank): Set<Tag> => { const o = new Set<Tag>(); for (const d of t.dec) for (const g of DECOR[d.id]?.tags ?? []) o.add(g); if (t.dec.length <= TANKS[t.kind].dec * .45) o.add('open'); if (t.dim) o.add('dark'); return o; };
 export interface Comfort { temp: boolean; sub: boolean; like: Tag[]; miss: Tag[]; pal: boolean; mature: boolean; n: number }
 /** 舒適度：五顆星。只會帶來好處，沒有滿也不會生病 */
