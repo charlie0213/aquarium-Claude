@@ -265,19 +265,19 @@ export function lineMat(town = false, fade = false, fish = false): THREE.Materia
 }
 export function setLeafColors(c: { leaf: string; grass: string; sakura: string; maple: string; water: string; ginkgo: string }, t = 1) { const v = U.uCls.value; ([c.leaf, c.grass, c.sakura, c.maple, c.water, c.ginkgo]).forEach((h, i) => v[i + 1].lerp(new THREE.Color(h), t)); }
 /** 島的地形：依離岸多遠畫出草地、乾沙與濕沙，四季有落花、小花、落葉與積雪 */
-export function isleMat(tex: { value: THREE.Texture | null }, q: { value: THREE.Vector4 }, gr: { k: { value: number }; map: { value: THREE.Texture | null } }): THREE.Material {
-  const m = patch(new THREE.MeshToonMaterial({ vertexColors: true }), false), base = m.onBeforeCompile, c = { uSand: { value: new THREE.Color('#f3e2bf') }, uSand2: { value: new THREE.Color('#c8ab7c') } };
+export function isleMat(tex: { value: THREE.Texture | null }, q: { value: THREE.Vector4 }, gr: { k: { value: number }; map: { value: THREE.Texture | null }; sand: { value: THREE.Color }; sand2: { value: THREE.Color } }): THREE.Material {
+  const m = patch(new THREE.MeshToonMaterial({ vertexColors: true }), false), base = m.onBeforeCompile, c = { uSand: gr.sand, uSand2: gr.sand2 };
   m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); Object.assign(sh.uniforms, c, { uIsle: tex, uIQ: q, uGk: gr.k, uGm: gr.map }); sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform sampler2D uIsle, uGm; uniform float uGk; uniform vec4 uIQ; uniform vec3 uSand, uSand2, uCls[7];
 ${LITTER}
 void main() {`).replace('#include <normal_fragment_maps>', `{ vec2 g = vWP.xz; float e = texture(uIsle, (g - uIQ.xy) * uIQ.zw).r; vec4 a = texture(uN3, vec3(g * .035, .2)), b = texture(uN3, vec3(mat2(.8, .6, -.6, .8) * g * .083, .7)), f = texture(uN3, vec3(g * .45, .4)); float m = a.b * .65 + b.b * .35, sf = 1. - smoothstep(.02, .12, fwidth(g.x) + fwidth(g.y));
-    float gr = 1. - smoothstep(-.07, .07, e - 1.9 + (b.b - .5) * 1.1 + (f.b - .5) * .45);
+    float ice = step(2.5, uGk), sn = max(uSnow, ice); float gr = 1. - smoothstep(-.07, .07, e - 1.9 + (b.b - .5) * 1.1 + (f.b - .5) * .45);
     vec3 G = uCls[2] * mix(vec3(.8, .89, .8), vec3(1.07, 1.03, .92), smoothstep(.3, .7, m)) * (1. + (f.b - .5) * .16); float pt = smoothstep(.46, .74, texture(uN3, vec3(g * .055, .85)).b);
     if (uSeas.x > .02) { vec4 l = litter(g, 7., .01 + .16 * pt, .24); G = mix(G, mix(vec3(.93, .5, .6), vec3(1., .76, .82), l.y), l.x * uSeas.x * .85); }
-    if (uSeas.y > .02) { vec4 l = litter(g, 4.4, .03 + .13 * pt, .18); G = mix(G, l.y > .5 ? vec3(1., .97, .9) : l.y > .2 ? vec3(1., .8, .22) : vec3(.95, .62, .66), l.x * uSeas.y); }
+    if (uSeas.y * (1. - ice) > .02) { vec4 l = litter(g, 4.4, .03 + .13 * pt, .18); G = mix(G, l.y > .5 ? vec3(1., .97, .9) : l.y > .2 ? vec3(1., .8, .22) : vec3(.95, .62, .66), l.x * uSeas.y); }
     if (uSeas.z > .02) { vec4 l = litter(g, 5.4, .02 + .3 * pt, .3); G = mix(G, l.y > .66 ? vec3(.86, .5, .07) : l.y > .33 ? vec3(.7, .15, .05) : vec3(.78, .28, .06), l.x * uSeas.z * .9); }
-    if (uGk > 1.5) gr = 0.; else if (uGk > .5) { float pv = 1. - smoothstep(-.09, .09, e - .75 + (b.b - .5) * .9 + (f.b - .5) * .7); G = mix(G, texture(uGm, vec2(g.x, -g.y) * .32).rgb * (.94 + .12 * m), pv); }
+    if (uGk > 1.5 && uGk < 2.5) gr = 0.; else if (uGk > .5 && uGk < 1.5) { float pv = 1. - smoothstep(-.09, .09, e - .75 + (b.b - .5) * .9 + (f.b - .5) * .7); G = mix(G, texture(uGm, vec2(g.x, -g.y) * .32).rgb * (.94 + .12 * m), pv); }
     float wet = smoothstep(2.75, 3.2, e + (a.b - .5) * .4 + .1 * sin(uTime * .7 + g.x * .3 + g.y * .4)); vec3 S = mix(uSand, uSand2, wet * .85) * (1. + (f.a - .5) * .1 * sf + (b.b - .5) * .14); { vec4 l = litter(g + 9., 2.6, .07, .085); S = mix(S, l.y > .6 ? vec3(.98, .93, .86) : l.y > .3 ? vec3(.93, .7, .6) : vec3(.62, .55, .47), l.x * (1. - wet)); }
-    if (uGk < 1.5) S *= 1. - .16 * smoothstep(.45, .0, abs(e - 2.05)); diffuseColor.rgb = mix(mix(S, vec3(.93, .95, .99), uSnow * .6 * (1. - wet)), mix(G, vec3(.93, .95, .99), uSnow * .9), gr); diffuseColor.rgb *= 1. - uWet * .22; gTrans = gr * .1; gGloss = wet * (1. - gr) * .3; gPow = 40.; gFres = wet * (1. - gr) * .12; }
+    if (uGk < 1.5 || uGk > 2.5) S *= 1. - .16 * smoothstep(.45, .0, abs(e - 2.05)); diffuseColor.rgb = mix(mix(S, vec3(.93, .95, .99), sn * mix(.6, .85, ice) * (1. - wet)), mix(G, vec3(.93, .95, .99) * (.97 + .06 * m), sn * mix(.9, .97, ice)), gr); diffuseColor.rgb *= 1. - uWet * .22; gTrans = gr * .1; gGloss = wet * (1. - gr) * .3; gPow = 40.; gFres = wet * (1. - gr) * .12; }
 #include <normal_fragment_maps>`); }; m.customProgramCacheKey = () => 'isle'; return m;
 }
 /** 海港的石磚 */

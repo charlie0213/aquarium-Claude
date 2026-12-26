@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { hallMat, isleMat } from '../gfx/toon';
 import { floorTex } from './paper';
 import { Isle } from './isle';
+import { GROUNDS } from '../data/world';
 import type { Room, Save } from '../engine/state';
 type P2 = [number, number];
 /** 一塊地的輪廓，往內縮 k；圓角方形或橢圓 */
@@ -11,9 +12,9 @@ class Geo { p: number[] = []; n: number[] = []; u: number[] = []; c: number[] = 
   at(x: number, y: number, z: number, nx: number, ny: number, nz: number, q: THREE.Color) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(x * .5, -z * .5); this.c.push(q.r, q.g, q.b, 1); return this.p.length / 3 - 1; }
   box(x: number, y: number, z: number, w: number, h: number, d: number, ry: number, q: THREE.Color) { const c = Math.cos(ry), s = Math.sin(ry), V = (a: number, b: number, e: number): [number, number, number] => [x + a * w / 2 * c + e * d / 2 * s, y + b * h / 2, z - a * w / 2 * s + e * d / 2 * c]; for (const [nx, ny, nz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]]) { const t = nx ? [[0, 0, 1], [0, 1, 0]] : ny ? [[1, 0, 0], [0, 0, 1]] : [[1, 0, 0], [0, 1, 0]], sg = nx ? -nx : ny ? -1 : nz, k = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([m, n]) => this.at(...V(nx + t[0][0] * m * sg + t[1][0] * n, ny + t[0][1] * m * sg + t[1][1] * n, nz + t[0][2] * m * sg + t[1][2] * n), nx * c + nz * s, ny, -nx * s + nz * c, q)); this.i.push(k[0], k[1], k[2], k[0], k[2], k[3]); } }
   make() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 4)); g.setIndex(this.i); return g; } }
-const C = (h: string) => new THREE.Color(h);
+const C = (h: string) => new THREE.Color(h), SAND = ['#f3e2bf', '#c8ab7c'];
 export class Halls {
-  root = new THREE.Group(); isle = new Isle(); private trash: (() => void)[] = []; private land: THREE.Mesh | null = null; private gr = { k: { value: 0 }, map: { value: null as THREE.Texture | null } }; private at: unknown = null;
+  root = new THREE.Group(); isle = new Isle(); private trash: (() => void)[] = []; private land: THREE.Mesh | null = null; private gr = { k: { value: 0 }, map: { value: null as THREE.Texture | null }, sand: { value: C(SAND[0]) }, sand2: { value: C(SAND[1]) } }; private at: unknown = null;
   constructor() { this.root.matrixAutoUpdate = false; }
   get rs(): Room[] { return this.isle.rs; } get bounds() { return this.isle.b; }
   /** 版面有變才重建 */
@@ -24,6 +25,6 @@ export class Halls {
     } if (K.i.length) this.add(K, hallMat({})); return true;
   }
   /** 整座島換地面：同一片材質，邊緣自然融進草地 */
-  private style(id: string) { this.gr.k.value = id === 'beach' ? 2 : id === 'stone' || id === 'deck' ? 1 : 0; if (this.gr.k.value === 1) this.gr.map.value = floorTex(id); }
+  private style(id: string) { const t = GROUNDS[id] ?? GROUNDS.lawn, q = t.sand ?? SAND; this.gr.k.value = t.g; this.gr.sand.value.set(q[0]); this.gr.sand2.value.set(q[1]); if (t.g === 1) this.gr.map.value = floorTex(id); }
   private add(g: Geo, m: THREE.Material) { const q = new THREE.Mesh(g.make(), m); q.receiveShadow = true; q.matrixAutoUpdate = false; this.root.add(q); this.trash.push(() => { this.root.remove(q); q.geometry.dispose(); m.dispose(); }); }
 }

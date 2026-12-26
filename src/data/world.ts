@@ -69,8 +69,12 @@ export const PROPS: { id: string; n: string; p: number; w: number; d: number }[]
 export const PROP = Object.fromEntries(PROPS.map(p => [p.id, p]));
 export const WALLS: Record<string, { n: string; a: string; b: string }> = { cream: { n: '奶油白', a: '#f6ecdf', b: '#e9d9c4' }, leaf: { n: '森林綠', a: '#d3e2c8', b: '#93b48e' }, shoji: { n: '障子窗', a: '#f7f0e2', b: '#9b7250' }, wave: { n: '青海波', a: '#c6e6ea', b: '#7fc0cf' }, tide: { n: '大洋藍', a: '#cfe3ee', b: '#5e98c0' }, night: { n: '深海夜色', a: '#4b639b', b: '#2f4374' }, sakura: { n: '櫻花粉', a: '#f9dfe2', b: '#eab4bd' }, aurora: { n: '極光夜', a: '#2f4a72', b: '#7fd8c4' }, brick: { n: '海港紅磚', a: '#cf9179', b: '#a9654f' }, bubble: { n: '泡泡糖', a: '#e4def5', b: '#bcb0e4' } };
 export const FLOORS: Record<string, { n: string; a: string; b: string }> = { ice: { n: '冰面', a: '#e3f1f6', b: '#a9d0e0' }, wood: { n: '橡木地板', a: '#d9b48a', b: '#bf9468' }, tatami: { n: '榻榻米', a: '#d6cf9c', b: '#4d6a55' }, shell: { n: '貝殼磁磚', a: '#f3e8da', b: '#e6c9b4' }, star: { n: '星空地毯', a: '#3d4c80', b: '#f3d98a' }, check: { n: '棋盤磁磚', a: '#f4efe6', b: '#bcd5da' }, stone: { n: '石板', a: '#cfc8bd', b: '#aaa294' }, mint: { n: '薄荷磁磚', a: '#d8efe4', b: '#a9d8c6' } };
-/** 整座島的地面：一整片連在一起，邊緣自然融進草地與沙灘 */
-export const GROUNDS: Record<string, { n: string; a: string; b: string }> = { lawn: { n: '草地', a: '#b3cf86', b: '#8fb36a' }, beach: { n: '白沙', a: '#f3e4c4', b: '#e4cda2' }, stone: { n: '石板庭園', a: '#cfc8bd', b: '#aaa294' }, deck: { n: '木棧板', a: '#c99f72', b: '#a87c52' } };
+/** 島的主題：整片地面、樹、燈與岸邊的點綴一起換。g：0 草地、1 貼圖、2 沙地、3 雪地 */
+export interface Theme { n: string; d: string; a: string; b: string; g: 0 | 1 | 2 | 3; sand?: [string, string] }
+export const GROUNDS: Record<string, Theme> = {
+  lawn: { n: '青草海岸', d: '四季花樹與草地', a: '#b3cf86', b: '#8fb36a', g: 0 }, beach: { n: '熱帶沙灘', d: '椰子樹、火把與陽傘', a: '#f3e4c4', b: '#7fb558', g: 2 }, stone: { n: '日式庭園', d: '石板、松樹與石燈籠', a: '#cfc8bd', b: '#aaa294', g: 1 },
+  deck: { n: '木棧港灣', d: '木地板、木桶與船錨', a: '#c99f72', b: '#a87c52', g: 1 }, snow: { n: '冰雪國度', d: '終年白雪與冰晶', a: '#ffffff', b: '#a5d3ee', g: 3 }, coral: { n: '珊瑚樂園', d: '粉色貝殼沙與大珊瑚', a: '#f9ddd2', b: '#ee9f8f', g: 2, sand: ['#f8dfd2', '#d9a998'] },
+};
 /** 扭蛋與孵化機率：遊戲裡完整公開 */
 export const GACHA = { cost: 100, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
 export const HATCH = { up: [.08, .08, .02], alt: .05, twin: .04, size: .06, pity: 10, min: [15, 25, 45, 60] };
