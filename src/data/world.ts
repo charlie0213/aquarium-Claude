@@ -77,7 +77,7 @@ export const GROUNDS: Record<string, Theme> = {
   deck: { n: '木棧港灣', d: '木地板、木桶與船錨', a: '#c99f72', b: '#a87c52', g: 1 }, snow: { n: '冰雪國度', d: '終年白雪與冰晶', a: '#ffffff', b: '#a5d3ee', g: 3 }, coral: { n: '珊瑚樂園', d: '粉色貝殼沙與大珊瑚', a: '#f9ddd2', b: '#ee9f8f', g: 2, sand: ['#f8dfd2', '#d9a998'] },
 };
 /** 扭蛋與孵化機率：遊戲裡完整公開 */
-export const GACHA = { cost: 50, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
+export const GACHA = { cost: 80, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
 /** 放回大自然時，大海回送的貝殼（依稀有度） */
 export const FREE = [2, 4, 8, 20];
 export const HATCH = { up: [.08, .08, .02], alt: .05, twin: .04, size: .06, pity: 10, min: [10, 20, 35, 50] };
