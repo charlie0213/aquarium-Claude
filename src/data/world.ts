@@ -1,0 +1,50 @@
+// Made by Claude — 展區、展廳、魚缸、裝飾、扭蛋與孵化的數值
+import type { Sub, Tag, Water, ZoneId } from './species';
+export interface Zone { id: ZoneId; n: string; en: string; d: string; w: Water; sub: Sub; temp: number; tint: string; deep: string; wall: string; floor: string; col: string; light: number }
+export const ZONES: Zone[] = [
+  { id: 'fresh', n: '淡水水草展區', en: '水草之森', d: '沉木、莫絲與穿過葉隙的光。', w: 'f', sub: 'soil', temp: 25, tint: '#a9dcc4', deep: '#3f8f7f', wall: 'leaf', floor: 'wood', col: '#6fae7c', light: 1 },
+  { id: 'japan', n: '日式金魚錦鯉展區', en: '金魚之庭', d: '石燈籠、太鼓橋與慢慢轉身的金魚。', w: 'f', sub: 'gravel', temp: 21, tint: '#c4e2d6', deep: '#6fa59b', wall: 'shoji', floor: 'tatami', col: '#d96a52', light: 1 },
+  { id: 'reef', n: '珊瑚礁展區', en: '暖洋珊瑚', d: '海葵輕輕搖，滿眼都是顏色。', w: 's', sub: 'white', temp: 26, tint: '#8fdcec', deep: '#2f8fc4', wall: 'wave', floor: 'shell', col: '#f0907c', light: 1.05 },
+  { id: 'deep', n: '深海大洋展區', en: '大洋深處', d: '鯨鯊的影子慢慢從頭頂滑過。', w: 's', sub: 'black', temp: 18, tint: '#6aa9e0', deep: '#1d3f7c', wall: 'night', floor: 'star', col: '#4f6fc0', light: .72 },
+];
+export const ZONE = Object.fromEntries(ZONES.map(z => [z.id, z])) as Record<ZoneId, Zone>;
+/** 下一版的展區：先告訴玩家，不能開 */
+export const SOON = ['極地冰海', '紅樹林雨林河', '沉船海底遺跡', '海貝海獺灣'];
+
+export type HallKind = 'S' | 'M' | 'L' | 'C';
+export const HALLS: Record<HallKind, { n: string; w: number; d: number; coins: number; mats: number; min: number }> = { S: { n: '小展間', w: 6, d: 5, coins: 60, mats: 20, min: 15 }, M: { n: '中展廳', w: 8, d: 6, coins: 140, mats: 45, min: 30 }, L: { n: '大展廳', w: 10, d: 8, coins: 280, mats: 90, min: 60 }, C: { n: '走廊', w: 3, d: 6, coins: 30, mats: 10, min: 10 } };
+export const LOBBY = { x: 0, z: 0, w: 10, d: 7 };
+export type TankKind = 'bowl' | 'cube' | 'long' | 'column' | 'pond' | 'pano' | 'tunnel';
+/** w、d 為佔地；iw、ih、id 為水的尺寸；base 為缸底高度 */
+export const TANKS: Record<TankKind, { n: string; w: number; d: number; iw: number; ih: number; id: number; base: number; round?: 1; open?: 1; coins: number; mats: number; min: number; cap: number; room: 1 | 2 | 3; dec: number; lv: number }> = {
+  cube: { n: '方塊缸', w: 2, d: 2, iw: 1.6, ih: .85, id: 1.2, base: .32, coins: 40, mats: 15, min: 10, cap: 8, room: 1, dec: 18, lv: 1 },
+  bowl: { n: '圓形缸', w: 2, d: 2, iw: 1.5, ih: .85, id: 1.5, base: .34, round: 1, coins: 60, mats: 20, min: 10, cap: 7, room: 1, dec: 14, lv: 1 },
+  long: { n: '長型缸', w: 4, d: 2, iw: 3.4, ih: 1.0, id: 1.4, base: .28, coins: 120, mats: 45, min: 25, cap: 16, room: 2, dec: 30, lv: 2 },
+  column: { n: '圓柱缸', w: 2, d: 2, iw: 1.6, ih: 1.9, id: 1.6, base: .2, round: 1, coins: 140, mats: 50, min: 25, cap: 10, room: 2, dec: 14, lv: 3 },
+  pond: { n: '和風水池', w: 4, d: 3, iw: 3.6, ih: .5, id: 2.6, base: .05, open: 1, coins: 130, mats: 50, min: 25, cap: 12, room: 3, dec: 24, lv: 2 },
+  pano: { n: '全景大水槽', w: 6, d: 3, iw: 5.6, ih: 2.1, id: 2.5, base: .14, coins: 320, mats: 120, min: 60, cap: 30, room: 3, dec: 44, lv: 4 },
+  tunnel: { n: '海底隧道', w: 6, d: 4, iw: 5.8, ih: 2.4, id: 3.8, base: .05, coins: 480, mats: 180, min: 90, cap: 34, room: 3, dec: 40, lv: 6 },
+};
+export interface Decor { id: string; n: string; tags: Tag[]; w: Water | 'b'; z: ZoneId | 'any'; p: number; r: number; h: number; max?: number }
+type D = [id: string, n: string, tags: string, w: Water | 'b', z: ZoneId | 'any', p: number, r: number, h: number];
+const DD: D[] = [
+  ['vallis', '水蘭', 'plant', 'f', 'fresh', 8, .1, .7], ['sword', '皇冠草', 'plant', 'f', 'fresh', 10, .16, .42], ['anubias', '小水榕', 'plant', 'f', 'fresh', 10, .13, .2], ['fern', '鐵皇冠', 'plant', 'f', 'fresh', 12, .16, .32], ['rotala', '紅蝴蝶草', 'plant', 'f', 'fresh', 12, .13, .5], ['mossball', '綠藻球', 'moss plant', 'f', 'fresh', 8, .08, .14], ['mosslog', '莫絲沉木', 'moss wood', 'f', 'fresh', 24, .3, .28], ['carpet', '迷你矮草坪', 'plant', 'f', 'fresh', 10, .2, .07],
+  ['lily', '睡蓮', 'float plant jp', 'f', 'japan', 16, .2, .6], ['duckweed', '浮萍', 'float', 'f', 'fresh', 6, .18, .02], ['drift', '枝狀沉木', 'wood', 'f', 'fresh', 20, .34, .55], ['stump', '樹洞沉木', 'wood cave', 'f', 'fresh', 26, .26, .34], ['leaves', '落葉堆', 'leaf', 'f', 'fresh', 6, .2, .05], ['dragonstone', '青龍石', 'rock', 'b', 'any', 14, .2, .34], ['pebbles', '鵝卵石', 'rock', 'b', 'any', 6, .16, .08], ['stonearch', '石拱洞', 'rock cave', 'b', 'any', 24, .3, .38], ['potcave', '破陶罐', 'cave', 'b', 'any', 16, .17, .2], ['island', '曬背浮島', 'land wood', 'f', 'japan', 26, .3, .2],
+  ['lantern', '石燈籠', 'jp rock', 'f', 'japan', 24, .13, .46], ['bridge', '太鼓橋', 'jp cave', 'f', 'japan', 32, .34, .3], ['torii', '小鳥居', 'jp', 'f', 'japan', 28, .24, .5], ['watermill', '水車小屋', 'jp stream', 'f', 'japan', 40, .28, .48], ['cascade', '疊石流瀑', 'stream rock', 'f', 'japan', 38, .34, .6], ['bamboo', '竹筒景', 'jp cave', 'f', 'japan', 18, .2, .34], ['momiji', '紅葉枝', 'jp leaf', 'f', 'japan', 16, .2, .42],
+  ['staghorn', '軸孔珊瑚', 'coral', 's', 'reef', 18, .22, .36], ['tablecoral', '桌形珊瑚', 'coral cave', 's', 'reef', 24, .3, .26], ['brain', '腦紋珊瑚', 'coral rock', 's', 'reef', 16, .16, .2], ['softcoral', '軟珊瑚', 'coral', 's', 'reef', 18, .16, .34], ['mushroom', '香菇珊瑚', 'coral', 's', 'reef', 14, .15, .12], ['anemone', '大海葵', 'anemone', 's', 'reef', 26, .22, .22], ['gorgonian', '海扇', 'sponge coral', 's', 'reef', 20, .22, .46], ['tubesponge', '管狀海綿', 'sponge', 's', 'reef', 18, .16, .38], ['seagrass', '海草叢', 'grass plant', 's', 'reef', 10, .16, .42], ['kelp', '大海帶', 'grass plant', 's', 'deep', 14, .14, 1.0], ['liverock', '礁岩拱門', 'rock cave', 's', 'reef', 28, .36, .5], ['conch', '大法螺', 'shell', 's', 'reef', 12, .1, .12], ['shells', '貝殼堆', 'shell', 's', 'reef', 8, .14, .05], ['clam', '硨磲貝', 'shell coral', 's', 'reef', 22, .15, .14],
+  ['glasssponge', '玻璃海綿', 'sponge', 's', 'deep', 22, .11, .4], ['vent', '海底熱泉', 'vent rock', 's', 'deep', 40, .24, .56], ['tubeworm', '管蟲叢', 'vent sponge', 's', 'deep', 22, .16, .36], ['whalebone', '鯨骨', 'ruin cave', 's', 'deep', 44, .5, .42], ['wreck', '沉船', 'ruin cave', 's', 'deep', 60, .55, .5], ['anchor', '老船錨', 'ruin', 'b', 'deep', 18, .17, .42], ['chest', '寶箱', 'ruin', 'b', 'any', 26, .14, .2], ['submarine', '探測潛艇', 'ruin', 's', 'deep', 48, .28, .3], ['diver', '古董潛水頭盔', 'ruin cave', 'b', 'any', 30, .14, .24], ['castle', '小城堡', 'ruin cave', 'b', 'any', 40, .26, .5], ['duck', '黃色小鴨', 'float', 'b', 'any', 12, .09, .14], ['kittystatue', '貓咪石像', 'rock', 'b', 'any', 30, .13, .28],
+];
+export const DECORS: Decor[] = DD.map(d => ({ id: d[0], n: d[1], tags: d[2].split(' ') as Tag[], w: d[3], z: d[4], p: d[5], r: d[6], h: d[7] }));
+export const DECOR: Record<string, Decor> = Object.fromEntries(DECORS.map(d => [d.id, d]));
+/** 展廳裡的家具 */
+export const PROPS: { id: string; n: string; p: number; w: number; d: number }[] = [
+  { id: 'bench', n: '長椅', p: 20, w: 2, d: 1 }, { id: 'plantpot', n: '龜背芋', p: 12, w: 1, d: 1 }, { id: 'signboard', n: '解說立牌', p: 10, w: 1, d: 1 }, { id: 'floorlamp', n: '水母落地燈', p: 24, w: 1, d: 1 }, { id: 'beanbag', n: '懶骨頭', p: 16, w: 1, d: 1 }, { id: 'catbed', n: '貓窩', p: 18, w: 1, d: 1 }, { id: 'telescope', n: '投幣望遠鏡', p: 22, w: 1, d: 1 }, { id: 'plushies', n: '玩偶展示架', p: 30, w: 2, d: 1 },
+];
+export const PROP = Object.fromEntries(PROPS.map(p => [p.id, p]));
+export const WALLS: Record<string, { n: string; a: string; b: string }> = { cream: { n: '奶油白', a: '#f6ecdf', b: '#e9d9c4' }, leaf: { n: '森林綠', a: '#d3e2c8', b: '#93b48e' }, shoji: { n: '障子窗', a: '#f7f0e2', b: '#9b7250' }, wave: { n: '青海波', a: '#c6e6ea', b: '#7fc0cf' }, night: { n: '深海夜色', a: '#4b639b', b: '#2f4374' }, sakura: { n: '櫻花粉', a: '#f9dfe2', b: '#eab4bd' }, brick: { n: '海港紅磚', a: '#cf9179', b: '#a9654f' }, bubble: { n: '泡泡糖', a: '#e4def5', b: '#bcb0e4' } };
+export const FLOORS: Record<string, { n: string; a: string; b: string }> = { wood: { n: '橡木地板', a: '#d9b48a', b: '#bf9468' }, tatami: { n: '榻榻米', a: '#d6cf9c', b: '#4d6a55' }, shell: { n: '貝殼磁磚', a: '#f3e8da', b: '#e6c9b4' }, star: { n: '星空地毯', a: '#3d4c80', b: '#f3d98a' }, check: { n: '棋盤磁磚', a: '#f4efe6', b: '#9fc3cc' }, stone: { n: '石板', a: '#cfc8bd', b: '#aaa294' }, mint: { n: '薄荷磁磚', a: '#d8efe4', b: '#a9d8c6' } };
+/** 扭蛋與孵化機率：遊戲裡完整公開 */
+export const GACHA = { cost: 100, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
+export const HATCH = { up: [.08, .08, .02], alt: .05, twin: .04, size: .06, pity: 10, min: [15, 25, 45, 60] };
+export const GROW = [30, 90];
+export const ACCS: Record<string, string> = { bow: '蝴蝶結', lamp: '小夜燈', panda: '熊貓耳朵', cap: '小遠足帽', scarf: '圍巾', leaf: '葉子傘', halo: '天使光環', crown: '王冠', beard: '紳士帽', flower: '扶桑花', dragon: '龍角', hachimaki: '必勝頭帶', helmet: '太空頭盔', strawhat: '草帽', glasses: '圓框眼鏡', onsen: '泡湯毛巾', goggle: '蛙鏡', nurse: '護士帽', sunglass: '太陽眼鏡', fan: '祭典面具', tie: '領結', champ: '冠軍腰帶', ribbon: '長彩帶', earmuff: '毛絨耳罩', bib: '寶寶圍兜' };

@@ -12,7 +12,7 @@ interface Row { data: Save; ver: number }
 
 export async function handle(e: Env, uid: string, body: any): Promise<any> {
   const own = async (tz?: unknown): Promise<Row> => { const r = await e.rpc('game_load', { p_user: uid }); if (r) return r; return await e.rpc('game_create', { p_user: uid, p_data: newSave(e.now(), Math.floor(e.rng() * 1e9), tzOf(tz)) }); };
-  const commit = (ver: number, s: Save): Promise<number | null> => e.rpc('game_commit', { p_user: uid, p_ver: ver, p_data: s, p_name: s.name || '鎮長', p_level: levelOf(s.exp), p_visit: s.opt.visit === true });
+  const commit = (ver: number, s: Save): Promise<number | null> => e.rpc('game_commit', { p_user: uid, p_ver: ver, p_data: s, p_name: s.name || '館長', p_level: levelOf(s.exp), p_visit: s.opt.visit === true });
   const said = (m: string | null) => { if (m) throw new Reject(409, m); return { ok: true }; };
   switch (body?.op) {
     case 'load': { const r = await own(body.tz); return { save: r.data, ver: r.ver, now: e.now() }; }
@@ -28,7 +28,7 @@ export async function handle(e: Env, uid: string, body: any): Promise<any> {
     case 'friendAdd': await own(); return said(await e.rpc('game_friend_add', { p_user: uid, p_code: String(body.code ?? '').slice(0, 24) }));
     case 'friendAccept': return said(await e.rpc('game_friend_accept', { p_user: uid, p_id: idOf(body.id) }));
     case 'friendRemove': return said(await e.rpc('game_friend_remove', { p_user: uid, p_id: idOf(body.id) }));
-    case 'visit': { const r = await e.rpc('game_visit', { p_user: uid, p_id: idOf(body.id) }); if (!r) throw new Reject(403, '目前不能參觀這座小鎮'); return { view: visitView(r.data), name: r.name, at: r.at }; }
+    case 'visit': { const r = await e.rpc('game_visit', { p_user: uid, p_id: idOf(body.id) }); if (!r) throw new Reject(403, '目前不能參觀這座水族館'); return { view: visitView(r.data), name: r.name, at: r.at }; }
     case 'stamp': return said(await e.rpc('game_stamp', { p_user: uid, p_id: idOf(body.id), p_kind: Math.floor(Number(body.kind)) || 0 }));
     case 'delete': if (body.confirm !== '刪除') throw new Reject(400, '請輸入「刪除」確認'); await e.remove(uid); return { ok: true };
     default: throw new Reject(400, '沒有這個功能');

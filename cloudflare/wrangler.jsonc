@@ -1,5 +1,5 @@
 {
-  // Made by Claude — 貓咪小鎮後端：Cloudflare Pages 與 D1 資料庫。這裡沒有任何要保密的內容
+  // Made by Claude — 泡泡水族館後端：Cloudflare Pages 與 D1 資料庫。這裡沒有任何要保密的內容
   "name": "aquarium-claude-api",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-15",

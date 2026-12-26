@@ -12,7 +12,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 export interface Entry { id: string; file: string; label: string; kind: string; parts: string[]; clips: string[]; tris: number; kb: number; extras?: Record<string, unknown> }
 
 export interface MatDef { rough?: number; metal?: number; emis?: V3; alpha?: number }
-export const MATS: Record<string, MatDef> = { body: { rough: .85 }, foliage: { rough: .9 }, grass: { rough: .95 }, water: { rough: .15, alpha: .82 }, light: { rough: .6, emis: [1, .72, .36] }, window: { rough: .5, emis: [1, .78, .45] }, noren: { rough: .95 }, gold: { rough: .28, metal: .75 }, glass: { rough: .08, alpha: .45 }, glow: { rough: .6, emis: [1, 1, 1] }, cat: { rough: .82 }, fine: { rough: .9 }, skin: { rough: .85 }, skinb: { rough: .85 }, skinf: { rough: .85 }, feat: { rough: .6 }, hair: { rough: .7 }, eye: { rough: .18 } };
+export const MATS: Record<string, MatDef> = { body: { rough: .85 }, foliage: { rough: .9 }, grass: { rough: .95 }, water: { rough: .15, alpha: .82 }, light: { rough: .6, emis: [1, .72, .36] }, window: { rough: .5, emis: [1, .78, .45] }, noren: { rough: .95 }, plant: { rough: .8 }, soft: { rough: .7 }, gold: { rough: .28, metal: .75 }, glass: { rough: .08, alpha: .45 }, glow: { rough: .6, emis: [1, 1, 1] }, cat: { rough: .82 }, fine: { rough: .9 }, skin: { rough: .85 }, skinb: { rough: .85 }, skinf: { rough: .85 }, feat: { rough: .6 }, hair: { rough: .7 }, eye: { rough: .18 } };
 
 function material(doc: Document, name: string) {
   const f = doc.getRoot().listMaterials().find(m => m.getName() === name); if (f) return f; const d = MATS[name] ?? MATS.body; const m = doc.createMaterial(name).setRoughnessFactor(d.rough ?? .85).setMetallicFactor(d.metal ?? 0);

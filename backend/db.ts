@@ -50,7 +50,7 @@ export function rpcOf(db: DB, now: () => number): Rpc {
     /** 只有雙方同意、且對方開放參觀時，才會回傳存檔；公開欄位再由 core 過濾 */
     async game_visit({ p_user, p_id }) { if (!await friends(p_user, p_id)) return null; const r = await q('select s.data, p.name, s.updated_at as at from saves s join profiles p on p.user_id = s.user_id where s.user_id = ? and p.visit_enabled = 1', p_id).first(); return r ? { data: JSON.parse(r.data), name: r.name, at: r.at } : null; },
     async game_stamp({ p_user, p_id, p_kind }) {
-      if (!(p_kind >= 0 && p_kind <= 3)) return '沒有這種印章'; if (!await friends(p_user, p_id) || !await q('select 1 as v from profiles where user_id = ? and visit_enabled = 1', p_id).first()) return '目前不能參觀這座小鎮';
+      if (!(p_kind >= 0 && p_kind <= 3)) return '沒有這種印章'; if (!await friends(p_user, p_id) || !await q('select 1 as v from profiles where user_id = ? and visit_enabled = 1', p_id).first()) return '目前不能參觀這座水族館';
       await q('insert into stamps (owner, visitor, day, kind, at) values (?, ?, ?, ?, ?) on conflict (owner, visitor, day) do update set kind = excluded.kind, at = excluded.at', p_id, p_user, new Date(now()).toISOString().slice(0, 10), p_kind, now()).run(); return null;
     },
   };
