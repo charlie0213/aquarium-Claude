@@ -26,6 +26,7 @@ const R: Row[] = [
   ['axolotl', '六角恐龍', 'Ambystoma mexicanum', 'fresh', 2, .4, 'paddle', 'bottom', [16, 18], 0, 'sand', 'cave plant dark', 1, 2, '約 23 公分', '墨西哥的霍奇米爾科湖', '其實是蠑螈，不是魚。頭上羽毛般的是外鰓。比多數觀賞魚更需要涼涼的水。', '野生色', 'smilewave', '揮手微笑', 'flower'],
   ['discus', '七彩神仙', 'Symphysodon aequifasciatus', 'fresh', 2, .34, 'fish', 'swim', [26, 30], 0, 'sand', 'wood leaf', 4, 2, '約 14 公分', '亞馬遜河流域', '小魚會貼在爸媽身上，吃牠們皮膚分泌的黏液長大，大約兩個星期。', '藍松石', 'parade', '圓盤巡遊', 'halo'],
   ['arowana', '亞洲紅龍', 'Scleropages formosus', 'fresh', 2, .66, 'fish', 'cruise', [24, 30], 0, 'sand gravel', 'wood open', 1, 3, '約 90 公分', '東南亞的黑水溪流', '爸爸會把卵和小魚含在嘴裡保護。野外很多地方已經看不到牠了，國際貿易受到嚴格管制。', '過背金龍', 'leap', '躍出水面', 'dragon'],
+  ['stripeturtle', '斑龜', 'Mauremys sinensis', 'fresh', 1, .32, 'paddle', 'bottom', [18, 28], 1, 'gravel sand', 'land plant wood', 1, 2, '背甲平均約 20 公分', '台灣、中國南部等地的低地河流與池塘', '台灣數量最多、分布最廣的原生淡水龜。頭和脖子上有許多細細的黃色條紋，水草和水裡的小蟲都吃。', '', 'sunbath', '伸長脖子曬太陽', 'strawhat'],
   // ── 日式金魚錦鯉 ──
   ['wakin', '和金', 'Carassius auratus', 'japan', 0, .26, 'fish', 'swim', [18, 26], 1, 'gravel sand', 'plant jp', 2, 1, '約 15–20 公分', '由中國傳入日本後培育', '金魚的基本款，體型最接近祖先鯽魚，也是最會游的一種。', '更紗和金', 'zip', '元氣衝刺', 'hachimaki'],
   ['ryukin', '琉金', 'Carassius auratus', 'japan', 0, .26, 'fish', 'swim', [18, 26], 1, 'gravel sand', 'plant jp', 2, 1, '約 15 公分', '經琉球傳入日本，因此得名', '圓滾滾的身體配上長長的裙襬尾巴。', '三色琉金', 'twirl', '裙襬轉圈', 'bow'],
@@ -59,11 +60,14 @@ const R: Row[] = [
   ['blueray', '藍點魟', 'Taeniura lymma', 'reef', 1, .5, 'ray', 'bottom', [25, 29], 0, 'white sand', 'cave open', 1, 3, '體盤約 30 公分', '印度洋與西太平洋的珊瑚礁', '漲潮時成群到淺灘找東西吃，退潮後各自躲回洞穴和岩縫裡。', '', 'sandbath', '拍沙躲起來', 'goggle'],
   ['lionfish', '魔鬼蓑鮋', 'Pterois volitans', 'reef', 2, .33, 'fish', 'drift', [22, 28], 0, 'white', 'cave rock', 1, 2, '約 30–38 公分', '西太平洋，已入侵大西洋', '背上有 13 根毒刺。白天頭朝下躲著幾乎不動，晚上張開大胸鰭把獵物趕到角落。', '', 'flare', '張開全身的旗子', 'fan'],
   ['seaturtle', '綠蠵龜', 'Chelonia mydas', 'reef', 2, .74, 'paddle', 'cruise', [22, 28], 1, 'white', 'grass open', 1, 3, '約 80–120 公分', '全世界的熱帶與亞熱帶海域', '長大後主要吃海草和海藻。沙灘的溫度會決定蛋裡是男生還是女生，越溫暖女生越多。', '', 'stretch', '伸懶腰翻身', 'flower'],
+  ['hawksbill', '玳瑁', 'Eretmochelys imbricata', 'reef', 2, .66, 'paddle', 'cruise', [22, 30], 1, 'white', 'coral sponge open', 1, 3, '背甲約 60–90 公分', '全世界熱帶海域的珊瑚礁', '又尖又窄的嘴可以伸進礁石縫裡，找最愛吃的海綿。因為美麗的背甲被大量捕捉，現在面臨絕種危機。', '', 'stretch', '伸懶腰翻身', 'flower'],
+  ['cuttlefish', '虎斑烏賊', 'Sepia pharaonis', 'reef', 1, .4, 'squid', 'cruise', [23, 28], 0, 'white', 'open grass', 1, 2, '外套膜最長約 42 公分', '紅海到日本、澳洲的溫暖淺海', '背上有像老虎一樣的條紋。身體旁邊繞著一圈波浪般的鰭，可以慢慢前進，也能停在原地。', '', 'color', '全身變色', 'tie'],
   // ── 大洋 ──
   ['moonjelly', '海月水母', 'Aurelia aurita', 'ocean', 0, .27, 'jelly', 'drift', [8, 24], 0, 'black white', 'open dark', 4, 1, '約 25–40 公分', '全世界的沿岸海域', '身體大約 95% 是水，沒有大腦、心臟和骨頭，卻已經在海裡漂了幾億年。', '粉紅型', 'pulse', '發光收放', 'ribbon'],
   ['sardine', '遠東擬沙丁魚', 'Sardinops sagax', 'ocean', 0, .17, 'fish', 'school', [10, 23], 0, 'black white', 'open', 8, 2, '約 20 公分', '太平洋等溫帶海域', '成千上萬隻一起游，遇到敵人就聚成閃閃發光的魚球。', '', 'ball', '組成沙丁魚球', 'cap'],
   ['flyingfish', '燕鰩魚', 'Cheilopogon agoo', 'ocean', 0, .26, 'fish', 'school', [21, 26], 0, 'white black', 'open', 3, 3, '約 35 公分', '日本南部到台灣', '張開超大的胸鰭，跳出水面滑翔，躲開追牠的大魚。', '', 'leap', '飛出水面', 'goggle'],
   ['squid', '萊氏擬烏賊', 'Sepioteuthis lessoniana', 'ocean', 0, .3, 'squid', 'school', [16, 30], 0, 'white', 'grass coral open', 3, 2, '約 20–38 公分', '印度洋與太平洋的淺海', '也就是軟絲。皮膚上的色素細胞能一瞬間變色，用花紋和同伴聊天。', '', 'color', '全身變色', 'tie'],
+  ['octopus', '真蛸', 'Octopus vulgaris', 'ocean', 1, .5, 'slow', 'bottom', [15, 24], 1, 'white', 'cave rock shell', 1, 2, '外套膜約 25 公分，腕長可達 1 公尺', '地中海、東大西洋與日本等地的岩岸', '也就是常見的章魚。能改變皮膚的顏色、花紋和觸感融入環境，還會撿石頭和貝殼把家門口圍起來。', '', 'color', '變色融入環境', 'glasses'],
   ['tuna', '黃鰭鮪', 'Thunnus albacares', 'ocean', 1, .72, 'fish', 'cruise', [18, 28], 0, 'black white', 'open', 3, 3, '約 150 公分', '全世界的熱帶與亞熱帶海域', '會照著體型大小組隊一起游，常聚集在漂流物底下。', '', 'zip', '全速巡航', 'hachimaki'],
   ['mola', '翻車魨', 'Mola mola', 'ocean', 1, .8, 'mola', 'cruise', [12, 22], 0, 'black white', 'open', 1, 3, '約 180–300 公分', '全世界的溫帶與熱帶海域', '看起來只有半截身體。一隻媽媽估計能帶三億顆卵。會側躺在水面上曬太陽。', '', 'bask', '側躺曬太陽', 'sunglass'],
   ['hammerhead', '紅肉丫髻鮫', 'Sphyrna lewini', 'ocean', 1, 1.4, 'fish', 'cruise', [19, 29], 0, 'black white', 'open rock', 2, 3, '約 250–360 公分', '全世界的溫暖海域', '小時候會組成很大的群體，夏天往較涼的方向遷徙。', '', 'scan', '左右掃描', 'champ'],

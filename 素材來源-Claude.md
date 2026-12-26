@@ -46,3 +46,14 @@ Made by Claude
 - 瓶鼻海豚：[National Park Service](https://www.nps.gov/places/bottlenose-dolphin.htm)、[DOSITS](https://dosits.org/galleries/audio-gallery/marine-mammals/toothed-whales/bottlenose-dolphin)、[Frontiers in Marine Science](https://frontiersin.org/articles/10.3389/fmars.2022.923046/full)
 
 沒有查到飼養水溫的生物，遊戲裡標示為「參考值」。救援任務的故事是虛構的。
+
+## 章魚、烏賊與龜
+
+- 真蛸：[Wikipedia](https://en.wikipedia.org/wiki/Common_octopus)、[Animal Diversity Web](https://animaldiversity.org/accounts/Octopus_vulgaris/)、[National Geographic](https://www.nationalgeographic.com/animals/invertebrates/facts/common-octopus)
+- 虎斑烏賊：[FAO](https://fao.org/docrep/pdf/009/a0150e/a0150e12.pdf)；水溫參考 [Minton 等人的養殖研究](https://dx.doi.org/10.1023/A:1020535609516)
+- 玳瑁：[NOAA Fisheries](https://www.fisheries.noaa.gov/species/hawksbill-turtle)
+- 斑龜：[香港大學爬蟲資料](https://biosch.hku.hk/ecology/hkreptiles/turtle/Ocadia_sinensis.html)、[台灣淡水龜族群研究（Oryx）](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/213EBA0F651DE79008364B154737E3A2/S0030605310000013a.pdf/population-status-and-distribution-of-freshwater-turtles-in-taiwan.pdf)
+
+## 海之守護者
+
+外形、體長與噴氣的樣子參考真實鯨魚：藍鯨 [Live Science](https://livescience.com/64459-blue-whale.html)、座頭鯨 [NOAA Fisheries](https://www.fisheries.noaa.gov/species/humpback-whale)、抹香鯨 [Sea Watch Foundation](https://www.seawatchfoundation.org.uk/wp-content/uploads/2020/07/Sperm-Whale.pdf)。名字、傳說、祝福與折扣是遊戲的虛構設定。
