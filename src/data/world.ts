@@ -78,6 +78,8 @@ export const GROUNDS: Record<string, Theme> = {
 };
 /** 扭蛋與孵化機率：遊戲裡完整公開 */
 export const GACHA = { cost: 50, rates: [.6, .28, .115, .005], /** 連續幾次內必得 */ pitySpecial: 10, pityRare: 30 };
+/** 放回大自然時，大海回送的貝殼（依稀有度） */
+export const FREE = [2, 4, 8, 20];
 export const HATCH = { up: [.08, .08, .02], alt: .05, twin: .04, size: .06, pity: 10, min: [10, 20, 35, 50] };
 export const GROW = [30, 90];
 export const ACCS: Record<string, string> = { bow: '蝴蝶結', lamp: '小夜燈', panda: '熊貓耳朵', cap: '小遠足帽', scarf: '圍巾', leaf: '葉子傘', halo: '天使光環', crown: '王冠', beard: '紳士帽', flower: '扶桑花', dragon: '龍角', hachimaki: '必勝頭帶', helmet: '太空頭盔', strawhat: '草帽', glasses: '圓框眼鏡', onsen: '泡湯毛巾', goggle: '蛙鏡', nurse: '護士帽', sunglass: '太陽眼鏡', fan: '祭典面具', tie: '領結', champ: '冠軍腰帶', ribbon: '長彩帶', earmuff: '毛絨耳罩', bib: '寶寶圍兜' };

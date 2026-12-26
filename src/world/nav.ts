@@ -1,16 +1,16 @@
 // 島上走路：哪裡走得過去、怎麼繞過魚缸與家具
 import type { Rect, Room, Save } from '../engine/state';
-import { FIXED, inRoom, propRect, tankRect } from '../engine/state';
+import { FIXES, fixAt, fixRect, inRoom, propRect, tankRect } from '../engine/state';
 import { TANKS } from '../data/world';
 import type { Box } from './rig';
 import { Isle, WALK } from './isle';
 const G = .4;
 export class Nav {
   rs: Room[] = []; private isle!: Isle; solid: Rect[] = []; boxes: Box[] = []; x0 = 0; z0 = 0; w = 0; h = 0; private grid = new Uint8Array(0); ver = 0;
-  sync(s: Pick<Save, 'tanks' | 'props'>, isle: Isle, posts: Rect[]) {
+  sync(s: Pick<Save, 'tanks' | 'props' | 'fix'>, isle: Isle, posts: Rect[]) {
     this.ver++; this.isle = isle; this.rs = isle.rs.filter(r => r.ready); this.solid = []; this.boxes = []; this.solid.push(...posts); const put = (r: Rect, h: number, y0 = 0) => { this.solid.push(r); this.boxes.push({ x0: r.x, z0: r.z, x1: r.x + r.w, z1: r.z + r.d, y0, y1: h }); };
     for (const t of s.tanks) { const a = TANKS[t.kind], r = tankRect(t), cx = r.x + r.w / 2, cz = r.z + r.d / 2, v = t.r % 2, w = a.iw + .22, d = a.id + .22, H = a.base + a.ih; if (t.kind === 'tunnel') { const e = d / 2 - .68; for (const q of [-1, 1]) { const m = q * (.68 + e / 2); put(v ? { x: cx + m - e / 2, z: cz - w / 2, w: e, d: w } : { x: cx - w / 2, z: cz + m - e / 2, w, d: e }, H); } } else put(v ? { x: cx - d / 2, z: cz - w / 2, w: d, d: w } : { x: cx - w / 2, z: cz - d / 2, w, d }, H); }
-    for (const p of s.props) { const r = propRect(p); put({ x: r.x + .14, z: r.z + .14, w: r.w - .28, d: r.d - .28 }, .9); } for (const f of FIXED) put({ x: f.x + .1, z: f.z, w: f.w - .2, d: f.d }, f.id === 'desk' ? .9 : 1.7);
+    for (const p of s.props) { const r = propRect(p); put({ x: r.x + .14, z: r.z + .14, w: r.w - .28, d: r.d - .28 }, .9); } for (const f of FIXES) { const p = fixAt(s, f.id), r = fixRect(p), v = p.r % 2; put({ x: r.x + (v ? 0 : .1), z: r.z + (v ? .1 : 0), w: r.w - (v ? 0 : .2), d: r.d - (v ? .2 : 0) }, f.id === 'desk' ? .9 : 1.7); }
     const B = isle.b, x0 = this.x0 = B.x - WALK, z0 = this.z0 = B.z - WALK, x1 = B.x + B.w + WALK, z1 = B.z + B.d + WALK; this.w = Math.ceil((x1 - x0) / G); this.h = Math.ceil((z1 - z0) / G); this.grid = new Uint8Array(this.w * this.h); for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) this.grid[j * this.w + i] = +this.free(x0 + (i + .5) * G, z0 + (j + .5) * G);
   }
   /** 站得住的地方：草地的邊緣以內 */

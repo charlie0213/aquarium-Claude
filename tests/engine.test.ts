@@ -3,10 +3,10 @@ import { WHALE, WHALES, bigCost, calendar, saleOf, whaleNow } from '../src/data/
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
-import { Save, autoSpot, comfort, hallFit, goals, newSave, packSand, spotFit, zoneOfTank, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
+import { FIXES, Save, fixAt, fixFit, fixRect, autoSpot, comfort, hallFit, goals, newSave, packSand, spotFit, zoneOfTank, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
 import { RESCUES, SPECIES, SP } from '../src/data/species';
-import { ACCS, DECOR, DECORS, GACHA, HATCH, TANKS, ZONES, landCost } from '../src/data/world';
+import { ACCS, DECOR, DECORS, FREE, GACHA, HATCH, TANKS, ZONES, landCost } from '../src/data/world';
 import fs from 'node:fs';
 let seed = 7; const rng = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
 const T0 = Date.UTC(2026, 11, 26, 2); class P { s: Save = newSave(T0, 1); now = T0; act(a: Act) { const o = applyAction(this.s, a, { now: this.now, rng }); this.s = o.s; return o.r; } focus(min: number, goal: any = { t: 'free', k: 0 }) { this.act({ t: 'focus', id: 'f', min, goal, subject: '國文' }); this.now += min * 60000; return this.act({ t: 'focusEnd', id: 'f' }); } }
@@ -84,4 +84,20 @@ describe('參觀與匯入', () => {
     for (const w of WHALES) { expect(DECOR[w.gift[0]]).toBeTruthy(); for (const d of DECORS) expect(d.tags.some(t => w.hot.includes(t)) ? .5 : .8).toBe(saleOf({ n: 0, id: w.id, at: 0, end: 1 }, 'dec', d.id)); } p.now = v.end + 200000; expect(() => p.act({ t: 'whale', n: v.n, e: 'hello' })).toThrow();
   });
   it('匯入進度會保留內容並修正不合理的數值', () => { const p = start(); p.act({ t: 'dec', k: 2, id: 'sword', p: { x: .2, y: .2, z: 0, r: 0, s: 1 } }); const s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(s.fish).toHaveLength(1); expect(s.tanks[0].dec).toHaveLength(1); expect(s.k).toBeGreaterThan(Math.max(...s.fish.map(f => f.k))); const j = JSON.parse(JSON.stringify(p.s)); j.coins = 1e30; expect(importSave(j, p.now).coins).toBeLessThan(1e8); expect(() => importSave({ v: 1 }, 0)).toThrow(RuleError); });
+});
+
+describe('整理與放回大海', () => {
+  it('四個設備都能搬、能轉，新位置會擋住別的東西，舊位置空出來', () => {
+    const p = start(); for (const f of FIXES) expect(fixAt(p.s, f.id)).toEqual(f.at);
+    for (const f of FIXES) { const o = fixAt(p.s, f.id); let to: any = null; for (let z = 4; z < 14 && !to; z++) for (let x = 0; x < 12 && !to; x++) for (const r of [1, 2, 3, 0] as const) if (Math.hypot(x - o.x, z - o.z) > 3 && !fixFit(p.s, f.id, { x, z, r })) { to = { x, z, r }; break; } expect(to, f.id).toBeTruthy(); p.act({ t: 'fixMove', id: f.id, ...to }); expect(fixAt(p.s, f.id)).toEqual(to); expect(spotFit(p.s, fixRect(to))).toBeTruthy(); }
+    expect(() => p.act({ t: 'fixMove', id: 'gacha', x: 900, z: 0, r: 0 })).toThrow(RuleError); expect(() => p.act({ t: 'fixMove', id: 'x' as any, x: 5, z: 5, r: 0 })).toThrow(RuleError); expect(() => p.act({ t: 'fixMove', id: 'gacha', x: 5.5, z: 5, r: 0 })).toThrow(RuleError);
+    const a = fixAt(p.s, 'desk'); expect(() => p.act({ t: 'fixMove', id: 'gacha', ...a })).toThrow(RuleError);
+    /* 朋友來參觀看到的是新的位置 */ const v = readVisit(JSON.parse(JSON.stringify(visitView(p.s))))!; for (const f of FIXES) expect(fixAt(v as unknown as Save, f.id)).toEqual(fixAt(p.s, f.id));
+  });
+  it('以前的存檔沒有設備位置，仍在原本的地方；壞掉的位置會被丟掉', () => { const p = start(); const j = JSON.parse(JSON.stringify(p.s)); delete j.fix; expect(fixAt(importSave(j, T0), 'booth')).toEqual({ x: 7, z: 1, r: 0 }); j.fix = { gacha: { x: 900, z: 1, r: 0 } }; let q: Save | null = null; try { q = importSave(j, T0); } catch { /* 整份拒絕也可以 */ } if (q) expect(fixAt(q, 'gacha')).toEqual({ x: 1, z: 1, r: 0 }); });
+  it('放回大海會少掉那幾隻、換到貝殼，圖鑑留著，不能重複領', () => {
+    const p = start(), f = p.s.fish[0], dex = JSON.stringify(p.s.dex), m = p.s.mats, n = p.s.fish.length; const r = p.act({ t: 'free', ks: [f.k, f.k] }); expect(r).toEqual({ mats: FREE[SP[f.sp].t], n: 1 }); expect(p.s.fish.length).toBe(n - 1); expect(p.s.mats).toBe(m + FREE[SP[f.sp].t]); expect(JSON.stringify(p.s.dex)).toBe(dex);
+    expect(() => p.act({ t: 'free', ks: [f.k] })).toThrow(RuleError); expect(() => p.act({ t: 'free', ks: [] })).toThrow(RuleError);
+  });
+  it('正在陪著專注的那隻不能放走；放走換到的貝殼比扭蛋便宜得多', () => { const p = start(), k = p.s.fish[0].k; p.act({ t: 'focus', id: 'z', min: 25, goal: { t: 'fish', k }, subject: '' }); expect(() => p.act({ t: 'free', ks: [k] })).toThrow(RuleError); expect(Math.max(...FREE)).toBeLessThan(GACHA.cost / 2); });
 });
