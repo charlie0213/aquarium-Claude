@@ -43,7 +43,7 @@ export class Tutorial {
   poke() { if (this.on) { this.check(); this.draw(); } }
   private check() { const s = this.step; if (!s || this.ending || !s.goals(this.g, this.c).every(x => x[1])) return; this.ending = true; this.wait = 2.6; this.sig = ''; }
   frame(dt: number) {
-    const g = this.g; if (!this.on) { if (this.el) { document.body.classList.remove('coaching'); this.el.remove(); this.el = null; this.sig = ''; } return; } if (this.enterT > 0 && !g.lock && !g.ui.sheet && !g.ui.busy) { this.enterT -= dt; if (this.enterT <= 0) { this.step?.enter?.(g); this.draw(); } }
+    const g = this.g; if (!this.on) { if (this.el) { document.body.classList.remove('coaching'); this.el.remove(); this.el = null; this.sig = ''; } return; } if (this.enterT > 0 && !g.lock && !g.ui.sheet && !g.ui.busy) { this.enterT -= dt; if (this.enterT <= 0) { this.step?.enter?.(g); this.sig = ''; this.draw(); } }
     if (!this.ending && !g.lock) this.check();
     if (this.ending && !g.lock && !g.ui.busy) { if (this.wait > 2.55) { g.au.play('chime'); this.sig = ''; } this.wait -= dt; if (this.wait <= 0) { this.go(this.i + 1); return; } } this.draw();
   }
@@ -53,7 +53,7 @@ export class Tutorial {
     if (!this.el) { this.el = h('div.coach'); g.ui.root.append(this.el); } this.el.classList.toggle('off', !show); this.el.classList.toggle('ok', this.ending); document.body.classList.toggle('coaching', show); (this.el as any).replaceChildren(...[h('div.ch', null, thumb('cat-stationmaster'), h('div.grow', null, h('div.cn', null, h('b', null, s.n), h('small', null, `${this.i + 1}／${this.list.length}`), g.focus.full ? null : h('button.cskip', { onclick: () => void this.skip() }, '跳過教學')), h('p', null, t))), this.ending ? null : h('div.cg', null, gs.map(([l, ok]) => h('span', { class: ok ? 'ok' : '' }, ico(ok ? 'check' : 'more'), l)))].filter(Boolean)); if (fresh) { this.el.classList.remove('pop'); void this.el.offsetWidth; this.el.classList.add('pop'); } document.documentElement.style.setProperty('--coach', this.el.offsetTop + this.el.offsetHeight + 'px'); this.mark();
   }
   /** 讓現在該按的按鈕發亮 */
-  mark() { for (const e of document.querySelectorAll('.tgt')) e.classList.remove('tgt'); const s = this.step; if (!this.on || !s || this.ending || this.enterT > 0) return; const id = s.hot?.(this.g, this.c); if (!id) return; const e = document.querySelector(`[data-id="${id}"]`) ?? (id === 'dec-vallis' ? document.querySelector('.tray .cell') : null); e?.classList.add('tgt'); }
+  mark() { for (const e of document.querySelectorAll('.tgt')) e.classList.remove('tgt'); const s = this.step; if (!this.on || !s || this.ending || this.enterT > 0) return; const id = s.hot?.(this.g, this.c); if (!id) return; const e = document.querySelector(`[data-id="${id}"]`) ?? (id === 'dec-vallis' ? document.querySelector('.tray .cell') : null); (id === 'pet' ? e?.querySelector('button') : e)?.classList.add('tgt'); }
   bubs(): Src[] { const s = this.step; return this.on && s && !this.ending && this.enterT <= 0 && !inTank(this.g) ? s.bub?.(this.g) ?? [] : []; }
   /** 教學中只先露出學過的按鈕 */
   lets(id: string): boolean { if (!this.on || this.re && id !== 'more' && id !== 'build') return true; const at: Record<string, string> = { focus: 'focus', deco: 'deco', feed: 'feed', dive: 'dive', build: 'zone' }, k = at[id]; if (!k) return false; const i = this.list.findIndex(x => x.id === k); return i >= 0 && this.i >= i; }

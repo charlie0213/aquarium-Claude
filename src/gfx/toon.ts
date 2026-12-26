@@ -5,7 +5,7 @@ const T = (1 / TURF_M).toFixed(4);
 
 const black = (() => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); t.needsUpdate = true; return t; })();
 export const U = {
-  uTime: { value: 0 }, /** 臉部寫進 alpha 的值：後製用來避開環境遮蔽，直接輸出圖片時設 1 */ uFaceA: { value: .1 }, uNight: { value: 0 }, uSnow: { value: 0 }, uWind: { value: 1 }, uLine: { value: 1 },
+  uTime: { value: 0 }, /** 臉部寫進 alpha 的值：後製用來避開環境遮蔽，直接輸出圖片時設 1 */ uFaceA: { value: .1 }, uNight: { value: 0 }, uSnow: { value: 0 }, /** 潛水時鏡頭離館長多遠 */ uDvD: { value: 0 }, uWind: { value: 1 }, uLine: { value: 1 },
   /** 立體雜訊與細節強度（未產生雜訊時為 0，外觀退回單色） */
   uN3: { value: null as THREE.Texture | null }, uDet: { value: 0 }, /** 草地筆觸貼圖 */ uTurf: { value: black as THREE.Texture },
   /** 日光方向、天頂與地平線顏色、地面反光：供反射與輪廓光使用 */
@@ -44,7 +44,7 @@ const VERT_WP = `
 #endif
 `;
 const FRAG_COMMON = `
-varying vec3 vWP; uniform vec4 uSeas; uniform float uNight, uSnow, uDet, uTime, uWet, uLampK; uniform highp sampler3D uN3; uniform vec3 uSunD, uSkyU, uSkyH, uGndC, uFill; uniform vec4 uDive; uniform vec4 uClS, uLampB; uniform sampler2D uLampT, uTurf; uniform vec3 uLampC;
+varying vec3 vWP; uniform vec4 uSeas; uniform float uNight, uSnow, uDet, uTime, uWet, uLampK; uniform highp sampler3D uN3; uniform vec3 uSunD, uSkyU, uSkyH, uGndC, uFill; uniform vec4 uDive; uniform float uDvD; uniform vec4 uClS, uLampB; uniform sampler2D uLampT, uTurf; uniform vec3 uLampC;
 float gGloss = 0., gPow = 24., gTrans = 0., gCloud = 1.; int gS = 0; vec3 gB = vec3(0.); vec3 gSpec = vec3(0.), gF0 = vec3(0.); float gFres = 0.;
 `;
 const FRAG_HEAD = `
@@ -68,7 +68,8 @@ vec3 wetLight(vec4 q, vec3 wp, vec3 wn, vec3 base, float time, float night){
 const FRAG_COLOR = `
 #ifdef TOWN
   #ifdef FADE
-  if (vI.z > 0.0 && bayer(gl_FragCoord.xy) < vI.z) discard;
+  float fo = vI.z; if (uDive.w > 0. && vAq.x > 0.) { /* 潛水時，貼到鏡頭前、或擋在館長前面的水草讓開 */ vec3 vd = vWP - cameraPosition, fw = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); float vz = dot(vd, fw), la = length(vd - fw * vz) / max(vz, .001); fo = max(fo, max(1. - smoothstep(uDive.w * .5, uDive.w * 1.05, length(vd)), .82 * (1. - smoothstep(uDvD - uDive.w * .4, uDvD - uDive.w * .1, vz)) * (1. - smoothstep(.3, .5, la)))); }
+  if (fo > .003 && bayer(gl_FragCoord.xy) < fo) discard;
   #endif
   int cls = int(vFx.w * 12.7 + .5); if (cls > 0) diffuseColor.rgb = diffuseColor.rgb / uBases[cls] * uCls[cls];
   #ifdef LIT
@@ -235,17 +236,17 @@ export function lineMat(town = false, fade = false, fish = false): THREE.Materia
   const k = 'line' + town + fade + fish; let m = mats.get(k); if (m) return m; const b = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }); if (town) b.defines = { TOWN: 1, ...(fade ? { FADE: 1 } : {}) } as any;
   b.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uBases: { value: BASES } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLine;\n' + (town ? VERT_HEAD : fish ? FISH_HEAD : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'normal') : fish ? `vec3 fn = normal; swim(transformed, fn); ${FISH_B}` : '')).replace('#include <project_vertex>', `
-      vec4 mvPosition = vec4(transformed, 1.0); vec3 nn = ${fish ? 'fn' : 'normal'};
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uLine; varying vec3 vWP;\n' + (town ? VERT_HEAD : fish ? FISH_HEAD : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (town ? VERT_BODY.replace('OBJN', 'normal') : fish ? `vec3 fn = normal; swim(transformed, fn); ${FISH_B}` : '')).replace('#include <project_vertex>', `
+      vec4 mvPosition = vec4(transformed, 1.0); vWP = (modelMatrix * mvPosition).xyz; vec3 nn = ${fish ? 'fn' : 'normal'};
       #ifdef USE_SKINNING
         nn = (bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix * vec4(nn, 0.0)).xyz;
       #endif
       #ifdef USE_INSTANCING
-        mvPosition = instanceMatrix * mvPosition; nn = mat3(instanceMatrix) * nn;
+        mvPosition = instanceMatrix * mvPosition; vWP = (modelMatrix * mvPosition).xyz; nn = mat3(instanceMatrix) * nn;
       #endif
       mvPosition = modelViewMatrix * mvPosition; vec3 vn = normalize((modelViewMatrix * vec4(nn, 0.0)).xyz); mvPosition.xyz += vn * uLine * clamp(-mvPosition.z * projectionMatrix[1][1] * .0009 / max(projectionMatrix[1][1], .001) * 1.05, .0007, .016); gl_Position = projectionMatrix * mvPosition;`);
     if (!sh.vertexShader.includes('#include <skinbase_vertex>')) sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <skinbase_vertex>\n#include <begin_vertex>');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uSnow, uDet;\n' + (town ? FRAG_HEAD : fish ? FISH_F : '')).replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR + '\ndiffuseColor.rgb = (diffuseColor.rgb * diffuseColor.rgb * .36 + diffuseColor.rgb * vec3(.17, .1, .11)) * mix(1., .5, uNight);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uSnow, uDet, uDvD; uniform vec4 uDive; varying vec3 vWP;\n' + (town ? FRAG_HEAD : fish ? FISH_F : '')).replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR + '\ndiffuseColor.rgb = (diffuseColor.rgb * diffuseColor.rgb * .36 + diffuseColor.rgb * vec3(.17, .1, .11)) * mix(1., .5, uNight);');
   }; b.customProgramCacheKey = () => k; mats.set(k, b); return b;
 }
 export function setLeafColors(c: { leaf: string; grass: string; sakura: string; maple: string; water: string; ginkgo: string }, t = 1) { const v = U.uCls.value; ([c.leaf, c.grass, c.sakura, c.maple, c.water, c.ginkgo]).forEach((h, i) => v[i + 1].lerp(new THREE.Color(h), t)); }
