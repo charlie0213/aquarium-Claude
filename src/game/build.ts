@@ -1,4 +1,5 @@
 // Made by Claude — 館區規劃：展廳、魚缸、家具的擺放與搬移，牆面地板的更換
+import { views } from './view';
 import type { Game } from './game';
 import type { Thing } from '../gfx/batch';
 import { FLOORS, HALLS, HallKind, PROP, PROPS, SOON, TANKS, TankKind, WALLS, ZONE, ZONES } from '../data/world';
@@ -22,7 +23,7 @@ export class Build {
     if (this.p) { const p = this.p, zs = p.t === 'hall' && p.k === undefined && s.zones.length > 1; body = h('div.epanel.mini2', null, h('p.etip', { class: p.ok ? 'bad' : '' }, p.ok || (g.touch ? '拖到想要的位置' : '拖到想要的位置，按 R 轉向')), zs ? h('div.tabs.scroll', null, s.zones.map(z => h('button.chip', { class: p.zone === z ? 'on' : '', onclick: () => { p.zone = z; g.au.play('tap'); this.draw(); } }, ZONE[z].n.replace('展區', '')))) : null, h('div.row', null, btn('取消', () => { this.cancel(); g.au.play('close'); this.draw(); }, { i: 'close' }), btn('轉向', () => this.rotate(), { i: 'rotate' }), btn(p.k === undefined ? '就蓋這裡' : '放這裡', () => this.confirm(), { i: 'check', c: 'main', dis: !!p.ok }))); }
     else if (this.sel) body = this.selBar(this.sel);
     else body = h('div.epanel', null, h('div.tabs.scroll', null, ([['tank', '魚缸', 'tank'], ['hall', '展廳', 'home'], ['prop', '家具', 'flower'], ['zone', '展區', 'ticket']] as const).map(([k, n, i]) => h('button.chip', { class: this.tab === k ? 'on' : '', onclick: () => { this.tab = k; g.au.play('tap'); this.draw(); } }, ico(i), n, k === 'zone' && s.tix ? h('i.dot', { style: { position: 'static', fontStyle: 'normal' } }, s.tix) : null))), this.tray(), h('p.etip2', null, '點館裡的東西，可以搬移或更換樣式'));
-    el.replaceChildren(top, h('div.ebody', null, body)); const n = el.querySelector('.tray') as HTMLElement | null; if (n) { n.scrollLeft = sx; n.scrollTop = sy; }
+    el.replaceChildren(top, h('div.ebody', null, body)); el.querySelector('.epanel')?.append(views(g)); const n = el.querySelector('.tray') as HTMLElement | null; if (n) { n.scrollLeft = sx; n.scrollTop = sy; }
   }
   private tray(): Kid {
     const g = this.g, s = g.st.s, lv = levelOf(s.exp), cost = (c0: number, m: number, c = c0) => h('small', null, h('span', { class: s.coins < c ? 'poor' : '' }, ico('coin', 'coin'), price(c0, c)), m ? h('span', { class: s.mats < m ? 'poor' : '' }, ico('wood', 'wood'), m) : null);

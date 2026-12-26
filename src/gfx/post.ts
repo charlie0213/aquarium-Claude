@@ -63,7 +63,7 @@ export interface RenderOpt { clouds?: boolean; shaft?: boolean; sun?: THREE.Dire
 
 const _r = new THREE.Vector3();
 /** 畫面裡有沒有可能看到雲：最高的那條視線若低於雲的起點，就不必算 */
-const sky = (cam: THREE.PerspectiveCamera) => { const t = Math.tan(cam.fov * Math.PI / 360) / cam.zoom; for (const x of [-1, 0, 1]) for (const y of [-1, 1]) if (_r.set(x * t * cam.aspect, y * t, -1).transformDirection(cam.matrixWorld).y > .034) return true; return false; };
+const sky = (cam: THREE.PerspectiveCamera) => { const t = Math.tan(cam.fov * Math.PI / 360) / cam.zoom; for (const x of [-1, 0, 1]) for (const y of [-1, 1]) if (_r.set((x + (cam.view ? 2 * cam.view.offsetX / cam.aspect : 0)) * t * cam.aspect, (y - (cam.view ? 2 * cam.view.offsetY : 0)) * t, -1).transformDirection(cam.matrixWorld).y > .034) return true; return false; };
 export class Post {
   main!: THREE.WebGLRenderTarget; private cl!: THREE.WebGLRenderTarget; private cl2!: THREE.WebGLRenderTarget; private sf!: THREE.WebGLRenderTarget; private sf2!: THREE.WebGLRenderTarget; private ao!: THREE.WebGLRenderTarget; private ao2!: THREE.WebGLRenderTarget; private bl: THREE.WebGLRenderTarget[] = []; private quad: THREE.Mesh; private sc = new THREE.Scene(); private ca = new THREE.Camera(); private m: Record<string, THREE.ShaderMaterial> = {}; private w = 0; private h = 0; q: Quality = 'mid'; private half: THREE.TextureDataType;
   look: Look3 = { sunD: new THREE.Vector3(0, 1, 0), sunC: new THREE.Color('#fff'), amT: new THREE.Color('#dfe6f6'), amB: new THREE.Color('#b9b4d6'), hor: new THREE.Color('#fff'), shaft: 0, shaftR: 26, cov: .45, sat: 1.06, con: .16, vig: .2, bloom: .55, th: .85, sh: new THREE.Color(1, 1, 1), hi: new THREE.Color(1, 1, 1), center: new THREE.Vector2(10, 2), flash: 0 };
