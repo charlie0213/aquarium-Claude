@@ -10,30 +10,21 @@ Made by Claude
 
 之後每次推送到 `main` 都會自動測試、建置並發布。完成後網址是 <https://charlie0213.github.io/aquarium-Claude/>。
 
-## 二、開放登入、雲端存檔與好友（Cloudflare，可以晚點再做）
+## 二、登入、雲端存檔與好友（Cloudflare，已經上線）
 
-還沒設定以前，遊戲會顯示「雲端登入尚未啟用」，訪客模式不受影響。這幾步需要你自己的 Cloudflare 帳號：
+- 後端網址：<https://aquarium-claude-api.pages.dev>（Cloudflare Pages 專案 `aquarium-claude-api`）
+- 進度資料庫：D1 `aquarium-claude-db`
+- **帳號、密碼與好友和貓咪小鎮共用**：綁定 `ACCOUNTS` 指向貓咪小鎮的 `cat-town-claude-db`。水族館只使用裡面的 `users`、`sessions`、`friendships`，查好友代碼和名字時會讀 `profiles`，不會動到貓咪小鎮的進度。**刪除貓咪小鎮的資料庫，水族館也會不能登入**
+- 任一邊換密碼，兩邊的舊登入都會失效；任一邊移除好友，兩邊都會移除
 
-1. 登入並建立資料庫
+允許連線的遊戲網址寫在 `cloudflare/wrangler.jsonc` 的 `ORIGINS`，換網域時要一起改。網頁使用的後端網址寫在 `.github/workflows/deploy.yml`，也可以用 GitHub 的 Actions 變數 `CLOUD_URL` 覆蓋。
 
-   ```bash
-   npx wrangler login
-   npx wrangler d1 create aquarium-claude-db
-   ```
+### 修改後端後重新部署（在自己的電腦）
 
-2. 把顯示出來的 `database_id` 填進 `cloudflare/wrangler.jsonc`
-3. 建立資料表並部署
-
-   ```bash
-   npm ci && npm run build:api
-   cd cloudflare
-   npx wrangler d1 migrations apply aquarium-claude-db --remote
-   npx wrangler pages deploy
-   ```
-
-4. 記下部署完成後顯示的網址（`https://….pages.dev`）。到 GitHub 專案的 Settings → Secrets and variables → Actions → **Variables**，新增 `CLOUD_URL`，值填這個網址，結尾不要加斜線
-5. 重新執行一次「測試並發布」
-
-沒有設定 `CLOUD_URL` 時不會開放登入，密碼不會送到不屬於你的網址。允許連線的遊戲網址寫在 `wrangler.jsonc` 的 `ORIGINS`，換網域時要一起改。
-
-這一段的程式有自動測試（用本機資料庫），但還沒有在真正的 Cloudflare 上跑過。
+```bash
+npm ci && npm run build:api
+npx wrangler login
+cd cloudflare
+npx wrangler d1 migrations apply aquarium-claude-db --remote   # 有新增資料表時才需要
+npx wrangler pages deploy --branch main
+```

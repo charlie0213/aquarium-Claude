@@ -4,5 +4,7 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-15",
   "vars": { "ORIGINS": "https://charlie0213.github.io" },
-  "d1_databases": [{ "binding": "DB", "database_name": "aquarium-claude-db", "database_id": "請填入你建立的資料庫編號", "migrations_dir": "./migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "aquarium-claude-db", "database_id": "a55431e7-7e54-4e9c-b2d3-3fccef0dc6a1", "migrations_dir": "./migrations" },
+    // 和貓咪小鎮共用帳號、密碼與好友；不會動到貓咪小鎮的進度
+    { "binding": "ACCOUNTS", "database_name": "cat-town-claude-db", "database_id": "6c7b6e46-0a42-4915-9413-342eea8591f6" }]
 }
