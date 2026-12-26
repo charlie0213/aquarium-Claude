@@ -16,10 +16,12 @@ const mock = (): Plugin => ({
     let core: Promise<any> | null = null; s.middlewares.use('/__mock', (q, r) => { let b = ''; q.on('data', d => { b += d; }); q.on('end', async () => { r.setHeader('content-type', 'application/json'); try { if (!existsSync('dev/mock.ts')) throw new Error('沒有本機後端'); core ??= s.ssrLoadModule('/dev/mock.ts'); const m = await core; const o = await m.handle(q.url ?? '/', q.headers.authorization ? { authorization: q.headers.authorization } : {}, b); r.statusCode = o.status; r.end(o.body); } catch (e) { r.statusCode = 500; r.end(JSON.stringify({ error: String((e as Error).message) })); } }); });
   },
 });
+/** 字型只留 woff2：能跑這個遊戲的瀏覽器都支援，樣式表也小一半 */
+const woff2 = (): Plugin => ({ name: 'aquarium-woff2', apply: 'build', enforce: 'post', generateBundle(_o, b) { for (const k in b) { const f = b[k]; if (k.endsWith('.woff')) delete b[k]; else if (f.type === 'asset' && k.endsWith('.css')) f.source = String(f.source).replace(/,\s*url\([^)]*\.woff\)\s*format\((['"]?)woff\1\)/g, ''); } } });
 export default defineConfig(({ command }) => ({
   define: { /** 建置時間，顯示在設定頁，方便確認是不是新版 */ __BUILT__: JSON.stringify(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }).slice(0, 16)), __FILE_VER__: JSON.stringify(command === 'build' ? fileVer() : {}) },
   base: process.env.BASE_PATH ?? '/', build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => id.includes('node_modules/three') ? 'three' : undefined } } },
-  plugins: [mock(), VitePWA({
+  plugins: [mock(), woff2(), VitePWA({
     registerType: 'autoUpdate', injectRegister: false, includeAssets: ['icons/*.png'],
     manifest: { name: '泡泡水族館', short_name: '泡泡水族館', description: '專心一會兒，水族館就亮起一缸光。Made by Claude', lang: 'zh-Hant-TW', display: 'standalone', orientation: 'any', background_color: '#bfe3ea', theme_color: '#bfe3ea', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     /* 新版下載好就立刻接手；少了這兩項，要關掉所有分頁才會更新 */

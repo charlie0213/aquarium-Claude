@@ -14,11 +14,11 @@ class Bat {
   end(lines: boolean) { if (this.n) for (const [x, k] of [[this.m, 16], [this.a, 4], [this.b, 4], [this.q, 4]] as [THREE.InstancedBufferAttribute, number][]) { x.clearUpdateRanges(); x.addUpdateRange(0, this.n * k); x.needsUpdate = true; } for (const m of this.meshes) { m.count = this.n; m.visible = this.n > 0 && (lines || !m.userData.line); } }
 }
 export class FishDraw {
-  root = new THREE.Group(); private bats = new Map<string, Bat>(); tris = 0; lines = true; /** 越大越省：手機用較大的值 */ save = 1;
+  root = new THREE.Group(); private bats = new Map<string, Bat>(); tris = 0; lines = true; /** 模型的精細度只要「每個三角形不到一個像素」就夠了，再細也看不出來；越大越省 */ save = 1;
   constructor() { this.root.matrixAutoUpdate = false; }
   begin() { for (const b of this.bats.values()) b.n = 0; this.tris = 0; }
   /** px：在畫面上大約多長（像素） */
-  push(id: string, M: THREE.Matrix4, p: Pose, mode: number, aq: ArrayLike<number>, px: number) { const m = fishReady.get(id); if (!m) { fishModel(id).catch(() => { }); return; } const l = px > 110 * this.save ? 0 : px > 34 * this.save ? 1 : 2, k = id + '/' + l; let b = this.bats.get(k); if (!b) this.bats.set(k, b = new Bat(this.root, m.lods[l])); b.push(M, p, mode, aq); this.tris += m.lods[l].tris; }
+  push(id: string, M: THREE.Matrix4, p: Pose, mode: number, aq: ArrayLike<number>, px: number) { const m = fishReady.get(id); if (!m) { fishModel(id).catch(() => { }); return; } const w = px * px * .3 / this.save; let l = m.lods.length - 1; while (l > 0 && m.lods[l].tris < w) l--; while (l > 0 && m.lods[l - 1] === m.lods[l]) l--; const k = id + '/' + l; let b = this.bats.get(k); if (!b) this.bats.set(k, b = new Bat(this.root, m.lods[l])); b.push(M, p, mode, aq); this.tris += m.lods[l].tris; }
   end() { for (const b of this.bats.values()) b.end(this.lines); }
 }
 /** 配件掛在頭上哪裡：依模型實際的形狀量出來 */
