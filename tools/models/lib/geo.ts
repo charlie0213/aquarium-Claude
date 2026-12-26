@@ -130,19 +130,19 @@ export class Part {
   ico(r: number, x: number, y: number, z: number, col: string, o: Xf & { det?: number } = {}) {
     const b = new THREE.IcosahedronGeometry(1, o.det ?? 1); b.deleteAttribute('uv'); b.deleteAttribute('normal'); return this.add(smoothNormals(fromThree(mergeVertices(b)), 180), col, mat4({ ...o, x, y, z, s: r }));
   }
-  tube(pts: V3[], r: number | ((t: number) => number), col: string, o: { seg?: number; rad?: number; closed?: boolean; cap?: boolean; flat?: number } = {}) {
+  tube(pts: V3[], r: number | ((t: number) => number), col: string | ((t: number) => string), o: { seg?: number; rad?: number; closed?: boolean; cap?: boolean; flat?: number } = {}) {
     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), o.closed ?? false, 'catmullrom', .5); const seg = o.seg ?? Math.max(4, pts.length * 3), rad = o.rad ?? 6;
     const fr = curve.computeFrenetFrames(seg, o.closed ?? false); const g = emptyG(); const R = (t: number) => typeof r === 'number' ? r : r(t);
     for (let i = 0; i <= seg; i++) {
-      const t = i / seg, c = curve.getPointAt(t), rr = R(t);
-      for (let j = 0; j < rad; j++) { const a = j / rad * Math.PI * 2; const n = fr.normals[i].clone().multiplyScalar(Math.cos(a)).add(fr.binormals[i].clone().multiplyScalar(Math.sin(a) * (o.flat ?? 1))); const q = c.clone().addScaledVector(n, rr); g.p.push(q.x, q.y, q.z); n.normalize(); g.n.push(n.x, n.y, n.z); }
+      const t = i / seg, c = curve.getPointAt(t), rr = R(t), h = typeof col === 'function' ? lin(col(t)) : null;
+      for (let j = 0; j < rad; j++) { const a = j / rad * Math.PI * 2; const n = fr.normals[i].clone().multiplyScalar(Math.cos(a)).add(fr.binormals[i].clone().multiplyScalar(Math.sin(a) * (o.flat ?? 1))); const q = c.clone().addScaledVector(n, rr); g.p.push(q.x, q.y, q.z); n.normalize(); g.n.push(n.x, n.y, n.z); if (h) g.c.push(...h); }
     }
     for (let i = 0; i < seg; i++) for (let j = 0; j < rad; j++) { const a = i * rad + j, b = i * rad + (j + 1) % rad, c = a + rad, d = b + rad; g.i.push(a, b, d, a, d, c); }
     if (!o.closed && o.cap !== false) for (const e of [0, seg]) {
-      const t = curve.getTangentAt(e / seg).multiplyScalar(e ? 1 : -1), c = curve.getPointAt(e / seg).addScaledVector(t, R(e / seg) * .7), k = g.p.length / 3; g.p.push(c.x, c.y, c.z); g.n.push(t.x, t.y, t.z);
+      const t = curve.getTangentAt(e / seg).multiplyScalar(e ? 1 : -1), c = curve.getPointAt(e / seg).addScaledVector(t, R(e / seg) * .7), k = g.p.length / 3; g.p.push(c.x, c.y, c.z); g.n.push(t.x, t.y, t.z); if (typeof col === 'function') g.c.push(...lin(col(e / seg)));
       for (let j = 0; j < rad; j++) { const a = e * rad + j, b = e * rad + (j + 1) % rad; if (e) g.i.push(a, b, k); else g.i.push(b, a, k); }
     }
-    return this.add(g, col);
+    return this.add(g, typeof col === 'function' ? null : col);
   }
   torus(R: number, r: number, x: number, y: number, z: number, col: string, o: Xf & { seg?: number; rad?: number; arc?: number } = {}) {
     return this.add(fromThree(mergeVertices(new THREE.TorusGeometry(R, r, o.rad ?? 6, o.seg ?? 16, (o.arc ?? 360) * D).deleteAttribute('uv'))), col, mat4({ ...o, x, y, z }));
