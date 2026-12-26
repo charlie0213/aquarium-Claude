@@ -1,12 +1,15 @@
 // Made by Claude — 一個缸的形狀：沙的高低、造景的位置，提供給生物避開或攀爬
 import * as THREE from 'three';
 import { DECOR, TANKS, TankKind } from '../data/world';
+import { REACH } from '../data/reach';
 import { SX, SZ, unsand } from '../engine/state';
 import type { Dec } from '../engine/state';
 export { TANKS };
 export interface Rock { x: number; z: number; r: number; top: number; y: number }
 const SOFT = new Set(['plant', 'float', 'moss', 'grass', 'anemone', 'leaf']);
 const HARD = (id: string) => !DECOR[id].tags.some(t => t === 'float' || t === 'plant' && !['mosslog', 'mossball'].includes(id) || t === 'grass') && !['leaves', 'pebbles', 'shells', 'carpet', 'anemone'].includes(id);
+/** 葉子柔軟的水草：碰到玻璃和水面會彎，不會穿出去 */
+export const BENDY = (id: string) => DECOR[id].tags.some(t => t === 'plant' || t === 'grass') && !DECOR[id].tags.some(t => t === 'float' || t === 'moss' || t === 'land');
 /** 沙最高有多厚 */
 export const sandMax = (kind: TankKind) => Math.max(Math.min(.42, TANKS[kind].ih * .36), TANKS[kind].ih * .1);
 export class Tank_ {
@@ -19,6 +22,14 @@ export class Tank_ {
   /** 可以爬上造景的高度：中間高、外圍順著滑下來 */
   climb(x: number, z: number) { let g = this.ground(x, z); for (const p of this.perch) { const e = Math.hypot(x - p.x, z - p.z) / (p.r * 1.05); if (e < 1) g = Math.max(g, p.y + (p.top - p.y) * .82 * (1 - e * e)); } return Math.min(g, this.h * .85); }
   clamp(p: THREE.Vector3, m: number) { if (this.round) { const R = Math.max(.05, this.w / 2 - m), l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } } else { const a = Math.max(.04, this.w / 2 - m), b = Math.max(.04, this.d / 2 - Math.min(m, this.d * .4)); p.x = Math.max(-a, Math.min(a, p.x)); p.z = Math.max(-b, Math.min(b, p.z)); } if (this.tube && Math.abs(p.z) < .74 + m * .5 && p.y < 1.25) { p.z = (p.z < 0 ? -1 : 1) * Math.min(this.d / 2 - .1, .74 + m * .5); } }
+  /** 依模型真正的大小，把造景留在玻璃裡面；水草的葉子會彎，所以可以靠近一點 */
+  fit(d: Pick<Dec, 'id' | 'x' | 'z' | 'r' | 's'>): [number, number] {
+    const q = REACH[d.id] ?? [-.1, .1, -.1, .1], k = d.s * (BENDY(d.id) ? .4 : 1), c = Math.cos(d.r * Math.PI / 180), s = Math.sin(d.r * Math.PI / 180), E = .02; let x0 = 9, x1 = -9, z0 = 9, z1 = -9, R = 0;
+    for (const a of [q[0], q[1]]) for (const b of [q[2], q[3]]) { const x = (a * c + b * s) * k, z = (-a * s + b * c) * k; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); R = Math.max(R, Math.abs(a), Math.abs(b)); }
+    if (this.round) { const m = Math.max(0, this.w / 2 - R * k * 1.08 - E), l = Math.hypot(d.x, d.z); return l > m ? [d.x * m / l, d.z * m / l] : [d.x, d.z]; }
+    const to = (v: number, lo: number, hi: number) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); const x = to(d.x, -this.w / 2 + E - x0, this.w / 2 - E - x1); let z = to(d.z, -this.d / 2 + E - z0, this.d / 2 - E - z1);
+    if (this.tube) { const h = Math.max(-z0, z1); if (Math.abs(z) < .74 + h) z = (z < 0 ? -1 : 1) * Math.min(this.d / 2 - E - h, .74 + h); } return [x, z];
+  }
   rnd(m: number): [number, number] { const p = new THREE.Vector3((Math.random() - .5) * this.w, 0, (Math.random() - .5) * this.d); this.clamp(p, m); return [p.x, p.z]; }
   oval(a: number, m: number, k: number): [number, number] { return [Math.cos(a) * Math.max(.05, this.w / 2 - m) * k, Math.sin(a) * Math.max(.05, this.d / 2 - Math.min(m, this.d * .36)) * k]; }
   mid([a, b]: [number, number]) { return a + (b - a) * (.2 + Math.random() * .6); }

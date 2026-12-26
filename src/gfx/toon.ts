@@ -23,7 +23,9 @@ export const CLASS_OF: Record<string, number> = { foliage: 1, grass: 2, sakura: 
 export const SURF = { wood: 1, plaster: 2, stone: 3, roof: 4, ground: 5, gold: 6, cloth: 7, skin: 8, hair: 9, fur: 10, silk: 11, /** 榻榻米：草紋沿 x 或沿 z */ matx: 12, matz: 13, /** 鐵鍋、水槽等金屬 */ metal: 14 } as const;
 
 const VERT_HEAD = `
-attribute vec4 aFx; attribute vec4 iFx; attribute vec4 iAq; varying vec4 vAq; varying vec4 vFx; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform float uTime; uniform float uWind;
+attribute vec4 aFx; attribute vec4 iFx; attribute vec4 iAq; attribute vec4 iBx; varying vec4 vAq; varying vec4 vFx; varying vec4 vI; varying vec3 vLP; varying vec3 vLN; uniform float uTime; uniform float uWind;
+/* 靠近界線時慢慢貼上去，永遠不超過 */
+float lean(float a, float lim) { float k = min(.13, lim * .4), e = a - lim + k; return e <= 0. ? a : lim - k * exp(-e / k); }
 `;
 const VERT_BODY = `
 #ifdef TOWN
@@ -34,6 +36,14 @@ const VERT_BODY = `
     vec4(transformed, 1.0);
   float sw = aFx.y; if (sw > 0.0 && iAq.x > 0.0) { float ph = wp0.x * 2.6 + wp0.z * 1.9; transformed.x += (sin(uTime * 1.05 + ph) * .13 + sin(uTime * 2.3 + ph * 1.7 + transformed.y * 9.) * .03) * sw; transformed.z += (cos(uTime * .8 + ph * 1.3) * .09 + sin(uTime * 1.9 + ph + transformed.y * 7.) * .025) * sw; } else if (sw > 0.0) { float ph = wp0.x * 1.7 + wp0.z * 1.3; transformed.x += sin(uTime * 1.6 + ph) * .035 * sw * uWind; transformed.z += sin(uTime * 2.1 + ph * 1.4 + transformed.y * 3.0) * .05 * sw * uWind; }
   transformed.x += aFx.z * iFx.y;
+  #ifdef USE_INSTANCING
+  if (iBx.z > 0.) { /* 缸裡的水草：葉子碰到玻璃就順著往上彎，碰到水面就貼著水面漂 */
+    mat4 M4 = modelMatrix * instanceMatrix; vec3 w0 = (M4 * vec4(transformed, 1.)).xyz, w1 = w0; vec2 q = w0.xz - iBx.xy;
+    if (iBx.w < 0.) { float l = max(length(q), 1e-4); q *= lean(l, iBx.z) / l; } else q = sign(q) * vec2(lean(abs(q.x), iBx.z), lean(abs(q.y), iBx.w));
+    w1.xz = iBx.xy + q; w1.y += length(w1.xz - w0.xz) * .4 * smoothstep(.02, .2, transformed.y); float top = iAq.w - .012; w1.y = top - w1.y < .1 ? top - .1 * exp((w1.y - top + .1) / -.1) : w1.y;
+    mat3 m3 = mat3(M4); vec3 dw = (w1 - w0) * m3; transformed += dw / vec3(dot(m3[0], m3[0]), dot(m3[1], m3[1]), dot(m3[2], m3[2]));
+  }
+  #endif
 #endif
 `;
 const VERT_WP = `
