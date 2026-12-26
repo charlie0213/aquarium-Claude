@@ -12,7 +12,7 @@ export function shark(m: Model, o: SharkO): Fishy {
   tail(m, b, { len: o.tl.len, h: o.tl.h, ang: o.tl.ang, f: s => s > 0 ? .22 + o.tl.up * s : .22 + o.tl.lo * -s, col: (u, v) => o.tips && u < .3 ? o.tips(u, v) : typeof o.fin === 'string' ? o.fin : o.fin(u, v), scal: 0, ray: .015 }); pair(m, b, { t: o.pec.t, a: -46, len: o.pec.len, w: o.pec.w, ang: o.pec.ang ?? -20, out: 60, spread: o.pec.spread ?? 15, col: o.tips ?? o.fin }); pair(m, b, { t: o.pel ?? .62, a: -62, len: .12, w: .06, ang: -24, out: 50, col: o.fin, name: 'pel', kind: 1 }); return b;
 }
 /** 一排發光器 */
-const lamps = (m: Model, pts: V3[], r: number, c: string, w = 0) => shape(m, 'spark', 'light', P => { for (const p of pts) P.ball(r, r, r, ...p, c, { seg: 7 }); }, () => code(1, w));
+export const lamps = (m: Model, pts: V3[], r: number, c: string, w = 0) => shape(m, 'spark', 'light', P => { for (const p of pts) P.ball(r, r, r, ...p, c, { seg: 7 }); }, () => code(1, w));
 
 export const OCEAN: Record<string, Mk> = {
   // ── 大洋池 ──

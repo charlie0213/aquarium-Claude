@@ -55,3 +55,46 @@
 ## 海之守護者
 
 外形、體長與噴氣的樣子參考真實鯨魚：藍鯨 [Live Science](https://livescience.com/64459-blue-whale.html)、座頭鯨 [NOAA Fisheries](https://www.fisheries.noaa.gov/species/humpback-whale)、抹香鯨 [Sea Watch Foundation](https://www.seawatchfoundation.org.uk/wp-content/uploads/2020/07/Sperm-Whale.pdf)。名字、傳說、祝福與折扣是遊戲的虛構設定。
+
+## 2026 年 12 月新增的魚種與救援動物
+
+### 錦鯉與金魚
+
+- 錦鯉各品種：[Wikipedia：Koi](https://en.wikipedia.org/wiki/Koi)、[Showa](https://en.wikipedia.org/wiki/Showa_(fish))；秋翠 [Champkoi](https://www.champkoi.com/pages/koi-variety/shusui)、[Koisale](https://koisale.com/pages/koi-varieties/shusui.html)；茶鯉 [Koisale](https://koisale.com/pages/koi-varieties/chagoi.html)、[Play It Koi](https://playitkoi.com/products/chagoi)
+- 彗星：[Wikipedia](https://en.wikipedia.org/wiki/Comet_(goldfish))；珍珠鱗、水泡眼：[Pearlscale](https://en.wikipedia.org/wiki/Pearlscale)、[金魚品種一覽](https://en.wikipedia.org/wiki/List_of_goldfish_varieties)
+- 江戶錦：[All About](https://allabout.co.jp/gm/gc/408465/)；土佐金、地金：[All About](https://allabout.co.jp/gm/gc/406213/)
+
+### 溪流河川
+
+- 粗首鱲：[典藏台灣](https://catalog.digitalarchives.tw/item/00/6d/af/4a.html)；高體鰟鮍：[FishBase](https://www.fishbase.se/summary/Rhodeus-ocellatus.html)、[Wikipedia](https://en.wikipedia.org/wiki/Rosy_bitterling)；明潭吻鰕虎：[Wikipedia](https://en.wikipedia.org/wiki/Rhinogobius_candidianus)
+- 日本鰻：[研究論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC3923831)；鯰魚：[Wikipedia](https://en.wikipedia.org/wiki/Amur_catfish)；虹鱒：[FishBase](https://www.fishbase.org/summary/Oncorhynchus_mykiss.html)、[Victorian Fisheries Authority](https://vfa.vic.gov.au/education/fish-species/rainbow-trout)
+- 歐亞水獺：[Animal Diversity Web](https://animaldiversity.org/accounts/Lutra_lutra/)、[Trees for Life](https://treesforlife.org.uk/forest/european-otter/)；長江江豚：[Wikipedia](https://en.wikipedia.org/wiki/Yangtze_finless_porpoise)、[新京報](https://m.bjnews.com.cn/detail/161451992015174.html)、[CGTN](https://news.cgtn.com/news/2023-03-01/Yangtze-finless-porpoise-population-exceeds-1-200-in-China-1hOuJ66pdMk/index.html)
+
+### 淡水水草
+
+- 紅蓮燈：[Georgia Aquarium](https://www.georgiaaquarium.org/animal/cardinal-tetra/)、[Animal Diversity Web](https://animaldiversity.org/accounts/Paracheirodon_axelrodi)；三角燈魚：[Seriously Fish](https://seriouslyfish.com/species/trigonostigma-heteromorpha)；劍尾魚：[Wikipedia](https://en.wikipedia.org/wiki/Green_swordtail)；珍珠馬甲：[Seriously Fish](https://www.seriouslyfish.com/species/trichopodus-leerii)；玻璃貓：[Seriously Fish](https://seriouslyfish.com/species/kryptopterus-vitreolus)、[Discover Magazine](https://www.discovermagazine.com/planet-earth/how-the-ghost-catfish-turns-into-a-rainbow)
+- 紅腹食人魚：[FishBase](https://www.fishbase.se/summary/Pygocentrus-nattereri)、[史密森國家動物園](https://www.nationalzoo.si.edu/animals/red-bellied-piranha)；珍珠魟：[Animal Diversity Web](https://animaldiversity.org/accounts/Potamotrygon_motoro/)；紅尾鯰：[Seriously Fish](https://seriouslyfish.com/species/phractocephalus-hemioliopterus)；巨骨舌魚：[National Geographic](https://www.nationalgeographic.com/animals/fish/facts/arapaima)、[史密森國家動物園](https://www.nationalzoo.si.edu/animals/arapaima)
+- 亞馬遜河豚：[WWF](https://www.worldwildlife.org/species/amazon-river-dolphin)、[National Geographic](https://www.nationalgeographic.com/animals/mammals/facts/amazon-river-dolphin)；亞馬遜海牛：[Animal Diversity Web](https://animaldiversity.org/accounts/Trichechus_inunguis/)、[Wikipedia](https://en.wikipedia.org/wiki/Amazonian_manatee)
+
+### 珊瑚礁
+
+- 藍綠光鰓魚：[FishBase](https://www.fishbase.se/summary/Chromis_viridis.html)；六線龍：[Australian Museum](https://australian.museum/learn/animals/fishes/sixline-wrasse-pseudocheilinus-hexataenia/)；皇帝神仙：[Australian Museum](https://australian.museum/learn/animals/fishes/emperor-angelfish-pomacanthus-imperator/)；火焰神仙：[Reef Life Survey](https://reeflifesurvey.com/species/centropyge-loricula/)；小丑砲彈：[Australian Museum](https://australian.museum/learn/animals/fishes/clown-triggerfish-balistoides-conspicillum-bloch-schneider-1801/)
+- 藍環章魚：[Natural History Museum](https://nhm.ac.uk/discover/blue-ringed-octopus-small-vibrant-deadly.html)；葉海龍：[Australian Museum](https://australian.museum/learn/animals/fishes/leafy-seadragon-phycodurus-eques/)、[Wikipedia](https://en.wikipedia.org/wiki/Leafy_seadragon)
+- 儒艮：[GBRMPA](https://www.gbrmpa.gov.au/learn/animals/dugong)、[National Geographic](https://www.nationalgeographic.com/animals/mammals/facts/dugong)；赤蠵龜：[NOAA Fisheries](https://www.fisheries.noaa.gov/species/loggerhead-turtle)
+
+### 大洋
+
+- 秋刀魚：[FishBase](https://fishbase.se/summary/Cololabis-saira)；白帶魚：[Australian Museum](https://australian.museum/learn/animals/fishes/largehead-hairtail-trichiurus-lepturus/)；巴拉金梭魚：[Florida Museum](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/great-barracuda)；雨傘旗魚：[Animal Diversity Web](https://animaldiversity.org/accounts/Istiophorus_platypterus)、[Florida Museum](https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/sailfish)
+- 大白鯊：[NOAA Fisheries](https://fisheries.noaa.gov/species/white-shark)；紫紋海刺水母：[Wikipedia](https://en.wikipedia.org/wiki/Chrysaora_colorata)、[MBARI](https://dsg.mbari.org/dsg/view/concept/Chrysaora%20colorata)；革龜：[NOAA Fisheries](https://fisheries.noaa.gov/species/leatherback-turtle)、[National Park Service](https://www.nps.gov/pais/learn/nature/leatherback.htm)
+
+### 深海
+
+- 尖牙魚：[WHOI](https://www.whoi.edu/ocean-learning-hub/ocean-facts/fangtooth/)、[Australian Museum](https://australian.museum/learn/animals/fishes/fangtooth-anoplogaster-cornuta-valenciennes-1833/)；海豬：[MBARI](https://www.mbari.org/animal/sea-pig/)、[Interactive Oceans](https://interactiveoceans.washington.edu/05/2023/sea-pig/)；軟隱棘杜父魚：[National Geographic](https://www.nationalgeographic.com/animals/fish/facts/blobfish)
+- 蝰魚：[Australian Museum](https://australian.museum/learn/animals/fishes/sloanes-viperfish-chauliodus-sloani/)、[WHOI](https://www.whoi.edu/ocean-learning-hub/ocean-facts/sloanes-viperfish)；寬咽魚：[Australian Museum](https://australian.museum/learn/animals/fishes/pelican-eel-eurypharynx-pelecanoides/)；歐氏尖吻鯊：[研究論文](https://pmc.ncbi.nlm.nih.gov/articles/PMC4901258)、[Australian Museum](https://australian.museum/learn/animals/fishes/goblin-shark-mitsukurina-owstoni/)
+- 北象鼻海豹：[Marine Mammal Center](https://www.marinemammalcenter.org/animal-care/learn-about-marine-mammals/pinnipeds/northern-elephant-seal)、[National Geographic](https://nationalgeographic.com/animals/article/elephant-seals-sleep-two-hours-california-ocean)；侏儒抹香鯨：[NOAA Fisheries](https://www.fisheries.noaa.gov/species/dwarf-sperm-whale)、[Animal Diversity Web](https://animaldiversity.org/accounts/Kogia_sima)
+
+### 極地冰海
+
+- 太平洋鯡：[FishBase](https://www.fishbase.se/summary/Clupea-pallasii)、[Alaska Department of Fish and Game](https://www.adfg.alaska.gov/index.cfm?adfg=herring.main)；北極紅點鮭：[Yukon](https://yukon.ca/en/arctic-char)；國王企鵝：[Animal Diversity Web](https://animaldiversity.org/accounts/Aptenodytes_patagonicus)；格陵蘭鯊：[National Geographic](https://www.nationalgeographic.com/animals/fish/facts/greenland-shark)、[Live Science](https://www.livescience.com/55736-greenland-sharks-longest-lived-vertebrates.html)
+
+螢火川靈、深淵燈籠龍是虛構的。

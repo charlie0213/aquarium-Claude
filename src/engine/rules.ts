@@ -128,7 +128,9 @@ function endFocus(s: Save, id: string, now: number): Report {
   return s.report = { min: m, coins, mats, exp: m, goal: g, done, lv: levelOf(s.exp) > lv0 ? levelOf(s.exp) : 0, full, tix: 0 };
 }
 /** 主島變大以後，被整塊包進來的舊展廳退回當初的費用 */
-function settle(s: Save) { const h = s.halls.filter(h => h.got >= h.need && inHome(h)); if (!h.length || s.focus && s.focus.goal.t === 'hall' && h.some(x => x.k === s.focus!.goal.k)) return; for (const x of h) if (x.k !== 1) refund(s, plotOf(x), x); s.halls = s.halls.filter(x => !h.includes(x)); }
+/** 烏龜、泥鰍、溪蟹等從日式與水草區搬到溪流河川：本來就養著或開過日式展區的人，免費得到新展區。孵化時間縮短也適用於原有的蛋 */
+function reZone(s: Save) { for (const e of s.eggs) { e.need = Math.min(e.need, HATCH.min[SP[e.sp].t]); e.z = SP[e.sp].z; } if (s.rv) return; s.rv = 1; if (!s.zones.includes('river') && (s.zones.includes('japan') || [...s.fish, ...s.eggs].some(x => SP[x.sp]?.z === 'river'))) s.zones.push('river'); }
+function settle(s: Save) { reZone(s); const h = s.halls.filter(h => h.got >= h.need && inHome(h)); if (!h.length || s.focus && s.focus.goal.t === 'hall' && h.some(x => x.k === s.focus!.goal.k)) return; for (const x of h) if (x.k !== 1) refund(s, plotOf(x), x); s.halls = s.halls.filter(x => !h.includes(x)); }
 export function applyAction(s0: Save, a: Act, c: Ctx): { s: Save; r: any } { const s: Save = structuredClone(s0); settle(s); const r = run(s, a, c) ?? null; return { s, r }; }
 /** 同一個動作編號只會生效一次，避免重送造成重複 */
 export function applyOnce(s0: Save, aid: string, a: Act, c: Ctx): { s: Save; r: any; dup?: boolean } { const old = s0.recent.find(x => x.a === aid); if (old) return { s: s0, r: old.r, dup: true }; const o = applyAction(s0, a, c); o.s.recent.push({ a: aid, r: o.r }); if (o.s.recent.length > 40) o.s.recent.shift(); return o; }
@@ -147,7 +149,7 @@ export function readVisit(x: any): VisitView { if (!x || x.v !== 1) no('參觀�
 import { newSave } from './state';
 const newSave0 = () => newSave(0, 1);
 export function importSave(x: any, now: number): Save {
-  if (!x || x.v !== 1 || !Array.isArray(x.tanks) || !Array.isArray(x.halls) || !Array.isArray(x.fish)) no('進度格式不正確'); if (JSON.stringify(x).length > 900000) no('進度檔過大'); const b = newSave(now, 1), s: Save = { ...b, ...structuredClone(x), recent: [] };
+  if (!x || x.v !== 1 || !Array.isArray(x.tanks) || !Array.isArray(x.halls) || !Array.isArray(x.fish)) no('進度格式不正確'); if (JSON.stringify(x).length > 900000) no('進度檔過大'); const b = newSave(now, 1), s: Save = { ...b, ...structuredClone(x), recent: [] }; if (!x.rv) delete s.rv;
   for (const k of ['coins', 'mats', 'exp', 'tix', 'quest', 'tut', 'seed', 'k'] as const) s[k] = Math.floor(num(s[k], 0, k === 'seed' || k === 'k' ? 1e9 : k === 'tix' ? 8 : 9999999));
   s.name = clean(s.name, 10); s.zones = arr(s.zones, 8).filter((z, i, a) => has(ZONE, z) && a.indexOf(z) === i); s.halls = arr(s.halls, 40).map(fixHall); s.tanks = arr(s.tanks, 40).map((t, i) => ({ ...fixTank(t), ...Object.fromEntries((['feed', 'wipe', 'water'] as const).map(k => [k, Math.min(now, num(x.tanks[i][k] ?? 0, 0, 1e15))])), chest: Math.min(dayOf(now, 840), num(x.tanks[i].chest ?? 0, 0, 1e7)) })); s.fish = arr(s.fish, 700).map(fixFish); tidy(s);
   s.eggs = arr(s.eggs, 12).filter(e => has(SP, e?.sp)).map(e => ({ k: int(e.k, 1, 1e9), z: SP[e.sp].z, t: SP[e.sp].t, sp: e.sp, got: num(e.got, 0, 999), need: HATCH.min[SP[e.sp].t] })); const R = s.res; s.res = R && has(RESCUE, R.sp) ? { k: int(R.k, 1, 1e9), sp: R.sp, got: num(R.got, 0, RESCUE[R.sp].min), need: RESCUE[R.sp].min } : null; s.bag = Object.fromEntries(Object.entries(s.bag ?? {}).filter(([k, n]) => (has(DECOR, k) || has(PROP, k)) && Number(n) > 0).map(([k, n]) => [k, int(n, 1, 9999)])); s.dex = Object.fromEntries(Object.entries(s.dex ?? {}).filter(([k]) => has(SP, k))); s.look = { ...b.look, ...s.look }; s.stats = { ...b.stats, ...s.stats }; s.opt = { ...b.opt, ...s.opt }; s.pity = { ...b.pity, ...s.pity };

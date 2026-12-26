@@ -18,6 +18,7 @@ export const REACH: Record<string, [number, number, number, number]> = {
   stonearch: [-0.293, 0.322, -0.114, 0.116],
   potcave: [-0.163, 0.159, -0.103, 0.166],
   island: [-0.265, 0.362, -0.227, 0.245],
+  mussel: [-0.138, 0.172, -0.103, 0.126],
   lantern: [-0.123, 0.123, -0.142, 0.142],
   bridge: [-0.354, 0.354, -0.12, 0.12],
   torii: [-0.287, 0.287, -0.04, 0.04],

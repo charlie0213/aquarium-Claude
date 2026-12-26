@@ -1,5 +1,5 @@
 // 水族生物圖鑑：真實物種與牠們喜歡的環境。數據來源見 素材來源-Claude.md
-export type ZoneId = 'fresh' | 'japan' | 'reef' | 'ocean' | 'deep' | 'polar';
+export type ZoneId = 'fresh' | 'river' | 'japan' | 'reef' | 'ocean' | 'deep' | 'polar';
 export type Water = 'f' | 's';
 export type Sub = 'sand' | 'gravel' | 'soil' | 'white' | 'black' | 'mud';
 export type Tag = 'plant' | 'float' | 'wood' | 'rock' | 'cave' | 'leaf' | 'moss' | 'grass' | 'coral' | 'anemone' | 'sponge' | 'shell' | 'land' | 'stream' | 'open' | 'dark' | 'vent' | 'ruin' | 'jp' | 'ice';
@@ -26,22 +26,22 @@ const R: Row[] = [
   ['axolotl', '六角恐龍', 'Ambystoma mexicanum', 'fresh', 2, .4, 'paddle', 'bottom', [16, 18], 0, 'sand', 'cave plant dark', 1, 2, '約 23 公分', '墨西哥的霍奇米爾科湖', '其實是蠑螈，不是魚。頭上羽毛般的是外鰓。比多數觀賞魚更需要涼涼的水。', '野生色', 'smilewave', '揮手微笑', 'flower'],
   ['discus', '七彩神仙', 'Symphysodon aequifasciatus', 'fresh', 2, .34, 'fish', 'swim', [26, 30], 0, 'sand', 'wood leaf', 4, 2, '約 14 公分', '亞馬遜河流域', '小魚會貼在爸媽身上，吃牠們皮膚分泌的黏液長大，大約兩個星期。', '藍松石', 'parade', '圓盤巡遊', 'halo'],
   ['arowana', '亞洲紅龍', 'Scleropages formosus', 'fresh', 2, .66, 'fish', 'cruise', [24, 30], 0, 'sand gravel', 'wood open', 1, 3, '約 90 公分', '東南亞的黑水溪流', '爸爸會把卵和小魚含在嘴裡保護。野外很多地方已經看不到牠了，國際貿易受到嚴格管制。', '過背金龍', 'leap', '躍出水面', 'dragon'],
-  ['stripeturtle', '斑龜', 'Mauremys sinensis', 'fresh', 1, .32, 'paddle', 'bottom', [18, 28], 1, 'gravel sand', 'land plant wood', 1, 2, '背甲平均約 20 公分', '台灣、中國南部等地的低地河流與池塘', '台灣數量最多、分布最廣的原生淡水龜。頭和脖子上有許多細細的黃色條紋，水草和水裡的小蟲都吃。', '', 'sunbath', '伸長脖子曬太陽', 'strawhat'],
+  ['stripeturtle', '斑龜', 'Mauremys sinensis', 'river', 1, .32, 'paddle', 'bottom', [18, 28], 1, 'gravel sand', 'land plant wood', 1, 2, '背甲平均約 20 公分', '台灣、中國南部等地的低地河流與池塘', '台灣數量最多、分布最廣的原生淡水龜。頭和脖子上有許多細細的黃色條紋，水草和水裡的小蟲都吃。', '', 'sunbath', '伸長脖子曬太陽', 'strawhat'],
   // ── 日式金魚錦鯉 ──
   ['wakin', '和金', 'Carassius auratus', 'japan', 0, .26, 'fish', 'swim', [18, 26], 1, 'gravel sand', 'plant jp', 2, 1, '約 15–20 公分', '由中國傳入日本後培育', '金魚的基本款，體型最接近祖先鯽魚，也是最會游的一種。', '更紗和金', 'zip', '元氣衝刺', 'hachimaki'],
   ['ryukin', '琉金', 'Carassius auratus', 'japan', 0, .26, 'fish', 'swim', [18, 26], 1, 'gravel sand', 'plant jp', 2, 1, '約 15 公分', '經琉球傳入日本，因此得名', '圓滾滾的身體配上長長的裙襬尾巴。', '三色琉金', 'twirl', '裙襬轉圈', 'bow'],
-  ['medaka', '青鱂', 'Oryzias latipes', 'japan', 0, .13, 'fish', 'school', [18, 24], 0, 'soil gravel', 'float plant jp', 5, 1, '約 3–4 公分', '日本的稻田與小河', '1994 年搭太空梭上太空，成為第一種在太空中產卵並孵化的脊椎動物。', '幹之', 'space', '無重力翻轉', 'helmet'],
+  ['medaka', '青鱂', 'Oryzias latipes', 'river', 0, .13, 'fish', 'school', [18, 24], 0, 'soil gravel', 'float plant jp', 5, 1, '約 3–4 公分', '日本的稻田與小河', '1994 年搭太空梭上太空，成為第一種在太空中產卵並孵化的脊椎動物。', '幹之', 'space', '無重力翻轉', 'helmet'],
   ['shubunkin', '朱文金', 'Carassius auratus', 'japan', 0, .28, 'fish', 'swim', [18, 26], 1, 'gravel sand', 'plant open', 2, 2, '約 20 公分', '日本培育', '用三色出目金和緋鮒、和金交配出來的品種，身上像潑了藍、紅、黑的顏料。', '', 'glide', '長尾滑行', 'hachimaki'],
-  ['dojo', '泥鰍', 'Misgurnus anguillicaudatus', 'japan', 0, .32, 'fish', 'bottom', [10, 25], 0, 'mud sand', 'leaf plant', 2, 1, '約 15 公分', '東亞的稻田與泥底溪流', '能用腸子呼吸空氣。據說變天之前會特別躁動，所以又叫天氣魚。', '緋泥鰍', 'burrow', '鑽進沙裡只露頭', 'strawhat'],
-  ['sujiebi', '條紋沼蝦', 'Palaemon paucidens', 'japan', 0, .16, 'crawl', 'climb', [15, 25], 1, 'gravel sand', 'plant rock', 3, 1, '約 3–5 公分', '日本的湖泊與河川', '透明的身體配上細細的黑條紋。越往北方住的族群，卵越大、數量越少。', '', 'wave', '舉起小鉗子', 'leaf'],
-  ['sawagani', '澤蟹', 'Geothelphusa dehaani', 'japan', 0, .2, 'crawl', 'bottom', [15, 23], 1, 'gravel', 'rock land stream', 1, 1, '約 2–3 公分（殼寬）', '日本特有，本州到屋久島的溪流', '日本唯一一輩子都在淡水生活的蟹。媽媽會把卵和小蟹抱在肚子下保護。', '藍色型', 'claws', '左右揮螯', 'strawhat'],
-  ['ishigame', '日本石龜', 'Mauremys japonica', 'japan', 1, .3, 'paddle', 'bottom', [18, 26], 1, 'gravel', 'land rock wood', 1, 2, '約 11–20 公分', '日本特有，池塘、溪流與水田', '晴天喜歡爬到石頭或沉木上曬太陽，冬天在水底的落葉堆裡冬眠。現在數量變少，被列為近危。', '', 'sunbath', '伸長脖子曬太陽', 'strawhat'],
+  ['dojo', '泥鰍', 'Misgurnus anguillicaudatus', 'river', 0, .32, 'fish', 'bottom', [10, 25], 0, 'mud sand', 'leaf plant', 2, 1, '約 15 公分', '東亞的稻田與泥底溪流', '能用腸子呼吸空氣。據說變天之前會特別躁動，所以又叫天氣魚。', '緋泥鰍', 'burrow', '鑽進沙裡只露頭', 'strawhat'],
+  ['sujiebi', '條紋沼蝦', 'Palaemon paucidens', 'river', 0, .16, 'crawl', 'climb', [15, 25], 1, 'gravel sand', 'plant rock', 3, 1, '約 3–5 公分', '日本的湖泊與河川', '透明的身體配上細細的黑條紋。越往北方住的族群，卵越大、數量越少。', '', 'wave', '舉起小鉗子', 'leaf'],
+  ['sawagani', '澤蟹', 'Geothelphusa dehaani', 'river', 0, .2, 'crawl', 'bottom', [15, 23], 1, 'gravel', 'rock land stream', 1, 1, '約 2–3 公分（殼寬）', '日本特有，本州到屋久島的溪流', '日本唯一一輩子都在淡水生活的蟹。媽媽會把卵和小蟹抱在肚子下保護。', '藍色型', 'claws', '左右揮螯', 'strawhat'],
+  ['ishigame', '日本石龜', 'Mauremys japonica', 'river', 1, .3, 'paddle', 'bottom', [18, 26], 1, 'gravel', 'land rock wood', 1, 2, '約 11–20 公分', '日本特有，池塘、溪流與水田', '晴天喜歡爬到石頭或沉木上曬太陽，冬天在水底的落葉堆裡冬眠。現在數量變少，被列為近危。', '', 'sunbath', '伸長脖子曬太陽', 'strawhat'],
   ['demekin', '黑出目金', 'Carassius auratus', 'japan', 1, .23, 'fish', 'swim', [18, 26], 1, 'sand', 'plant jp', 2, 1, '約 12 公分', '東亞培育', '眼睛大大凸出來。視力不好，所以要避開尖銳的裝飾，吃飯也慢一點。', '三色出目金', 'blink', '眨眨大眼睛', 'glasses'],
   ['oranda', '荷蘭獅子頭', 'Carassius auratus', 'japan', 1, .29, 'fish', 'swim', [18, 26], 1, 'sand', 'plant jp', 2, 2, '約 20 公分', '東亞培育', '頭上像戴了一頂肉瘤小帽，日本人用「荷蘭」形容當時珍奇的舶來品。', '東錦', 'nod', '點頭打招呼', 'crown'],
-  ['ayu', '香魚', 'Plecoglossus altivelis', 'japan', 1, .3, 'fish', 'cruise', [13, 23], 0, 'gravel', 'rock stream', 3, 2, '約 20–30 公分', '日本、韓國、中國與台灣的清澈河川', '一生通常只有一年。會霸佔長滿藻類的石頭當地盤，把別的香魚趕走。', '', 'guard', '巡邏地盤', 'hachimaki'],
+  ['ayu', '香魚', 'Plecoglossus altivelis', 'river', 1, .3, 'fish', 'cruise', [13, 23], 0, 'gravel', 'rock stream', 3, 2, '約 20–30 公分', '日本、韓國、中國與台灣的清澈河川', '一生通常只有一年。會霸佔長滿藻類的石頭當地盤，把別的香魚趕走。', '', 'guard', '巡邏地盤', 'hachimaki'],
   ['ranchu', '蘭鑄', 'Carassius auratus', 'japan', 2, .24, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '約 15 公分', '日本培育', '被稱為「金魚之王」，沒有背鰭，傳統上從正上方欣賞牠的背部曲線。', '櫻錦', 'wiggle', '搖屁股游泳', 'crown'],
-  ['kohaku', '紅白錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .62, 'fish', 'cruise', [12, 25], 0, 'gravel', 'jp open stream', 3, 3, '約 60–80 公分', '日本新潟', '十九世紀初在新潟的山村培育出來。水溫低於約 10 度時會變得不太動、也不太吃東西。', '山吹黃金', 'mouth', '張嘴討食', 'crown'],
-  ['sansho', '日本大鯢', 'Andrias japonicus', 'japan', 2, .72, 'paddle', 'bottom', [10, 20], 1, 'gravel', 'cave rock stream', 1, 3, '最長約 150 公分', '日本西部的清澈河川', '世界上最大的兩棲類之一，主要靠皮膚呼吸，皮膚的皺褶能增加吸收氧氣的面積。有一隻在荷蘭的動物園活了 52 年。', '', 'yawn', '打一個大呵欠', 'onsen'],
+  ['kohaku', '紅白錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .62, 'fish', 'cruise', [12, 25], 0, 'gravel', 'jp open stream', 3, 3, '約 60–80 公分', '日本新潟', '十九世紀初在新潟的山村培育出來。水溫低於約 10 度時會變得不太動、也不太吃東西。', '銀鱗紅白', 'mouth', '張嘴討食', 'crown'],
+  ['sansho', '日本大鯢', 'Andrias japonicus', 'river', 2, .72, 'paddle', 'bottom', [10, 20], 1, 'gravel', 'cave rock stream', 1, 3, '最長約 150 公分', '日本西部的清澈河川', '世界上最大的兩棲類之一，主要靠皮膚呼吸，皮膚的皺褶能增加吸收氧氣的面積。有一隻在荷蘭的動物園活了 52 年。', '', 'yawn', '打一個大呵欠', 'onsen'],
   // ── 珊瑚礁 ──
   ['clown', '眼斑海葵魚', 'Amphiprion ocellaris', 'reef', 0, .21, 'fish', 'swim', [26, 29], 0, 'white', 'anemone coral', 2, 1, '約 8–11 公分', '印度洋與西太平洋的珊瑚礁', '身上的黏液讓牠不怕海葵的刺。一群裡最大的是媽媽，如果媽媽不在了，最大的公魚會變成媽媽。', '黑色型', 'snuggle', '鑽進海葵撒嬌', 'bow'],
   ['bluetang', '擬刺尾鯛', 'Paracanthurus hepatus', 'reef', 0, .28, 'fish', 'swim', [25, 29], 0, 'white', 'coral open', 3, 2, '約 25–30 公分', '印度洋與太平洋', '尾巴根部藏著像小刀的尖刺。小時候一有危險，就整群躲進鹿角般的珊瑚枝裡。', '', 'playdead', '側躺裝睡', 'goggle'],
@@ -115,7 +115,7 @@ const R: Row[] = [
   ['arrowcrab', '箭蟹', 'Stenorhynchus seticornis', 'reef', 1, .36, 'crawl', 'climb', [24, 28], 0, 'white', 'rock sponge coral', 1, 1, '身體約 3–6 公分', '大西洋西部與加勒比海的礁石', '尖尖的頭像一支箭，腳又細又長，螯尖是紫色的。會幫忙抓討厭的剛毛蟲。', '', 'stretch', '伸長細腿', 'tie'],
   ['porcelaincrab', '海葵瓷蟹', 'Neopetrolisthes maculatus', 'reef', 0, .19, 'crawl', 'climb', [24, 28], 0, 'white', 'anemone', 2, 1, '身體約 2.5 公分', '印度洋與太平洋的海葵上', '一對瓷蟹守著一朵海葵。嘴邊有一雙羽毛扇，張開來撈水裡的浮游生物吃。', '', 'wave', '揮羽毛扇', 'bow'],
   ['vampirecrab', '吸血鬼蟹', 'Geosesarma dennerle', 'fresh', 1, .19, 'crawl', 'bottom', [22, 28], 0, 'soil gravel', 'land leaf moss', 3, 1, '殼寬約 1.5–2.5 公分', '印尼爪哇', '名字很嚇人，其實是因為黃澄澄的眼睛。需要陸地也需要淡水，平常多半待在岸上。', '', 'peek', '夜裡探頭', 'beard'],
-  ['mittencrab', '中華絨螯蟹', 'Eriocheir sinensis', 'fresh', 0, .32, 'crawl', 'bottom', [15, 25], 1, 'mud gravel', 'rock land plant', 1, 1, '殼長約 5–8 公分', '中國到韓國的河川與河口', '就是大閘蟹。鉗子上毛茸茸的，像戴了手套。在淡水長大，要回到河口才生寶寶。', '', 'claws', '秀出毛手套', 'scarf'],
+  ['mittencrab', '中華絨螯蟹', 'Eriocheir sinensis', 'river', 0, .32, 'crawl', 'bottom', [15, 25], 1, 'mud gravel', 'rock land plant', 1, 1, '殼長約 5–8 公分', '中國到韓國的河川與河口', '就是大閘蟹。鉗子上毛茸茸的，像戴了手套。在淡水長大，要回到河口才生寶寶。', '', 'claws', '秀出毛手套', 'scarf'],
   ['kingcrab', '帝王蟹', 'Paralithodes camtschaticus', 'deep', 2, .58, 'crawl', 'bottom', [3, 6], 0, 'mud sand', 'rock dark', 1, 3, '殼寬最大約 28 公分、腳展開可達 1.8 公尺', '北太平洋的冷海', '其實不是真正的螃蟹，和寄居蟹比較親。看起來只有三對走路的腳，全身都是尖刺。', '', 'stretch', '帝王巡視', 'crown'],
   ['hairycrab', '北海道毛蟹', 'Erimacrus isenbeckii', 'deep', 1, .36, 'crawl', 'bottom', [2, 12], 1, 'sand mud', 'open dark', 1, 2, '殼長最大約 15 公分', '北太平洋，北海道沿岸最有名', '全身長滿短短硬硬的毛。住在 150 公尺以內、水溫 15 度以下的沙泥海底。', '', 'claws', '搔搔毛毛', 'earmuff'],
   ['yeticrab', '雪人蟹', 'Kiwa hirsuta', 'deep', 2, .36, 'crawl', 'bottom', [3, 12], 1, 'black mud', 'vent dark', 1, 2, '約 15 公分', '南太平洋 2200 公尺深的海底熱泉', '2005 年才被發現，住在漆黑的熱泉旁，螯上長滿絲綢般的金色長毛，眼睛幾乎退化了。', '', 'armwave', '揮舞毛毛手', 'earmuff'],
@@ -132,7 +132,7 @@ const R: Row[] = [
   ['sakuraebi', '正櫻蝦', 'Lucensosergia lucens', 'deep', 1, .16, 'squid', 'school', [8, 18], 1, 'mud', 'open dark', 6, 1, '約 4–5 公分', '日本駿河灣與台灣東港外海', '身上有上百個小小的發光器。白天待在 200–300 公尺深，晚上成群浮上來。', '', 'flash', '點亮小燈', 'lamp'],
   ['crystalred', '紅水晶蝦', 'Caridina sp.', 'fresh', 1, .13, 'crawl', 'climb', [22, 25], 0, 'soil', 'moss leaf plant', 4, 1, '約 2.5–3 公分', '人工培育（祖先是蜜蜂蝦）', '日本玩家從黑白的蜜蜂蝦裡發現紅色的個體，一代一代選育出來的。', '黑水晶蝦', 'wave', '搓搓小手', 'bow'],
   ['bluecrayfish', '佛州螯蝦', 'Procambarus alleni', 'fresh', 0, .3, 'crawl', 'bottom', [18, 24], 0, 'gravel sand', 'cave wood rock', 1, 1, '約 10–15 公分', '美國佛羅里達', '野外大多是褐色的，水族館常見的寶藍色是選育出來的品系。喜歡有自己的洞穴。', '藍螯蝦', 'claws', '舉螯示威', 'champ'],
-  ['riverprawn', '羅氏沼蝦', 'Macrobrachium rosenbergii', 'fresh', 1, .36, 'crawl', 'bottom', [24, 30], 1, 'gravel sand', 'wood rock cave', 1, 2, '公蝦最大約 33 公分', '東南亞的河川與河口', '就是泰國蝦，也是體型最大的沼蝦。公蝦長大後會變成一雙又長又藍的大手。', '', 'armwave', '伸長藍手臂', 'strawhat'],
+  ['riverprawn', '羅氏沼蝦', 'Macrobrachium rosenbergii', 'river', 1, .36, 'crawl', 'bottom', [24, 30], 1, 'gravel sand', 'wood rock cave', 1, 2, '公蝦最大約 33 公分', '東南亞的河川與河口', '就是泰國蝦，也是體型最大的沼蝦。公蝦長大後會變成一雙又長又藍的大手。', '', 'armwave', '伸長藍手臂', 'strawhat'],
   // ── 極地冰海 ──
   ['clione', '裸海蝶', 'Clione limacina', 'polar', 0, .14, 'jelly', 'drift', [0, 5], 1, 'black white', 'open ice', 3, 1, '約 2–3 公分', '北大西洋與北冰洋的冷水', '沒有殼的海螺，拍著一對小翅膀游泳，所以也叫海天使。只吃有殼的親戚：蟠虎螺。', '', 'flap', '天使拍翅', 'halo'],
   ['krill', '南極磷蝦', 'Euphausia superba', 'polar', 0, .16, 'squid', 'school', [-1, 3], 1, 'black white', 'open ice', 6, 1, '約 6 公分', '環繞南極的南冰洋', '一立方公尺的海水裡可以擠進上萬隻，是企鵝、海豹和鯨魚的主食。身上有會發光的小點。', '', 'flash', '集體亮燈', 'lamp'],
@@ -142,23 +142,107 @@ const R: Row[] = [
   ['wolffish', '東方狼魚', 'Anarhichas orientalis', 'polar', 2, .7, 'fish', 'bottom', [1, 8], 1, 'gravel black', 'cave rock', 1, 2, '最長約 112 公分', '北海道、鄂霍次克海到阿拉斯加', '有一口咬得碎螃蟹和貝殼的牙齒，看起來很兇，其實只是愛吃硬殼的東西。', '', 'mouth', '大口打招呼', 'beard'],
   ['gentoo', '巴布亞企鵝', 'Pygoscelis papua', 'polar', 2, .6, 'paddle', 'cruise', [1, 14], 1, 'gravel white', 'ice land', 3, 3, '身高約 70–90 公分', '南極半島與亞南極的島嶼', '游得最快的企鵝，時速可以到 36 公里左右。公企鵝會叼來漂亮的小石頭送給伴侶。', '', 'leap', '衝出水面', 'fan'],
   ['aurorajelly', '極光水母', '虛構物種', 'polar', 3, .42, 'jelly', 'drift', [0, 5], 1, 'black', 'dark open ice', 1, 2, '夢裡大約和你一樣高', '只在極夜的海面下', '傘裡飄著一整片極光。傳說牠每收縮一次，天空就換一種顏色。', '晚霞極光', 'rainbow', '放映極光', 'crown'],
-  // ── 救援來的哺乳動物：不會出現在扭蛋裡 ──
+  // ── 日式金魚錦鯉 ──
+  ['comet', '彗星金魚', 'Carassius auratus', 'japan', 0, .3, 'fish', 'cruise', [18, 26], 1, 'sand gravel', 'plant jp open', 3, 2, '約 20–30 公分', '1880 年代在美國培育', '尾巴又長又飄，幾乎和身體一樣長，游起來像拖著尾巴的彗星。', '', 'zip', '彗星衝刺', 'ribbon'],
+  ['chagoi', '茶鯉', 'Cyprinus rubrofuscus', 'japan', 0, .62, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 3, 3, '約 60–80 公分', '日本培育', '一身茶水般的顏色。愛好者常說牠最親人，總是第一個游過來從手上吃東西。', '', 'mouth', '第一個來討食', 'strawhat'],
+  ['asagi', '淺黃錦鯉', 'Cyprinus rubrofuscus', 'japan', 1, .6, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 2, 3, '約 60–80 公分', '日本培育', '最古老的錦鯉品種之一。背上是藍灰色的網紋，臉頰、肚子和鰭帶著橘紅色。', '', 'glide', '展示藍網紋', 'leaf'],
+  ['taisho', '大正三色錦鯉', 'Cyprinus rubrofuscus', 'japan', 1, .62, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 3, 3, '約 60–80 公分', '日本大正時代培育', '白底上有紅斑，再點上小小的黑斑，黑色不會長到頭上。', '', 'parade', '優雅巡游', 'fan'],
+  ['pearlscale', '珍珠鱗', 'Carassius auratus', 'japan', 1, .23, 'fish', 'swim', [18, 26], 1, 'sand', 'plant jp', 3, 1, '約 15–20 公分', '東亞培育', '圓得像一顆乒乓球，每一片鱗都鼓起來，像鑲了滿身珍珠。', '', 'wiggle', '圓滾滾扭扭', 'bow'],
+  ['bubbleeye', '水泡眼', 'Carassius auratus', 'japan', 1, .23, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '約 8–10 公分', '東亞培育', '兩隻眼睛下面各有一個裝滿液體的水泡，游動時會跟著晃。沒有背鰭，家裡別放尖尖的東西。', '', 'nod', '晃晃小水泡', 'nurse'],
+  ['celestial', '頂天眼', 'Carassius auratus', 'japan', 1, .23, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '約 13–15 公分', '東亞培育', '一對凸出的眼睛永遠望著天空，背上沒有背鰭。', '', 'scan', '抬頭看星星', 'halo'],
+  ['showa', '昭和三色錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .62, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 2, 3, '約 60–80 公分', '日本，約 1927 年培育', '黑底上長出紅與白，黑色從頭一路纏到尾巴，看起來比大正三色更有氣勢。', '', 'guard', '威風巡游', 'champ'],
+  ['shusui', '秋翠錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .6, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 2, 3, '約 60–80 公分', '日本，約 1910 年培育', '淺黃錦鯉和德國鏡鯉的後代，身上幾乎沒有鱗，只有背上排著一列深藍色的大鱗片。', '', 'glide', '亮出背上藍鱗', 'tie'],
+  ['tancho', '丹頂錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .62, 'fish', 'cruise', [12, 25], 1, 'gravel', 'jp open stream', 2, 3, '約 60–80 公分', '日本培育', '全身雪白，只有頭頂一塊圓圓的紅，像丹頂鶴，也像日本國旗。', '', 'parade', '白衣巡禮', 'crown'],
+  ['platinum', '白金錦鯉', 'Cyprinus rubrofuscus', 'japan', 2, .62, 'fish', 'cruise', [12, 25], 1, 'gravel black', 'jp open stream', 2, 3, '約 60–80 公分', '日本培育', '「黃金」系列的錦鯉全身只有一種顏色，帶著金屬光澤。白金就是銀白色的那一種。', '', 'flash', '閃一下銀光', 'halo'],
+  ['edonishiki', '江戶錦', 'Carassius auratus', 'japan', 2, .24, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '依飼養環境而定', '日本，1950 年代培育', '像蘭鑄一樣圓潤、沒有背鰭，身上卻是藍、紅、黑交錯的花布紋。', '', 'wiggle', '花布扭扭舞', 'fan'],
+  // ── 溪流河川 ──
+  ['chub', '粗首鱲', 'Opsariichthys pachycephalus', 'river', 0, .25, 'fish', 'school', [18, 26], 1, 'gravel', 'rock stream open', 3, 2, '約 5–15 公分，最大 25 公分', '台灣特有種', '住在溪流中下游水流平緩的地方，公魚身上有一條條藍綠色的橫紋。黃昏時會到淺灘產卵。', '', 'chase', '溪裡追逐', 'strawhat'],
+  ['bitterling', '高體鰟鮍', 'Rhodeus ocellatus', 'river', 0, .16, 'fish', 'school', [18, 26], 1, 'mud sand', 'shell plant', 4, 1, '約 4–8 公分', '東亞的池塘與緩流', '母魚伸出長長的產卵管，把卵放進活的河蚌裡。小魚在貝殼裡安全長大，再自己游出來。', '', 'flash', '亮出婚姻色', 'bow'],
+  ['goby', '明潭吻鰕虎', 'Rhinogobius candidianus', 'river', 0, .17, 'fish', 'bottom', [18, 25], 1, 'gravel', 'rock stream', 2, 1, '最大約 8 公分', '台灣特有種', '腹鰭變成一個小吸盤，可以牢牢貼在急流的大石頭上。', '', 'hold', '吸住石頭', 'hachimaki'],
+  ['unagi', '日本鰻鱺', 'Anguilla japonica', 'river', 1, .62, 'fish', 'bottom', [15, 28], 1, 'mud sand', 'cave rock', 2, 2, '約 60–75 公分', '東亞的河川與河口', '一生會旅行到馬里亞納海域產卵，新月前後在深海裡孵化的小鰻魚，再漂回河川長大。', '', 'ripple', '鰻魚波浪舞', 'scarf'],
+  ['namazu', '鯰魚', 'Silurus asotus', 'river', 1, .56, 'fish', 'bottom', [12, 27], 1, 'mud', 'cave wood', 1, 2, '約 30–60 公分，最大 130 公分', '日本、韓國、台灣與中國', '長大後有四根鬍鬚，小時候會多一對。日本傳說地震就是地底的大鯰魚在翻身。', '', 'yawn', '打一個大呵欠', 'beard'],
+  ['rainbowtrout', '虹鱒', 'Oncorhynchus mykiss', 'river', 1, .48, 'fish', 'cruise', [10, 18], 0, 'gravel', 'rock stream open', 3, 3, '溪流裡約 15–40 公分', '北太平洋兩岸的冷涼溪流', '身體兩側有一道粉紅色的彩帶。有些會游到海裡長大，再回到溪流產卵。', '', 'leap', '逆流一躍', 'cap'],
+  ['formosansalmon', '台灣櫻花鉤吻鮭', 'Oncorhynchus formosanus', 'river', 2, .38, 'fish', 'cruise', [9, 17], 0, 'gravel', 'rock stream', 1, 2, '調查時常見 15–26 公分', '台灣中部的高山溪流', '冰河時期留在高山溪流裡的「國寶魚」，水溫超過 17 度就活不下去。復育之後，野外已有一萬多尾。', '', 'glide', '逆流巡游', 'crown'],
+  ['firespirit', '螢火川靈', '虛構物種', 'river', 3, .52, 'fish', 'cruise', [10, 26], 0, 'gravel', 'stream rock dark', 1, 2, '傳說約一臂長', '傳說中沒有人找得到的源頭', '夏夜的螢火蟲掉進溪裡，變成了牠。游過的地方會留下一串綠色的小光點。', '楓紅川靈', 'bloom', '放出螢火', 'lamp'],
+  // ── 淡水水草 ──
+  ['cardinal', '紅蓮燈', 'Paracheirodon axelrodi', 'fresh', 0, .16, 'fish', 'school', [24, 29], 0, 'soil sand', 'plant wood leaf', 6, 1, '約 3.5–5 公分', '南美洲奧里諾科河上游與內格羅河', '和霓虹燈魚很像，但紅色從頭一直紅到尾。', '', 'flash', '集體閃燈', 'tie'],
+  ['rasbora', '三角燈', 'Trigonostigma heteromorpha', 'fresh', 0, .16, 'fish', 'school', [22, 28], 0, 'soil', 'plant leaf', 5, 1, '約 5 公分', '東南亞的泥炭沼澤溪流', '身上有一塊黑色的三角形。會肚子朝上，把卵黏在寬葉子的背面。', '', 'pairdance', '繞著葉子跳舞', 'leaf'],
+  ['swordtail', '劍尾魚', 'Xiphophorus hellerii', 'fresh', 0, .26, 'fish', 'swim', [22, 28], 0, 'sand gravel', 'plant open', 3, 1, '約 14–16 公分', '墨西哥到宏都拉斯', '公魚的尾巴下緣長出一把黃色的長劍，邊緣還描了黑線。', '', 'zip', '拔劍衝刺', 'champ'],
+  ['pearlgourami', '珍珠馬甲', 'Trichopodus leerii', 'fresh', 1, .27, 'fish', 'swim', [24, 28], 0, 'soil sand', 'float plant leaf', 2, 1, '最大約 12 公分', '馬來半島、蘇門答臘與婆羅洲的沼澤', '全身灑滿珍珠般的小點。能直接到水面呼吸，公魚會吹泡泡做巢並守護寶寶。', '', 'nod', '吹個泡泡', 'halo'],
+  ['glasscat', '玻璃貓', 'Kryptopterus vitreolus', 'fresh', 1, .2, 'fish', 'school', [24, 28], 0, 'soil sand', 'plant wood', 4, 1, '約 6–8 公分', '泰國', '身體透明到看得見骨頭。光穿過肌肉時，身上會閃過一道彩虹。', '', 'rainbow', '閃過彩虹', 'helmet'],
+  ['piranha', '紅腹食人魚', 'Pygocentrus nattereri', 'fresh', 1, .34, 'fish', 'swim', [23, 27], 0, 'sand', 'wood plant leaf', 3, 2, '約 20–30 公分，最大 50 公分', '南美洲的河川', '成群結隊其實是為了保護自己。會發出像小狗叫的聲音。', '', 'mouth', '小聲汪汪叫', 'bib'],
+  ['motoro', '珍珠魟', 'Potamotrygon motoro', 'fresh', 1, .46, 'ray', 'bottom', [24, 26], 0, 'sand', 'open wood', 2, 2, '體盤約 50 公分', '南美洲的河川', '住在淡水裡的魟魚，背上有一圈一圈鑲黑邊的橘色眼紋。喜歡平靜的沙岸。', '', 'sandbath', '拍沙躲起來', 'flower'],
+  ['redtailcat', '紅尾鯰', 'Phractocephalus hemioliopterus', 'fresh', 2, .82, 'fish', 'bottom', [21, 26], 0, 'sand gravel', 'wood cave open', 1, 3, '約 60 公分，最大 135 公分', '亞馬遜河與奧里諾科河', '黑背、白肚，加上一條橘紅色的尾巴，還有好幾根長長的鬍鬚。', '', 'yawn', '大口打呵欠', 'beard'],
+  ['arapaima', '巨骨舌魚', 'Arapaima gigas', 'fresh', 2, 1.5, 'fish', 'cruise', [25, 29], 0, 'sand', 'open wood', 1, 3, '約 200 公分，最大 450 公分', '亞馬遜河流域', '世界上最大的淡水魚之一。每隔十到二十分鐘要浮到水面吸一口氣，鱗片硬到食人魚也咬不穿。', '', 'gulp', '浮上來吸口氣', 'dragon'],
+  // ── 珊瑚礁 ──
+  ['chromis', '藍綠光鰓雀鯛', 'Chromis viridis', 'reef', 0, .17, 'fish', 'school', [24, 28], 1, 'white', 'coral open', 6, 1, '最大約 10 公分', '印度洋與太平洋的珊瑚礁', '一大群停在鹿角珊瑚上方，一有動靜就全部縮進珊瑚枝裡。公魚會用鰭幫卵搧水。', '', 'hide', '一起躲珊瑚', 'leaf'],
+  ['anthias', '海金魚', 'Pseudanthias squamipinnis', 'reef', 0, .19, 'fish', 'school', [24, 28], 1, 'white', 'coral open', 5, 2, '母魚約 7 公分、公魚約 15 公分', '印度洋與西太平洋的珊瑚礁', '一群橘色的母魚跟著一隻公魚。公魚不見了，最強壯的母魚就會變成公魚。', '', 'twirl', '繞圈跳舞', 'ribbon'],
+  ['sixline', '六線狐', 'Pseudocheilinus hexataenia', 'reef', 0, .16, 'fish', 'swim', [24, 28], 1, 'white', 'rock coral cave', 1, 1, '約 7–10 公分', '印度洋與太平洋的珊瑚礁', '晚上會用黏液做一個睡袋把自己包起來，藏住身上的味道。', '', 'dash', '石縫穿梭', 'onsen'],
+  ['emperorangel', '皇帝神仙魚', 'Pomacanthus imperator', 'reef', 1, .4, 'fish', 'swim', [24, 28], 1, 'white', 'coral rock open', 1, 2, '約 38–40 公分', '印度洋與太平洋的珊瑚礁', '小時候是深藍色配白色圓圈，長到大約 10 公分，才會換成藍黃相間的條紋。', '幼魚花紋', 'parade', '皇帝出巡', 'crown'],
+  ['flameangel', '火焰神仙魚', 'Centropyge loricula', 'reef', 1, .2, 'fish', 'swim', [24, 28], 1, 'white', 'coral rock cave', 2, 1, '約 10–15 公分', '太平洋中西部的珊瑚礁', '橘紅色的身體上有幾道黑色直紋。一隻公魚會和三到七隻母魚住在一起。', '', 'dash', '火焰衝刺', 'lamp'],
+  ['blueringoct', '藍環章魚', 'Hapalochlaena lunulata', 'reef', 1, .2, 'slow', 'bottom', [22, 28], 1, 'white sand', 'rock shell cave', 1, 1, '含觸手約 12 公分', '印度洋與西太平洋的淺海', '平常只有高爾夫球大。生氣時藍圈會閃起來，警告大家：牠有很強的毒。在這裡只能看，不能摸。', '', 'color', '藍圈閃爍', 'goggle'],
+  ['clowntrigger', '小丑砲彈', 'Balistoides conspicillum', 'reef', 2, .4, 'fish', 'swim', [24, 28], 1, 'white', 'rock coral cave', 1, 2, '最大約 50 公分', '印度洋與太平洋的珊瑚礁', '下半身有大大的白色圓點，配上黃色的嘴。睡覺時會豎起背上的硬棘，把自己卡在石縫裡。', '', 'wiggle', '小丑搖擺', 'sunglass'],
+  ['leafyseadragon', '葉海龍', 'Phycodurus eques', 'reef', 2, .44, 'fish', 'drift', [14, 20], 1, 'sand white', 'grass open', 1, 2, '約 35 公分', '澳洲南部的冷涼海域', '身上的葉子不是用來游泳，而是偽裝成海草。爸爸會把兩百多顆粉紅色的卵帶在尾巴下孵化。', '', 'hold', '假裝是海草', 'leaf'],
+  // ── 大洋 ──
+  ['saury', '秋刀魚', 'Cololabis saira', 'ocean', 0, .28, 'fish', 'school', [10, 20], 0, 'white black', 'open', 5, 2, '約 30 公分', '北太平洋', '晚上會聚到海面，還會被燈光吸引，漁船就是用燈把牠們引過來的。', '', 'ball', '捲成銀色刀陣', 'hachimaki'],
+  ['cutlassfish', '白帶魚', 'Trichiurus lepturus', 'ocean', 1, .85, 'fish', 'swim', [15, 27], 1, 'black white', 'open dark', 3, 3, '約 120 公分，最長 234 公分', '全世界的溫暖海域', '像一條會發光的銀緞帶，尾巴細細尖尖的，沒有尾鰭。', '', 'ripple', '銀緞帶之舞', 'ribbon'],
+  ['yellowtail', '青甘鰺', 'Seriola quinqueradiata', 'ocean', 1, .62, 'fish', 'cruise', [18, 24], 1, 'white', 'open', 3, 3, '最大約 150 公分', '日本與朝鮮半島周圍', '小時候躲在漂流的海藻底下長大。在日本，不同大小有不同的名字。', '', 'zip', '黃帶衝刺', 'hachimaki'],
+  ['barracuda', '巴拉金梭魚', 'Sphyraena barracuda', 'ocean', 1, .84, 'fish', 'cruise', [22, 29], 0, 'white', 'open rock', 2, 3, '約 140 公分，最長 200 公分', '全世界的溫暖海域', '平常靜靜停著，看準了才突然衝出去，靠眼睛找獵物。', '', 'guard', '靜止再衝刺', 'sunglass'],
+  ['seanettle', '紫紋海刺水母', 'Chrysaora colorata', 'ocean', 1, .4, 'jelly', 'drift', [10, 18], 1, 'black white', 'open dark', 2, 2, '傘徑最大約 70 公分', '美國加州外海', '白色的傘上有一條條紫紋。小螃蟹會搭牠的便車，順便吃掉牠身上的寄生蟲。', '', 'pulse', '紫紋收放', 'fan'],
+  ['sailfish', '雨傘旗魚', 'Istiophorus platypterus', 'ocean', 2, 1.45, 'fish', 'cruise', [21, 28], 1, 'white black', 'open', 1, 3, '最大約 340 公分', '印度洋與太平洋', '平常把背上的大帆收起來，圍捕沙丁魚時才張開，用尖尖的嘴左右揮打。', '', 'flare', '張開大帆', 'champ'],
+  ['whiteshark', '大白鯊', 'Carcharodon carcharias', 'ocean', 2, 2.2, 'fish', 'cruise', [12, 24], 0, 'black white', 'open', 1, 3, '公鯊約 340–400 公分，母鯊更大', '全世界的溫帶與亞熱帶海域', '身體比周圍的海水溫暖，所以在冷水裡也游得很快。', '', 'gulp', '張嘴巡游', 'crown'],
+  // ── 深海 ──
+  ['fangtooth', '尖牙魚', 'Anoplogaster cornuta', 'deep', 0, .22, 'fish', 'drift', [3, 10], 1, 'black mud', 'dark', 2, 1, '約 16–18 公分', '全世界的深海', '以身體大小來說，牙齒是海裡數一數二大的。嘴裡有兩個小口袋，閉嘴時剛好收好長牙。', '', 'mouth', '秀出大牙', 'bib'],
+  ['seapig', '海豬', 'Scotoplanes globosa', 'deep', 0, .24, 'slow', 'bottom', [1, 5], 1, 'mud', 'dark open', 4, 1, '約 10–17 公分', '全世界 1000 公尺以下的深海底', '其實是一種海參，用灌滿水的小腳在海底散步，撿海雪吃。小帝王蟹有時會躲在牠身子底下。', '', 'wiggle', '小腳踏踏', 'earmuff'],
+  ['blobfish', '軟隱棘杜父魚', 'Psychrolutes marcidus', 'deep', 1, .32, 'fish', 'bottom', [2, 9], 1, 'mud black', 'dark rock', 1, 1, '約 30 公分以下', '澳洲與紐西蘭 600–1200 公尺的深海', '就是有名的「水滴魚」。在深海裡長得像普通的魚，被撈上岸才會塌成一團。', '', 'yawn', '懶懶打呵欠', 'tie'],
+  ['viperfish', '蝰魚', 'Chauliodus sloani', 'deep', 1, .34, 'fish', 'drift', [4, 14], 1, 'black', 'dark', 2, 1, '約 20–30 公分', '全世界的溫暖深海', '背鰭最前面有一根長長的釣竿，尖端會發光。閉上嘴，長牙就變成一座牢籠。', '', 'lure', '甩動光釣竿', 'lamp'],
+  ['gulpereel', '寬咽魚', 'Eurypharynx pelecanoides', 'deep', 2, .74, 'fish', 'drift', [2, 6], 1, 'black', 'dark open', 1, 2, '約 75–100 公分', '全世界 500–3000 公尺的深海', '嘴巴張開時，容量是身體的十一倍，像一把打開的雨傘。尾巴尖端有一盞粉紅色的小燈。', '', 'gulp', '嘴巴變成大傘', 'glasses'],
+  ['goblinshark', '歐氏尖吻鯊', 'Mitsukurina owstoni', 'deep', 2, 1.3, 'fish', 'cruise', [5, 13], 1, 'black mud', 'dark open', 1, 3, '約 300–400 公分', '全世界 270–960 公尺的深海', '捕食時整個下巴會像彈弓一樣射出去。粉紅色是從皮膚透出來的血管。', '', 'zip', '彈弓下巴', 'champ'],
+  ['lanterndragon', '深淵燈籠龍', '虛構物種', 'deep', 3, .72, 'fish', 'cruise', [2, 12], 0, 'black', 'dark vent ruin', 1, 2, '傳說長到看不見尾巴', '傳說中海溝最深的地方', '身上掛著一整排小燈籠。迷路的深海魚跟著牠走，就能回到家。', '緋燈', 'bloom', '點亮整排燈籠', 'lamp'],
+  // ── 極地冰海 ──
+  ['herring', '太平洋鯡', 'Clupea pallasii', 'polar', 0, .24, 'fish', 'school', [2, 10], 1, 'gravel black', 'open grass', 5, 2, '約 25 公分，最大 46 公分', '北太平洋的冷海', '春天成群到海岸產卵，把黏黏的卵貼在海草和昆布上。魚群多到整片海水都變成乳白色。', '', 'ball', '銀色大隊', 'scarf'],
+  ['arcticchar', '北極紅點鮭', 'Salvelinus alpinus', 'polar', 1, .5, 'fish', 'cruise', [1, 12], 1, 'gravel', 'rock ice open', 3, 3, '約 25–80 公分', '環繞北極的湖泊、河川與沿岸', '分布最北的淡水魚，有些會到海裡長大。繁殖時，肚子和鰭會變成橘紅或金黃色。', '', 'glide', '展示紅肚皮', 'flower'],
+  ['kingpenguin', '國王企鵝', 'Aptenodytes patagonicus', 'polar', 2, .72, 'paddle', 'cruise', [1, 12], 1, 'gravel white', 'ice land', 3, 3, '身高約 85–95 公分', '亞南極的島嶼', '世界上第二大的企鵝。不築巢，爸爸媽媽輪流把蛋放在腳背上，用肚皮蓋著孵。', '', 'leap', '衝出水面', 'crown'],
+  ['greenlandshark', '格陵蘭鯊', 'Somniosus microcephalus', 'polar', 2, 1.6, 'fish', 'cruise', [-1, 6], 1, 'black gravel', 'ice dark open', 1, 3, '約 240–700 公分', '北極海與北大西洋', '一年長不到 1 公分，科學家估計牠至少能活 272 歲，是最長壽的脊椎動物。', '', 'yawn', '慢慢打呵欠', 'beard'],
+  // ── 救援來的動物：不會出現在扭蛋裡 ──
   ['spottedseal', '斑海豹', 'Phoca largha', 'polar', 2, .88, 'fish', 'cruise', [1, 14], 1, 'gravel black', 'ice land open', 1, 3, '約 160 公分', '白令海、鄂霍次克海到日本海', '銀灰色的毛上灑滿深色斑點。小海豹在浮冰上出生，喝三到六週的奶就要學著自己抓魚。', '', 'twirl', '轉圈圈', 'bow'],
   ['seaotter', '海獺', 'Enhydra lutris', 'polar', 2, .8, 'paddle', 'cruise', [1, 15], 1, 'gravel sand', 'grass rock open', 1, 3, '約 100–150 公分', '北太平洋沿岸', '全世界毛最密的動物。會拿石頭敲開貝殼，還會把食物收在腋下鬆鬆的皮膚裡。', '', 'stretch', '翻身洗臉', 'bib'],
   ['beluga', '白鯨', 'Delphinapterus leucas', 'polar', 2, 2.1, 'whale', 'cruise', [0, 14], 1, 'black white', 'open ice', 2, 3, '最長約 550 公分', '北冰洋與周邊的冷海', '愛唱歌，外號「海中金絲雀」。脖子可以轉動；背上沒有背鰭，方便在冰底下游。', '', 'smilewave', '點頭唱歌', 'ribbon'],
   ['bottlenose', '瓶鼻海豚', 'Tursiops truncatus', 'ocean', 2, 1.75, 'whale', 'cruise', [14, 29], 1, 'white black', 'open', 2, 3, '約 170–390 公分', '全世界的溫帶與熱帶海域', '每一隻都有自己專屬的哨音，像名字一樣，用來和同伴保持聯絡。', '', 'leap', '跳出水面', 'champ'],
+  ['tosakin', '土佐金', 'Carassius auratus', 'japan', 2, .24, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '依飼養環境而定', '日本高知縣', '高知縣的天然記念物，尾巴兩側往前翻捲，被稱為「水中的芭蕾舞者」。小時候要養在淺淺的圓缽裡。', '', 'twirl', '水中芭蕾', 'ribbon'],
+  ['jikin', '地金', 'Carassius auratus', 'japan', 2, .24, 'fish', 'swim', [18, 26], 1, 'sand', 'jp open', 2, 1, '依飼養環境而定', '日本愛知縣三河地方', '愛知縣的天然記念物。從後面看，尾巴張開成一個「X」，像孔雀開屏。', '', 'flare', '孔雀開屏', 'fan'],
+  ['otter', '歐亞水獺', 'Lutra lutra', 'river', 2, .78, 'paddle', 'cruise', [4, 26], 1, 'gravel sand', 'rock stream land', 2, 3, '身體約 55–95 公分，尾巴另有 35–45 公分', '歐亞大陸的河川與海岸', '用鬍鬚感覺魚游過的水流。台灣目前只有金門還有野生的水獺。', '', 'twirl', '水中翻滾', 'cap'],
+  ['finlessporpoise', '長江江豚', 'Neophocaena asiaeorientalis', 'river', 2, 1.3, 'whale', 'cruise', [6, 28], 1, 'sand mud', 'open', 2, 3, '約 120 公分，最長約 190 公分', '中國長江與相連的湖泊', '嘴角總是往上翹，被叫做「長江的微笑天使」。沒有背鰭，2022 年調查時野外只有一千兩百多隻。', '', 'smilewave', '微笑點頭', 'halo'],
+  ['boto', '亞馬遜河豚', 'Inia geoffrensis', 'fresh', 2, 1.55, 'whale', 'cruise', [23, 30], 1, 'sand mud', 'open wood', 2, 3, '最長約 250 公分', '亞馬遜河與奧里諾科河', '出生時是灰色，長大慢慢變成粉紅色。脖子能大幅轉動，雨季時會游進被水淹沒的森林。', '', 'scan', '轉頭找朋友', 'flower'],
+  ['manatee', '亞馬遜海牛', 'Trichechus inunguis', 'fresh', 2, 1.5, 'whale', 'cruise', [23, 30], 1, 'sand mud', 'plant float open', 2, 3, '最長約 280 公分', '亞馬遜河流域', '唯一一輩子只住在淡水裡的海牛，也是最小的海牛。整天慢慢吃水草。', '', 'graze', '慢慢吃水草', 'leaf'],
+  ['dugong', '儒艮', 'Dugong dugon', 'reef', 2, 1.6, 'whale', 'cruise', [20, 30], 1, 'white sand', 'grass open', 2, 3, '約 240–400 公分', '印度洋與西太平洋的淺海', '一天要吃大約 30 公斤的海草，吃過的地方會留下長長的小路。尾巴像鯨魚一樣分岔，和海牛不同。', '', 'graze', '邊游邊吃草', 'bib'],
+  ['loggerhead', '赤蠵龜', 'Caretta caretta', 'reef', 2, .78, 'paddle', 'cruise', [18, 28], 1, 'white sand', 'open rock', 2, 3, '背甲約 90 公分', '全世界的溫暖海域', '大大的頭有一副咬得碎貝殼的嘴。有一隻曾經用 368 天，從墨西哥游了一萬一千多公里到日本。', '', 'stretch', '長途暖身', 'goggle'],
+  ['leatherback', '革龜', 'Dermochelys coriacea', 'ocean', 2, 1.3, 'paddle', 'cruise', [8, 28], 1, 'white black', 'open', 2, 3, '背甲可超過 180 公分', '全世界的大洋', '最大的海龜，沒有硬殼，背上是像皮革的皮膚。最愛吃水母，能潛到 1200 公尺深。', '', 'stretch', '伸展大槳', 'scarf'],
+  ['elephantseal', '北象鼻海豹', 'Mirounga angustirostris', 'deep', 2, 1.5, 'fish', 'cruise', [4, 16], 1, 'gravel black', 'open rock dark', 2, 3, '母海豹約 300 公分，公海豹 430–480 公分', '北太平洋東部', '潛水高手，最深紀錄 1735 公尺。在海上一天只睡大約兩小時，分成好幾次小睡。', '', 'playdead', '水裡打個盹', 'onsen'],
+  ['dwarfspermwhale', '侏儒抹香鯨', 'Kogia sima', 'deep', 2, 1.7, 'whale', 'cruise', [6, 26], 1, 'black', 'open dark', 2, 3, '約 200–270 公分', '全世界的溫暖深海', '遇到危險會放出一團紅褐色的煙幕，再趁機溜走。眼睛後面有一道像鰓的花紋。', '', 'glide', '悄悄滑過', 'cap'],
 ];
-export const SPECIES: Species[] = R.map(r => ({ id: r[0], n: r[1], s: r[2], z: r[3], t: r[4], len: r[5], mode: r[6], way: r[7], w: r[3] === 'fresh' || r[3] === 'japan' ? 'f' : 's', T: r[8], ...(r[9] ? { est: 1 as const } : {}), sub: r[10].split(' ') as Sub[], like: r[11].split(' ') as Tag[], pal: r[12], room: r[13], real: r[14], from: r[15], fact: r[16], alt: r[17], act: r[18], actn: r[19], acc: r[20] }));
+export const SPECIES: Species[] = R.map(r => ({ id: r[0], n: r[1], s: r[2], z: r[3], t: r[4], len: r[5], mode: r[6], way: r[7], w: r[3] === 'fresh' || r[3] === 'river' || r[3] === 'japan' ? 'f' : 's', T: r[8], ...(r[9] ? { est: 1 as const } : {}), sub: r[10].split(' ') as Sub[], like: r[11].split(' ') as Tag[], pal: r[12], room: r[13], real: r[14], from: r[15], fact: r[16], alt: r[17], act: r[18], actn: r[19], acc: r[20] }));
 export const SP: Record<string, Species> = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 export const TIERS = ['常見', '特別', '稀有', '幻之生物'] as const;
 export const SUBS: Record<Sub, { n: string; c: string; c2: string }> = { sand: { n: '河沙', c: '#e2cda2', c2: '#c9ad7c' }, gravel: { n: '溪石礫', c: '#b9b2a6', c2: '#8d8579' }, soil: { n: '水草泥', c: '#6b5140', c2: '#4b382d' }, white: { n: '珊瑚砂', c: '#f6ecd9', c2: '#dfccaf' }, black: { n: '火山黑砂', c: '#57566a', c2: '#3c3b4c' }, mud: { n: '軟泥', c: '#a58d76', c2: '#7f6a58' } };
 export const TAGS: Record<Tag, string> = { plant: '水草', float: '浮葉植物', wood: '沉木', rock: '岩石', cave: '可以躲的洞', leaf: '落葉', moss: '莫絲', grass: '海草', coral: '珊瑚', anemone: '海葵', sponge: '海綿或海扇', shell: '貝殼', land: '可以上岸的地方', stream: '流水景', open: '寬敞的空間', dark: '昏暗的燈光', vent: '海底熱泉', ruin: '沉船或遺跡', jp: '和風造景', ice: '海冰' };
-/** 不會從蛋裡孵出來的哺乳動物：由救援任務帶回來照顧。lv 館長等級、min 陪伴分鐘數、say 委託內容（遊戲裡的故事） */
+/** 不會從蛋裡孵出來的動物：由救援任務帶回來照顧。lv 館長等級、min 陪伴分鐘數、say 委託內容（遊戲裡的故事） */
 export const RESCUES: { id: string; lv: number; min: number; say: string }[] = [
   { id: 'spottedseal', lv: 4, min: 60, say: '一隻瘦瘦的斑海豹在防波堤上睡著了，需要人陪牠慢慢恢復體力。' },
   { id: 'seaotter', lv: 4, min: 60, say: '一隻小海獺和家人走散了，毛亂糟糟的，要先學會自己理毛。' },
   { id: 'bottlenose', lv: 8, min: 120, say: '一隻瓶鼻海豚被漁網纏住，網子解開了，傷口還要休養。' },
   { id: 'beluga', lv: 8, min: 120, say: '一隻白鯨游錯方向，闖進港灣裡，累得游不動了。' },
+  { id: 'tosakin', lv: 3, min: 45, say: '老師傅要搬家了，養了一輩子的土佐金沒有人接手，請給牠一個安靜的圓缽。' },
+  { id: 'jikin', lv: 3, min: 45, say: '颱風把養魚場的屋頂吹壞了，一隻地金嚇得躲在角落，需要人陪。' },
+  { id: 'otter', lv: 4, min: 60, say: '一隻小水獺在大雨之後迷了路，縮在橋墩底下叫媽媽。' },
+  { id: 'finlessporpoise', lv: 7, min: 120, say: '一隻江豚擱淺在退水的沙洲上，要先補充體力，再慢慢練習游泳。' },
+  { id: 'boto', lv: 7, min: 120, say: '雨季結束，水退得太快，一隻粉紅色的河豚被困在森林的小池子裡。' },
+  { id: 'manatee', lv: 6, min: 90, say: '一隻小海牛和媽媽分開了，每天都要有人陪牠吃水草。' },
+  { id: 'loggerhead', lv: 5, min: 60, say: '一隻赤蠵龜吃到塑膠袋，肚子不舒服，浮在水面上潛不下去。' },
+  { id: 'dugong', lv: 8, min: 120, say: '附近的海草床被泥沙蓋住了，一隻儒艮餓著肚子游到岸邊。' },
+  { id: 'leatherback', lv: 7, min: 90, say: '一隻革龜被漁繩纏住了大槳，繩子剪開了，力氣還沒回來。' },
+  { id: 'elephantseal', lv: 7, min: 90, say: '一隻年輕的象鼻海豹爬上了碼頭，太累了，睡了整整兩天。' },
+  { id: 'dwarfspermwhale', lv: 9, min: 120, say: '一隻小小的抹香鯨在淺灘打轉，要帶牠到夠深、夠暗的地方休息。' },
 ];
 export const RESCUE = Object.fromEntries(RESCUES.map(r => [r.id, r]));
 export const WAYS: Record<Way, string> = { school: '成群游動', swim: '悠閒散步', bottom: '貼著底部', drift: '隨水漂動', cruise: '繞缸巡游', root: '住在沙洞裡', climb: '到處攀爬' };

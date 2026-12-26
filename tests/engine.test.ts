@@ -39,6 +39,17 @@ describe('環境', () => {
   it('造景超出缸外會被拉回來，數值亂填會被擋下', () => { const p = start(); const k = p.act({ t: 'dec', k: 2, id: 'sword', p: { x: 99, y: -5, z: 3, r: 1, s: 9 } }); const d = p.s.tanks[0].dec.find(d => d.k === k)!; expect(d.x).toBeLessThanOrEqual(.8); expect(d.y).toBe(0); expect(d.s).toBe(1.8); expect(() => p.act({ t: 'dec', k: 2, id: '__proto__', p: { x: 0, y: 0, z: 0, r: 0, s: 1 } })).toThrow(RuleError); expect(() => p.act({ t: 'dec', k: 2, id: 'clam', p: { x: 0, y: 0, z: 0, r: 0, s: 1 } })).toThrow('海水'); expect(() => p.act({ t: 'dec', k: 2, id: 'sword', p: { x: NaN, y: 0, z: 0, r: 0, s: 1 } })).toThrow(RuleError); });
   it('沙的高度可以存起來再讀回', () => { const a = unsand(''); const t = packSand(a); expect(t).toHaveLength(153); unsand(t).forEach((v, i) => expect(Math.abs(v - a[i])).toBeLessThan(.02)); });
 });
+describe('展區分類', () => {
+  it('日式展區只有金魚和錦鯉；每個展區至少兩種救援動物、剛好一種幻之生物', () => {
+    for (const p of SPECIES.filter(p => p.z === 'japan')) expect(p.t === 3 || /^(Carassius auratus|Cyprinus)/.test(p.s), p.id + p.s).toBe(true);
+    for (const z of ZONES) { const l = SPECIES.filter(p => p.z === z.id), r = l.filter(p => RESCUES.some(x => x.id === p.id)); expect(r.length, z.id).toBeGreaterThanOrEqual(2); expect(l.filter(p => p.t === 3), z.id).toHaveLength(1); for (let t = 0; t < 4; t++) expect(pool([z.id], t).length, z.id + t).toBeGreaterThan(0); }
+    for (const r of RESCUES) { expect(SP[r.id], r.id).toBeTruthy(); expect(r.say.length).toBeGreaterThan(5); } expect(new Set(SPECIES.map(p => p.id)).size).toBe(SPECIES.length);
+  });
+  it('已經開放日式展區、或養著溪流生物的人，溪流展區直接開放，只送一次；孵化中的蛋不會變久', () => {
+    const p = start(); p.s.zones = ['reef', 'japan']; const old: any = JSON.parse(JSON.stringify(p.s)); delete old.rv; old.eggs = [{ ...{ k: 90, sp: 'medaka', z: 'japan', need: 30, got: 5 } }]; p.s = importSave(old, p.now); p.act({ t: 'tut', step: 99 }); expect(p.s.zones).toContain('river'); expect(p.s.eggs[0].z).toBe('river'); expect(p.s.eggs[0].need).toBeLessThanOrEqual(HATCH.min[SP.medaka.t]);
+    p.s.zones = ['reef']; p.act({ t: 'tut', step: 99 }); expect(p.s.zones).not.toContain('river'); const q = start(); const o2: any = JSON.parse(JSON.stringify(q.s)); delete o2.rv; q.s = importSave(o2, q.now); q.act({ t: 'tut', step: 99 }); expect(q.s.zones).toEqual(['reef']);
+  });
+});
 describe('館區', () => {
   it('整座島都能放東西；擴島要接在島邊、不能重疊，大小與形狀自己選', () => {
     const p = start(); p.s.coins = p.s.mats = 5000; expect(spotFit(p.s, { x: -3, z: -1, w: 1, d: 1 })).toBe(''); expect(spotFit(p.s, { x: 11, z: 11, w: 2, d: 2 })).toBe(''); expect(spotFit(p.s, { x: 12, z: 11, w: 2, d: 2 })).toContain('島上'); expect(spotFit(p.s, { x: 1, z: 2, w: 1, d: 1 })).toContain('設備');
