@@ -39,7 +39,7 @@ export class FocusUI {
   /** 把這段時間的努力演出來，再領收穫 */
   async report(rp: Report, away: boolean) {
     const g = this.g, w = g.w, s = g.st.s, G = rp.goal, tall = innerWidth < innerHeight, title = away ? '你不在的時候' : '時間到了'; await g.scene(async () => {
-      w.rig.leave(); w.rig.setMode('god'); g.ui.banner(title, `專注了 ${hours(rp.min)}`); g.au.play('get');
+      w.rig.leave(); w.rig.setMode('god'); g.ui.banner(title, g.tut.trial ? '第一次專注，完成了' : `專注了 ${hours(rp.min)}`); g.au.play('get');
       if (G.t === 'tank' || G.t === 'scape' || G.t === 'fish') {
         const f = G.t === 'fish' ? s.fish.find(x => x.k === G.k) : null, k = f ? f.tank : G.k, v = k === null || k === undefined ? undefined : w.tanks.get(k), t = s.tanks.find(x => x.k === k); if (v && t) {
           const c = v.world(0, v.base * 0 + v.sh.h * .5, 0), size = Math.max(v.sh.w, v.sh.h * 1.6); w.rig.play({ x: c.x, y: c.y, z: c.z, yaw: v.ry + .4, pitch: .24, dist: (size * 1.5 + 1.8) * (tall ? 1.5 : 1), fov: 34 }, 2.4); await sleep(1300);
@@ -51,7 +51,7 @@ export class FocusUI {
       else if (G.t === 'rescue' && s.res) await rescuePeek(g, s.res.sp, rp.done); else await sleep(1500);
     });
     const it = (i: string, t: string, n: string) => h('div.rw', null, ico(i, i === 'coin' ? 'coin' : i === 'wood' ? 'wood' : 'cap'), h('span', null, t), h('b', null, n)), need = goalNeed(s, G), rest = need && need.need > need.got ? Math.ceil(need.need - need.got) : 0; g.au.play('get');
-    await new Promise<void>(res => { const off = g.ui.hold(), done = () => { if (!off()) return; m.remove(); res(); }; const m = h('div.modal', null, h('div.card.gift', null, h('h3', null, rp.full ? '辛苦了，做得很好' : '這段時間也很棒'), h('p.mtext', null, `專注 ${hours(rp.min)}`, need && G.t !== 'free' && !rp.done && rest ? h('span', null, h('br'), `${need.n}還差 ${rest} 分鐘`) : null), h('div.rws', null, it('coin', '泡泡幣', '+' + rp.coins), it('wood', '建材', '+' + rp.mats), rp.lv ? it('star', '館長等級', `升到 ${rp.lv}`) : null), h('div.row', null, g.tut.on ? null : btn('休息 5 分鐘', () => { g.rest = Date.now() + 300000; done(); }, { i: 'cup', c: 'soft' }), btn('回到水族館', done, { c: 'main', i: 'fish' })))); g.ui.over.append(m); if (rp.lv) g.au.play('level'); (m.querySelector('.main') as HTMLElement).focus(); });
+    await new Promise<void>(res => { const off = g.ui.hold(), done = () => { if (!off()) return; m.remove(); res(); }; const m = h('div.modal', null, h('div.card.gift', null, h('h3', null, rp.full ? '辛苦了，做得很好' : '這段時間也很棒'), h('p.mtext', null, g.tut.trial ? '10 秒的小體驗' : `專注 ${hours(rp.min)}`, need && G.t !== 'free' && !rp.done && rest ? h('span', null, h('br'), `${need.n}還差 ${rest} 分鐘`) : null), h('div.rws', null, it('coin', '泡泡幣', '+' + rp.coins), it('wood', '建材', '+' + rp.mats), rp.lv ? it('star', '館長等級', `升到 ${rp.lv}`) : null), h('div.row', null, g.tut.on ? null : btn('休息 5 分鐘', () => { g.rest = Date.now() + 300000; done(); }, { i: 'cup', c: 'soft' }), btn('回到水族館', done, { c: 'main', i: 'fish' })))); g.ui.over.append(m); if (rp.lv) g.au.play('level'); (m.querySelector('.main') as HTMLElement).focus(); });
     await g.do({ t: 'ackReport' }, true); const ripe = g.st.s.eggs.some(e => e.got >= e.need); if (G.t === 'egg' && rp.done && ripe) g.after.push(() => g.look(5, 2.2, 9)); void tankName; void fishIn;
   }
   /** 完成通知：只有網頁仍在背景執行時才可能跳出 */

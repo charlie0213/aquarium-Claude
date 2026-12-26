@@ -20,6 +20,11 @@ describe('資料', () => {
 });
 describe('開館', () => {
   it('一分鐘試營運就能點亮第一個缸，第一顆蛋一定孵出孔雀魚', () => { const p = start(); expect(p.s.tanks[0].got).toBe(1); expect(p.s.fish.map(f => f.sp)).toEqual(['guppy']); expect(p.s.fish[0].tank).toBe(2); expect(p.s.zones).toEqual(['reef']); expect(p.s.tix).toBe(0); });
+  it('新手教學的第一次專注只要 10 秒，而且只有一次', () => {
+    const p = new P(); p.act({ t: 'focus', id: 'a', min: 1, goal: { t: 'tank', k: 2 }, subject: '' }); p.now += 4000; expect(p.act({ t: 'focusEnd', id: 'a' }).min).toBe(0); expect(p.s.tanks[0].got).toBe(0);
+    p.act({ t: 'focus', id: 'b', min: 1, goal: { t: 'tank', k: 2 }, subject: '' }); p.s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); p.now += 10000; expect(p.act({ t: 'focusEnd', id: 'b' }).min).toBe(1); expect(p.s.tanks[0].got).toBe(p.s.tanks[0].need);
+    p.act({ t: 'focus', id: 'c', min: 1, goal: { t: 'free', k: 0 }, subject: '' }); p.now += 10000; expect(p.act({ t: 'focusEnd', id: 'c' }).min).toBe(0);
+  });
   it('跳過教學也會有第一條魚與展區券', () => { const p = new P(); p.act({ t: 'tut', step: 99 }); expect(p.s.fish).toHaveLength(1); expect(p.s.fish[0].tank).toBe(2); expect(p.s.tix).toBe(1); });
   it('專注依實際時間計算，提早結束只算已經過的分鐘，而且只能領一次', () => { const p = start(); const c = p.s.coins; p.act({ t: 'focus', id: 'x', min: 50, goal: { t: 'free', k: 0 }, subject: '' }); p.now += 20 * 60000; const r = p.act({ t: 'focusEnd', id: 'x' }); expect(r.min).toBe(20); expect(r.full).toBe(false); expect(p.s.coins - c).toBe(40); expect(() => p.act({ t: 'focusEnd', id: 'x' })).toThrow(RuleError); p.act({ t: 'focus', id: 'y', min: 25, goal: { t: 'free', k: 0 }, subject: '' }); p.now += 9 * 3600000; expect(p.act({ t: 'focusEnd', id: 'y' }).min).toBe(25); });
 });
