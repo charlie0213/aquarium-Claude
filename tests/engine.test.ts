@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Act, RuleError, applyAction, importSave, readVisit, visitView } from '../src/engine/rules';
 import { demoSave } from '../src/game/demo';
-import { Save, comfort, doors, hallFit, goals, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
+import { Save, autoSpot, comfort, doors, hallFit, goals, newSave, packSand, rooms, spotFit, tankRect, unsand, weight, homeFit, homesOf, expFor, levelOf } from '../src/engine/state';
 import { hatch, homeLv, phantomRate, pool } from '../src/engine/gacha';
 import { RESCUES, SPECIES, SP } from '../src/data/species';
 import { ACCS, DECORS, GACHA, HATCH, TANKS, ZONES } from '../src/data/world';
@@ -44,6 +44,10 @@ describe('參觀與匯入', () => {
     const p = start(); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('極地冰海'); p.s.zones.push('polar'); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('等級'); p.s.exp = 9999; expect(() => p.act({ t: 'rescue', id: 'guppy' })).toThrow();
     for (let i = 0; i < 2; i++) { const k = p.act({ t: 'rescue', id: 'spottedseal' }); expect(() => p.act({ t: 'rescue', id: 'seaotter' })).toThrow('正在照顧'); expect(() => p.act({ t: 'rescued' })).toThrow('分鐘'); expect(goals(p.s).some(g => g.t === 'rescue')).toBe(true); p.focus(25, { t: 'rescue', k }); expect(p.s.res!.got).toBe(25); expect(importSave(JSON.parse(JSON.stringify(p.s)), p.now).res).toEqual(p.s.res); p.focus(40, { t: 'rescue', k }); const r = p.act({ t: 'rescued' }); expect(r.sp).toBe('spottedseal'); expect(r.tank).toBeNull(); expect(p.s.res).toBeNull(); }
     expect(p.s.dex.spottedseal.n).toBe(2); expect(() => p.act({ t: 'rescue', id: 'spottedseal' })).toThrow('兩隻'); const old: any = JSON.parse(JSON.stringify(p.s)); delete old.res; expect(importSave(old, p.now).res).toBeNull();
+  });
+  it('調整價格後：以前蓋的東西仍然是蓋好的，拆掉退當時的價錢；新蓋的全額退還', () => {
+    const p = start(); p.s.coins = p.s.mats = 5000; p.s.exp = 9999; const old: any = JSON.parse(JSON.stringify(p.s)); old.tanks.push({ ...old.tanks[0], k: 50, kind: 'long', x: 3, z: 8, need: 25, got: 25, dec: [] }); p.s = importSave(old, p.now); const t = p.s.tanks.find(x => x.k === 50)!; expect(t.got).toBeGreaterThanOrEqual(t.need); p.act({ t: 'tankSell', k: 50 }); expect(p.s.coins).toBe(5120); expect(p.s.mats).toBe(5045);
+    const spot = autoSpot(p.s, 2, 2)!; const k = p.act({ t: 'tank', kind: 'bowl', x: spot.x, z: spot.z, r: spot.r }); expect(p.s.coins).toBe(5120 - TANKS.bowl.coins); p.s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(p.s.tanks.find(x => x.k === k)!.got).toBe(0); p.act({ t: 'tankSell', k }); expect(p.s.coins).toBe(5120);
   });
   it('匯入進度會保留內容並修正不合理的數值', () => { const p = start(); p.act({ t: 'dec', k: 2, id: 'sword', p: { x: .2, y: .2, z: 0, r: 0, s: 1 } }); const s = importSave(JSON.parse(JSON.stringify(p.s)), p.now); expect(s.fish).toHaveLength(1); expect(s.tanks[0].dec).toHaveLength(1); expect(s.k).toBeGreaterThan(Math.max(...s.fish.map(f => f.k))); const j = JSON.parse(JSON.stringify(p.s)); j.coins = 1e30; expect(importSave(j, p.now).coins).toBeLessThan(1e8); expect(() => importSave({ v: 1 }, 0)).toThrow(RuleError); });
 });

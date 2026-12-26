@@ -4,8 +4,8 @@ import { RESCUE, SP, Species, Sub, Tag, ZoneId, SPECIES } from '../data/species'
 
 export interface Look { skin: string; hair: string; hairColor: string; outfit: string; suit: number }
 export interface Dec { k: number; id: string; x: number; y: number; z: number; r: number; s: number }
-export interface Hall { k: number; kind: HallKind; x: number; z: number; r: 0 | 1; zone: ZoneId | null; wall: string; floor: string; need: number; got: number }
-export interface Tank { k: number; kind: TankKind; x: number; z: number; r: 0 | 1 | 2 | 3; w: 'f' | 's'; T: number; sub: Sub; dim: boolean; name: string; sand: string; dec: Dec[]; need: number; got: number; /** 造景成熟的分鐘數 */ sc: number; feed: number; wipe: number; water: number; chest: number }
+export interface Hall { k: number; kind: HallKind; x: number; z: number; r: 0 | 1; zone: ZoneId | null; wall: string; floor: string; need: number; got: number; /** 新價格以後蓋的 */ v?: 2 }
+export interface Tank { k: number; kind: TankKind; x: number; z: number; r: 0 | 1 | 2 | 3; w: 'f' | 's'; T: number; sub: Sub; dim: boolean; name: string; sand: string; dec: Dec[]; need: number; got: number; /** 造景成熟的分鐘數 */ sc: number; feed: number; wipe: number; water: number; chest: number; /** 新價格以後蓋的 */ v?: 2 }
 export interface Fish { k: number; sp: string; alt: 0 | 1; size: -1 | 0 | 1; tank: number | null; min: number; love: number; name: string; born: number; acc: 0 | 1; done: string[]; n: { pet: number; photo: number; feed: number; foc: number }; at: { pet: number; photo: number }; good: number; twin?: 1 }
 export interface Egg { k: number; z: ZoneId; t: 0 | 1 | 2 | 3; sp: string; got: number; need: number }
 export interface Goal { t: 'hall' | 'tank' | 'scape' | 'egg' | 'fish' | 'rescue' | 'free'; k: number }
@@ -102,7 +102,9 @@ export function wishes(s: Pick<Save, 'fish' | 'tanks'>, f: Fish): Wish[] { const
 
 // ── 收入 ──
 export const charmOf = (s: Pick<Save, 'fish' | 'tanks'>, t: Tank) => t.got < t.need ? 0 : fishIn(s, t.k).reduce((n, f) => n + (1 + SP[f.sp].t * 1.5 + f.alt + Math.abs(f.size)) * (1 + comfort(s, f, t).n * .15) * (.6 + .2 * stageOf(f.min)), 0) + Math.min(6, t.dec.length * .25);
-export const perHour = (s: Pick<Save, 'fish' | 'tanks'>) => Math.round(Math.min(60, s.tanks.reduce((n, t) => n + charmOf(s, t), 0) * .55));
+/** 訪客投幣每小時的上限：是額外的小收入，主要還是靠專注 */
+export const JAR_MAX = 20;
+export const perHour = (s: Pick<Save, 'fish' | 'tanks'>) => Math.round(Math.min(JAR_MAX, s.tanks.reduce((n, t) => n + charmOf(s, t), 0) * .28));
 export const jarOf = (s: Save, now: number) => Math.floor(perHour(s) * Math.min(8, Math.max(0, now - s.jar.at) / 3600000));
 export const goalNeed = (s: Save, g: Goal): { got: number; need: number; n: string } | null => { if (g.t === 'hall') { const h = s.halls.find(x => x.k === g.k); return h ? { got: h.got, need: h.need, n: `蓋${HALLS[h.kind].n}` } : null; } if (g.t === 'tank' || g.t === 'scape') { const t = s.tanks.find(x => x.k === g.k); return !t ? null : g.t === 'tank' ? { got: t.got, need: t.need, n: `建造${TANKS[t.kind].n}` } : { got: t.sc, need: 20, n: `讓${tankName(t)}的造景長好` }; } if (g.t === 'egg') { const e = s.eggs.find(x => x.k === g.k); return e ? { got: e.got, need: e.need, n: `孵化${ZONE[e.z].n.replace('展區', '')}的蛋` } : null; } if (g.t === 'fish') { const f = s.fish.find(x => x.k === g.k); return f ? { got: f.min, need: GROW[1], n: `陪${f.name || SP[f.sp].n}長大` } : null; } if (g.t === 'rescue') { const r = s.res; return r && r.k === g.k ? { got: r.got, need: r.need, n: `照顧${SP[r.sp].n}` } : null; } return { got: 0, need: 0, n: '自由專注' }; };
 /** 哺乳動物最多照顧兩隻同種的 */
