@@ -33,6 +33,19 @@ export class Mover {
   go(x: number, z: number, then?: () => void) { const p = this.nav.path(this.x, this.z, x, z); if (!p) return false; this.path = p; this.onEnd = then ?? null; this.face = null; return true; } stop() { this.path = []; this.onEnd = null; }
   follow(dt: number, sp: number) { let want = 0; if (this.path.length) { const [x, z] = this.path[0], dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), last = this.path.length === 1; if (d < (last ? .05 : .16)) { this.path.shift(); if (!this.path.length) { const f = this.onEnd; this.onEnd = null; f?.(); } } else { const a = Math.atan2(dx, dz); this.turn(a, dt, 9); want = sp * (last ? Math.min(1, d / .35 + .25) : 1) * Math.max(.2, Math.cos(Math.atan2(Math.sin(a - this.ry), Math.cos(a - this.ry)))); this.v += (want - this.v) * (1 - Math.exp(-dt * 9)); const s = Math.min(d, this.v * dt); this.x += dx / d * s; this.z += dz / d * s; return; } } if (this.face !== null) this.turn(this.face, dt, 7); this.v += (0 - this.v) * (1 - Math.exp(-dt * 10)); }
   turn(a: number, dt: number, k: number) { this.ry += Math.atan2(Math.sin(a - this.ry), Math.cos(a - this.ry)) * (1 - Math.exp(-dt * k)); }
-  /** 搖桿：碰到東西就沿著邊滑 */
-  steer(ix: number, iz: number, dt: number, sp: number) { const l = Math.min(1, Math.hypot(ix, iz)); if (l > .06) { this.path = []; this.onEnd = null; this.turn(Math.atan2(ix, iz), dt, 11); } this.v += (l * sp - this.v) * (1 - Math.exp(-dt * 10)); if (this.v < .01) return; const vx = Math.sin(this.ry) * this.v * dt, vz = Math.cos(this.ry) * this.v * dt; if (this.nav.free(this.x + vx, this.z + vz)) { this.x += vx; this.z += vz; } else if (this.nav.free(this.x + vx, this.z)) this.x += vx; else if (this.nav.free(this.x, this.z + vz)) this.z += vz; else { this.v *= .5; if (!this.nav.free(this.x, this.z)) { const [a, b] = this.nav.near(this.x, this.z); this.x += (a - this.x) * .2; this.z += (b - this.z) * .2; } } }
+  /** 搖桿：碰到東西就沿著邊滑；正對著撞上去時，往比較近的那一邊繞過去 */
+  steer(ix: number, iz: number, dt: number, sp: number) {
+    const l = Math.min(1, Math.hypot(ix, iz)), N = this.nav; if (l > .06) { this.path = []; this.onEnd = null; this.turn(Math.atan2(ix, iz), dt, 11); } this.v += (l * sp - this.v) * (1 - Math.exp(-dt * 10)); if (this.v < .01) return;
+    /* 被新擺的東西壓到、或剛從演出回來站得太近：先滑到走得動的地方 */
+    if (!N.free(this.x, this.z)) { const [a, b] = N.near(this.x, this.z), d = Math.hypot(a - this.x, b - this.z), k = Math.min(1, Math.max(this.v, 1) * dt * 1.5 / Math.max(d, 1e-3)); this.x += (a - this.x) * k; this.z += (b - this.z) * k; return; }
+    const D = this.v * dt, ux = Math.sin(this.ry), uz = Math.cos(this.ry); if (N.free(this.x + ux * D, this.z + uz * D)) { this.x += ux * D; this.z += uz * D; this.side = 0; return; }
+    /* 沿著兩個軸滑：斜斜碰到時很順 */
+    const okx = Math.abs(ux) > .3 && N.free(this.x + ux * D, this.z), okz = Math.abs(uz) > .3 && N.free(this.x, this.z + uz * D); if (okx) { this.x += ux * D; return; } if (okz) { this.z += uz * D; return; }
+    if (l < .06) { this.v *= .5; return; } if (!this.side) this.side = this.round(ux, uz); if (!this.side) { this.v *= .5; return; }
+    /* 正面撞上：順著邊走，過了轉角就能往前 */
+    const ax = Math.abs(ux) > Math.abs(uz), sx = ax ? 0 : this.side, sz = ax ? this.side : 0, e = D * .8; if (N.free(this.x + sx * e, this.z + sz * e)) { this.x += sx * e; this.z += sz * e; } else { this.side = 0; this.v *= .5; }
+  }
+  private side = 0;
+  /** 往左或往右 1.3 公尺內，哪一邊先能繼續往前；都不行就停下來 */
+  private round(ux: number, uz: number) { const ax = Math.abs(ux) > Math.abs(uz), f = Math.sign(ax ? ux : uz) * .3; const open = [true, true]; for (let k = .1; k <= 1.3; k += .1) for (const i of [0, 1]) { if (!open[i]) continue; const s = (i ? 1 : -1) * k, x = this.x + (ax ? 0 : s), z = this.z + (ax ? s : 0); if (!this.nav.free(x, z)) { open[i] = false; continue; } if (this.nav.free(x + (ax ? f : 0), z + (ax ? 0 : f))) return i ? 1 : -1; } return 0; }
 }
