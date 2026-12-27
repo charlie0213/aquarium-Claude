@@ -25,7 +25,7 @@ export class Relief {
   /** 站在這裡的表面高度；高 h 的身體塞不進去、或有尖刺與草莖擋著時是 NaN */
   tread(x: number, z: number, g: number, h: number, climb: boolean): number {
     let top = g; const L = this.near(x, z); for (const p of L) { const X = (x - p.x) / p.s, Z = (z - p.z) / p.s, S = p.S, u = (X * p.c - Z * p.n - S.x0) / S.c - .5, v = (X * p.n + Z * p.c - S.z0) / S.c - .5; if (u < -.5 || v < -.5 || u > S.nx - .5 || v > S.nz - .5) continue; const i = Math.max(0, Math.min(S.nx - 2, Math.floor(u))), j = Math.max(0, Math.min(S.nz - 2, Math.floor(v))), a = Math.max(0, Math.min(1, u - i)), b = Math.max(0, Math.min(1, v - j)), k = j * S.nx + i, T = S.top, t = (T[k] * (1 - a) + T[k + 1] * a) * (1 - b) + (T[k + S.nx] * (1 - a) + T[k + S.nx + 1] * a) * b; if (t > 0) top = Math.max(top, p.y + t * p.s); }
-    for (const p of L) { const k = cell(p, x, z); if (k < 0) continue; const S = p.S; if (!climb && S.stem[k]) return NaN; for (let q = S.at[k]; q < S.at[k + 1]; q += 2) { const lo = p.y + S.seg[q] * p.s, hi = p.y + S.seg[q + 1] * p.s; if (hi > top + .02 + h * .25 && lo < top + h) return NaN; } }
+    for (const p of L) { const k = cell(p, x, z); if (k < 0) continue; const S = p.S; if (!climb && S.stem[k]) return NaN; for (let q = S.at[k]; q < S.at[k + 1]; q += 2) { const lo = p.y + S.seg[q] * p.s, hi = p.y + S.seg[q + 1] * p.s; if (hi > top + .012 + h * .16 && lo < top + h) return NaN; } }
     return top;
   }
   /** 這一點是不是在石頭裡；ry 是身體的半高。回傳最近的出路：往上、往下各要移多少（不行就是無限大） */
