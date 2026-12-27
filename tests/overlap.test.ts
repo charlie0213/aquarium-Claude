@@ -1,0 +1,11 @@
+// 動物不會穿進造景
+import { expect, it } from 'vitest'; import * as THREE from 'three'; import { DECOR } from '../src/data/world'; import { RELIEF } from '../src/data/relief'; import { Tank_ } from '../src/world/shape'; import { shapeOf } from '../src/world/relief'; import { Fry } from '../src/world/swim'; import { fishReady } from '../src/gfx/assets';
+const put = (T: Tank_, l: [string, number, number, number][]) => T.setDecor(l.map(([id, x, z, s], k) => ({ k, id, x, y: .03, z, r: k * 50, s })) as any), tank = () => { const T = new Tank_('pano'); T.sand.fill(.03); T.sandTop = .03; return T; };
+const box = (w: number, h: number) => new THREE.Box3(new THREE.Vector3(-w, 0, -.5), new THREE.Vector3(w, h, .5)), fry = (sp: string, T: Tank_, k = 1) => new Fry({ k, sp, alt: false, size: 0, tank: 1, min: 0, love: 0, name: '', acc: null, done: true } as any, T);
+it('每件造景都量過立體形狀', () => { expect(Object.keys(RELIEF).sort()).toEqual(Object.keys(DECOR).sort()); expect(shapeOf('mudflat')!.top.some(v => v > .14)).toBe(true); });
+it('拱門底下是空的，上面是實心的', () => { const T = tank(); T.setDecor([{ k: 1, id: 'liverock', x: 0, y: 0, z: 0, r: 0, s: 1 }] as any); const S = shapeOf('liverock')!; let hole = 0; for (let i = 0; i < S.nx * S.nz; i++) if (S.at[i + 1] > S.at[i] && S.seg[S.at[i]] > .15) hole++; expect(hole).toBeGreaterThan(20); });
+it('蟹和龍蝦走路時，身體中心不會低於泥灘與石頭的表面', () => {
+  for (const [sp, w, h] of [['fiddler', .5, .5], ['lobster', .3, .3], ['boxcrab', .5, .5]] as const) { fishReady.set(sp, { box: box(w, h) } as any); const T = tank(); put(T, [['mudflat', 0, 0, 2.2], ['dragonstone', 1.5, .2, 1.6], ['liverock', -1.6, 0, 1.6], ['brain', .9, .8, 1.5]]);
+    const F = [1, 2, 3, 4].map(k => fry(sp, T, k)); let bad = 0, n = 0, gone = 0; for (const f of F) { const s = f.p.clone(); for (let t = 0; t < 5400; t++) { f.step(1 / 30, T, F, [], null); n++; if (T.rel.hit(f.p.x, f.p.y + f.len * h * .5, f.p.z, f.len * h * .2)) bad++; gone = Math.max(gone, f.p.distanceTo(s)); } } expect(bad / n).toBeLessThan(.02); expect(gone).toBeGreaterThan(.6); }
+});
+it('造景壓到動物時，會自己移開', () => { fishReady.set('fiddler', { box: box(.5, .5) } as any); const T = tank(), f = fry('fiddler', T); f.p.set(0, .03, 0); put(T, [['dragonstone', 0, 0, 2]]); for (let t = 0; t < 90; t++) f.step(1 / 30, T, [f], [], null); expect(T.rel.hit(f.p.x, f.p.y + f.len * .25, f.p.z, f.len * .1)).toBeNull(); });
